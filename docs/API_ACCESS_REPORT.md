@@ -12,7 +12,7 @@
 - [x] Live CMC listings call succeeded (`/v1/cryptocurrency/listings/latest`, HTTP 200, 1 credit)
 - [x] Live Gemini Interactions API key (`GEMINI_API_KEY`) verified with tool calling + structured JSON synthesis (`gemini-3.5-flash-lite`, 7 tool calls, `COMPLETED`)
 - [ ] Telegram bot token (`TELEGRAM_BOT_TOKEN`) configured (optional until webhook setup)
-- [ ] Managed PostgreSQL (`DATABASE_URL`) connected (`npm run db:push`)
+- [x] Managed PostgreSQL (`DATABASE_URL` via Neon Postgres `avtmk-db` on Vercel) connected and synced via `prisma db push`
 
 ## Sanitized Evidence Log (`npm run phase0:probe`)
 
