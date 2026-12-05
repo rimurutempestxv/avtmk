@@ -5,6 +5,8 @@ import { listRecentResearchReports } from "@/src/modules/research/store";
 import { AppError, toErrorResponse } from "@/src/shared/errors";
 import { clientIpFromRequest, enforceRateLimit } from "@/src/shared/rate-limit";
 
+export const maxDuration = 60;
+
 const createResearchSchema = z.object({
   question: z.string().min(3).max(600),
   assetCmcIds: z.array(z.number().int().positive()).max(5).optional(),

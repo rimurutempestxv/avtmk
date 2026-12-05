@@ -4,6 +4,8 @@ import { handleTelegramUpdate } from "@/src/integrations/telegram/handler";
 import { telegramUpdateSchema } from "@/src/integrations/telegram/types";
 import { AppError, toErrorResponse } from "@/src/shared/errors";
 
+export const maxDuration = 60;
+
 export async function POST(request: Request) {
   try {
     const secretHeader = request.headers.get("x-telegram-bot-api-secret-token");

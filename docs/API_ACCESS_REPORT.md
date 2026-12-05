@@ -10,7 +10,7 @@
 - [x] Live CMC historical quote call succeeded (`/v2/cryptocurrency/quotes/historical`, HTTP 200, 1 credit)
 - [x] Live CMC global metrics call succeeded (`/v1/global-metrics/quotes/latest`, HTTP 200, 1 credit)
 - [x] Live CMC listings call succeeded (`/v1/cryptocurrency/listings/latest`, HTTP 200, 1 credit)
-- [ ] Live Gemini Interactions API key (`GEMINI_API_KEY`) configured (currently using deterministic synthesis fallback until key is added)
+- [x] Live Gemini Interactions API key (`GEMINI_API_KEY`) verified with tool calling + structured JSON synthesis (`gemini-3.5-flash-lite`, 7 tool calls, `COMPLETED`)
 - [ ] Telegram bot token (`TELEGRAM_BOT_TOKEN`) configured (optional until webhook setup)
 - [ ] Managed PostgreSQL (`DATABASE_URL`) connected (`npm run db:push`)
 
