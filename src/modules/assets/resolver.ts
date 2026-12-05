@@ -81,7 +81,7 @@ export async function searchAssets(
     const targetId = Number(query);
     const { data, meta } = await fetchCmcAssetMap({ limit: 500 }, options?.ctx);
     const exact = data.filter((a) => a.cmcId === targetId);
-    await upsertAssetsToDb(exact);
+    void upsertAssetsToDb(exact);
     return {
       query,
       exactSymbolMatches: exact.length,
@@ -130,7 +130,7 @@ export async function searchAssets(
   }
 
   const candidates = merged.slice(0, limit);
-  await upsertAssetsToDb(candidates);
+  void upsertAssetsToDb(candidates);
 
   // Ambiguous whenever multiple assets share the exact queried ticker symbol,
   // unless the user explicitly entered a distinct unique name/slug different from the ticker.

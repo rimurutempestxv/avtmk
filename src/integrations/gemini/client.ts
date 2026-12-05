@@ -221,9 +221,9 @@ export async function runGeminiToolLoop(params: {
   }
 
   const ai = new GoogleGenAI({ apiKey });
-  const model = env.GEMINI_MODEL || "gemini-4-hydrogen";
+  const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   const maxToolCalls = env.MAX_GEMINI_TOOL_CALLS;
-  const maxRounds = 4;
+  const maxRounds = 2;
 
   let toolCallCount = 0;
   let previousInteractionId: string | undefined;
@@ -235,10 +235,10 @@ export async function runGeminiToolLoop(params: {
       const res = await ai.interactions.create({
         model,
         system_instruction: VERITY_SYSTEM_INSTRUCTION,
-        input: `Plan and call the minimum necessary approved tools to gather verified market data for this user question. Do not write the final report yet until tool results are returned.\n\nUser question: ${params.question}`,
+        input: `Plan and call the minimum necessary approved tools in parallel to gather verified market data for this user question. Do not write the final report yet.\n\nUser question: ${params.question}`,
         tools: TOOL_DECLARATIONS,
       });
-      await logGeminiUsage({
+      void logGeminiUsage({
         endpoint: "interactions.create:plan",
         durationMs: Date.now() - start,
         tokensUsed: res.usage?.total_tokens ?? null,
@@ -259,62 +259,59 @@ export async function runGeminiToolLoop(params: {
         break;
       }
 
-      const functionResults: Array<{
-        type: "function_result";
-        name: string;
-        call_id: string;
-        result: string;
-      }> = [];
-
-      for (const call of calls) {
-        if (toolCallCount >= maxToolCalls) {
-          notes.push(
-            `Stopped further tool execution after reaching MAX_GEMINI_TOOL_CALLS (${maxToolCalls}).`
-          );
-          break;
-        }
-
-        if (!APPROVED_GEMINI_TOOL_SET.has(call.name)) {
-          notes.push(`Blocked unapproved tool request: ${call.name}`);
-          functionResults.push({
-            type: "function_result",
-            name: call.name,
-            call_id: call.id,
-            result: JSON.stringify({ error: "Tool not allowlisted." }),
-          });
-          continue;
-        }
-
-        toolCallCount += 1;
-        try {
-          const rawArgs =
-            call.arguments && typeof call.arguments === "object"
-              ? (call.arguments as Record<string, unknown>)
-              : {};
-          const toolOutput = await params.executeTool(
-            call.name as ApprovedGeminiToolName,
-            rawArgs
-          );
-          functionResults.push({
-            type: "function_result",
-            name: call.name,
-            call_id: call.id,
-            result: JSON.stringify(toolOutput),
-          });
-        } catch (err) {
-          functionResults.push({
-            type: "function_result",
-            name: call.name,
-            call_id: call.id,
-            result: JSON.stringify({
-              error:
-                err instanceof Error ? err.message : "Tool execution failed.",
-            }),
-          });
-        }
+      const eligibleCalls = calls.slice(0, Math.max(0, maxToolCalls - toolCallCount));
+      if (eligibleCalls.length < calls.length) {
+        notes.push(
+          `Stopped further tool execution after reaching MAX_GEMINI_TOOL_CALLS (${maxToolCalls}).`
+        );
       }
 
+      const functionResults = await Promise.all(
+        eligibleCalls.map(async (call) => {
+          if (!APPROVED_GEMINI_TOOL_SET.has(call.name)) {
+            notes.push(`Blocked unapproved tool request: ${call.name}`);
+            return {
+              type: "function_result" as const,
+              name: call.name,
+              call_id: call.id,
+              result: JSON.stringify({ error: "Tool not allowlisted." }),
+            };
+          }
+
+          toolCallCount += 1;
+          try {
+            const rawArgs =
+              call.arguments && typeof call.arguments === "object"
+                ? (call.arguments as Record<string, unknown>)
+                : {};
+            const toolOutput = await params.executeTool(
+              call.name as ApprovedGeminiToolName,
+              rawArgs
+            );
+            return {
+              type: "function_result" as const,
+              name: call.name,
+              call_id: call.id,
+              result: JSON.stringify(toolOutput),
+            };
+          } catch (err) {
+            return {
+              type: "function_result" as const,
+              name: call.name,
+              call_id: call.id,
+              result: JSON.stringify({
+                error:
+                  err instanceof Error ? err.message : "Tool execution failed.",
+              }),
+            };
+          }
+        })
+      );
+
       if (functionResults.length === 0) break;
+
+      // Skip an extra LLM round on the last iteration since synthesis handles final prose
+      if (round === maxRounds - 1) break;
 
       const start = Date.now();
       interaction = await ai.interactions.create({
@@ -326,7 +323,7 @@ export async function runGeminiToolLoop(params: {
       });
       previousInteractionId = interaction.id;
 
-      await logGeminiUsage({
+      void logGeminiUsage({
         endpoint: `interactions.create:round_${round + 1}`,
         durationMs: Date.now() - start,
         tokensUsed: interaction.usage?.total_tokens ?? null,
@@ -470,7 +467,7 @@ export async function synthesizeGroundedReportWithGemini(params: {
       },
     });
 
-    await logGeminiUsage({
+    void logGeminiUsage({
       endpoint: "interactions.create:synthesize",
       durationMs: Date.now() - start,
       tokensUsed: response.usage?.total_tokens ?? null,

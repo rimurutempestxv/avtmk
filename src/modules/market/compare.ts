@@ -57,34 +57,41 @@ export async function compareAssetsByIds(
     });
   }
 
-  // 1. Resolve identities & fetch historical quotes
+  // 1. Resolve identities & fetch historical quotes in parallel
   const assets: AssetIdentity[] = [];
   const historyByAsset = new Map<number, HistoricalQuotePoint[]>();
   const evidence: ComparisonReport["evidence"] = [];
   const limitations: string[] = [];
   let dataMode: DataMode = "LIVE";
 
-  for (const cmcId of uniqueIds) {
-    const resolved = await resolveAssetById(cmcId, ctx);
-    assets.push(resolved.asset);
+  const fetched = await Promise.all(
+    uniqueIds.map(async (cmcId) => {
+      const [resolved, hist] = await Promise.all([
+        resolveAssetById(cmcId, ctx),
+        fetchCmcHistoricalQuotes(
+          { cmcId, days: params.periodDays, interval: "daily" },
+          ctx
+        ),
+      ]);
+      return { cmcId, asset: resolved.asset, hist };
+    })
+  );
 
-    const hist = await fetchCmcHistoricalQuotes(
-      { cmcId, days: params.periodDays, interval: "daily" },
-      ctx
-    );
-    historyByAsset.set(cmcId, hist.data);
+  for (const item of fetched) {
+    assets.push(item.asset);
+    historyByAsset.set(item.cmcId, item.hist.data);
 
-    if (hist.meta.dataMode === "DEMO_FIXTURE") {
+    if (item.hist.meta.dataMode === "DEMO_FIXTURE") {
       dataMode = "DEMO_FIXTURE";
     }
 
     evidence.push({
-      id: `ev_hist_${cmcId}_${params.periodDays}d`,
-      endpoint: hist.meta.endpoint,
-      assetCmcId: cmcId,
-      retrievedAt: hist.meta.retrievedAt,
-      sourceTimestamp: hist.meta.sourceTimestamp,
-      dataMode: hist.meta.dataMode,
+      id: `ev_hist_${item.cmcId}_${params.periodDays}d`,
+      endpoint: item.hist.meta.endpoint,
+      assetCmcId: item.cmcId,
+      retrievedAt: item.hist.meta.retrievedAt,
+      sourceTimestamp: item.hist.meta.sourceTimestamp,
+      dataMode: item.hist.meta.dataMode,
     });
   }
 

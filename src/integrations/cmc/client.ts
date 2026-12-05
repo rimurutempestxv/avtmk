@@ -237,7 +237,7 @@ async function rawCmcGet<TSchema extends z.ZodTypeAny>(params: {
       const statusBlock = (validated.data as { status?: { credit_count?: number | null } }).status;
       const credits = statusBlock?.credit_count ?? null;
 
-      await recordUsageLog({
+      void recordUsageLog({
         endpoint: params.endpoint,
         statusCode: res.status,
         durationMs,

@@ -60,7 +60,6 @@ export async function persistResearchReport(params: {
 }): Promise<void> {
   const { report, idempotencyKey, userId } = params;
 
-  // Always cache in memory for fast local reads
   memoryReports.set(report.researchId, report);
   if (idempotencyKey) {
     idempotencyIndex.set(idempotencyKey, report.researchId);
@@ -69,132 +68,136 @@ export async function persistResearchReport(params: {
   if (!hasDatabase()) return;
 
   try {
-    await prisma.$transaction(async (tx) => {
-      await tx.researchJob.upsert({
-        where: { id: report.researchId },
-        create: {
-          id: report.researchId,
-          userId: userId ?? null,
-          idempotencyKey: idempotencyKey ?? null,
-          question: report.question,
-          status: report.status,
-          periodDays: report.scope.periodDays,
-          periodStart: report.scope.periodStart
-            ? new Date(report.scope.periodStart)
-            : null,
-          periodEnd: report.scope.periodEnd
-            ? new Date(report.scope.periodEnd)
-            : null,
-          currency: report.scope.currency,
-          model: report.model,
-          summary: report.executiveSummary,
-          methodology: report.methodology,
-          limitations: report.limitations as unknown as Prisma.InputJsonValue,
-          nextQuestion: report.nextQuestion,
-          stageHistory: report.stageHistory as unknown as Prisma.InputJsonValue,
-          cmcCallCount: report.usage.cmcCalls,
-          geminiToolCalls: report.usage.geminiToolCalls,
-          startedAt: report.stageHistory[0]?.at
-            ? new Date(report.stageHistory[0].at)
-            : new Date(report.generatedAt),
-          completedAt: new Date(report.generatedAt),
-        },
-        update: {
-          status: report.status,
-          model: report.model,
-          summary: report.executiveSummary,
-          methodology: report.methodology,
-          limitations: report.limitations as unknown as Prisma.InputJsonValue,
-          nextQuestion: report.nextQuestion,
-          stageHistory: report.stageHistory as unknown as Prisma.InputJsonValue,
-          cmcCallCount: report.usage.cmcCalls,
-          geminiToolCalls: report.usage.geminiToolCalls,
-          completedAt: new Date(report.generatedAt),
-        },
-      });
-
-      // Evidence records
-      for (const ev of report.evidence) {
-        await tx.evidenceRecord.upsert({
-          where: { id: ev.id },
+    await prisma.$transaction(
+      async (tx) => {
+        await tx.researchJob.upsert({
+          where: { id: report.researchId },
           create: {
-            id: ev.id,
-            researchJobId: report.researchId,
-            source: ev.source,
-            endpoint: ev.endpoint,
-            assetCmcId: ev.assetCmcId,
-            requestParams: ev.requestParams as unknown as Prisma.InputJsonValue,
-            dataSnapshot: ev.dataSnapshot as unknown as Prisma.InputJsonValue,
-            retrievedAt: new Date(ev.retrievedAt),
-            sourceTimestamp: ev.sourceTimestamp
-              ? new Date(ev.sourceTimestamp)
+            id: report.researchId,
+            userId: userId ?? null,
+            idempotencyKey: idempotencyKey ?? null,
+            question: report.question,
+            status: report.status,
+            periodDays: report.scope.periodDays,
+            periodStart: report.scope.periodStart
+              ? new Date(report.scope.periodStart)
               : null,
-            classification: ev.classification,
-            validationStatus: ev.validationStatus,
-            qualityNotes: ev.qualityNotes,
+            periodEnd: report.scope.periodEnd
+              ? new Date(report.scope.periodEnd)
+              : null,
+            currency: report.scope.currency,
+            model: report.model,
+            summary: report.executiveSummary,
+            methodology: report.methodology,
+            limitations: report.limitations as unknown as Prisma.InputJsonValue,
+            nextQuestion: report.nextQuestion,
+            stageHistory: report.stageHistory as unknown as Prisma.InputJsonValue,
+            cmcCallCount: report.usage.cmcCalls,
+            geminiToolCalls: report.usage.geminiToolCalls,
+            startedAt: report.stageHistory[0]?.at
+              ? new Date(report.stageHistory[0].at)
+              : new Date(report.generatedAt),
+            completedAt: new Date(report.generatedAt),
           },
-          update: {},
-        });
-      }
-
-      // Calculations
-      for (const calc of report.calculations) {
-        const calcId = calc.id ?? `calc_${report.researchId}_${calc.metric}`;
-        await tx.calculationRecord.upsert({
-          where: { id: calcId },
-          create: {
-            id: calcId,
-            researchJobId: report.researchId,
-            metric: calc.metric,
-            inputs: calc.inputs as unknown as Prisma.InputJsonValue,
-            formula: calc.formula,
-            value: calc.value,
-            unit: calc.unit,
-            periodStart: calc.periodStart ? new Date(calc.periodStart) : null,
-            periodEnd: calc.periodEnd ? new Date(calc.periodEnd) : null,
-            evidenceIds: calc.evidenceIds,
-            version: calc.calculationVersion,
-            status: calc.status,
-            limitation: calc.limitation ?? null,
+          update: {
+            status: report.status,
+            model: report.model,
+            summary: report.executiveSummary,
+            methodology: report.methodology,
+            limitations: report.limitations as unknown as Prisma.InputJsonValue,
+            nextQuestion: report.nextQuestion,
+            stageHistory: report.stageHistory as unknown as Prisma.InputJsonValue,
+            cmcCallCount: report.usage.cmcCalls,
+            geminiToolCalls: report.usage.geminiToolCalls,
+            completedAt: new Date(report.generatedAt),
           },
-          update: {},
-        });
-      }
-
-      // Findings + FindingEvidence join rows
-      for (const finding of report.findings) {
-        const findingId = `${report.researchId}_${finding.id}`;
-        await tx.finding.upsert({
-          where: { id: findingId },
-          create: {
-            id: findingId,
-            researchJobId: report.researchId,
-            statement: finding.statement,
-            classification: finding.classification,
-            calculationId: finding.calculationId ?? null,
-            limitations: finding.limitations ?? null,
-            displayOrder: finding.displayOrder ?? 0,
-          },
-          update: {},
         });
 
-        for (const evId of finding.evidenceIds) {
-          await tx.findingEvidence.upsert({
-            where: {
-              findingId_evidenceId: {
-                findingId,
-                evidenceId: evId,
-              },
-            },
-            create: {
-              findingId,
-              evidenceId: evId,
-            },
-            update: {},
+        if (report.evidence.length > 0) {
+          await tx.evidenceRecord.createMany({
+            skipDuplicates: true,
+            data: report.evidence.map((ev) => ({
+              id: ev.id,
+              researchJobId: report.researchId,
+              source: ev.source,
+              endpoint: ev.endpoint,
+              assetCmcId: ev.assetCmcId,
+              requestParams: ev.requestParams as unknown as Prisma.InputJsonValue,
+              dataSnapshot: ev.dataSnapshot as unknown as Prisma.InputJsonValue,
+              retrievedAt: new Date(ev.retrievedAt),
+              sourceTimestamp: ev.sourceTimestamp
+                ? new Date(ev.sourceTimestamp)
+                : null,
+              classification: ev.classification,
+              validationStatus: ev.validationStatus,
+              qualityNotes: ev.qualityNotes,
+            })),
           });
         }
-      }
-    });
+
+        if (report.calculations.length > 0) {
+          await tx.calculationRecord.createMany({
+            skipDuplicates: true,
+            data: report.calculations.map((calc, idx) => ({
+              id: calc.id ?? `calc_${report.researchId}_${idx}`,
+              researchJobId: report.researchId,
+              metric: calc.metric,
+              inputs: calc.inputs as unknown as Prisma.InputJsonValue,
+              formula: calc.formula,
+              value: calc.value,
+              unit: calc.unit,
+              periodStart: calc.periodStart ? new Date(calc.periodStart) : null,
+              periodEnd: calc.periodEnd ? new Date(calc.periodEnd) : null,
+              evidenceIds: calc.evidenceIds,
+              version: calc.calculationVersion,
+              status: calc.status,
+              limitation: calc.limitation ?? null,
+            })),
+          });
+        }
+
+        const validCalcIds = new Set(
+          report.calculations.map((c, idx) => c.id ?? `calc_${report.researchId}_${idx}`)
+        );
+        const validEvidenceIds = new Set(report.evidence.map((e) => e.id));
+
+        if (report.findings.length > 0) {
+          await tx.finding.createMany({
+            skipDuplicates: true,
+            data: report.findings.map((finding, idx) => ({
+              id: `${report.researchId}_${finding.id}`,
+              researchJobId: report.researchId,
+              statement: finding.statement,
+              classification: finding.classification,
+              calculationId:
+                finding.calculationId && validCalcIds.has(finding.calculationId)
+                  ? finding.calculationId
+                  : null,
+              limitations: finding.limitations ?? null,
+              displayOrder: finding.displayOrder ?? idx,
+            })),
+          });
+
+          const joinRows: Array<{ findingId: string; evidenceId: string }> = [];
+          for (const finding of report.findings) {
+            const findingId = `${report.researchId}_${finding.id}`;
+            for (const evId of finding.evidenceIds) {
+              if (validEvidenceIds.has(evId)) {
+                joinRows.push({ findingId, evidenceId: evId });
+              }
+            }
+          }
+
+          if (joinRows.length > 0) {
+            await tx.findingEvidence.createMany({
+              skipDuplicates: true,
+              data: joinRows,
+            });
+          }
+        }
+      },
+      { maxWait: 10_000, timeout: 15_000 }
+    );
   } catch (err) {
     logger.warn("Database persistence skipped/failed; report kept in memory", {
       researchId: report.researchId,
