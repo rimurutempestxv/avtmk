@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
-import { ShieldCheck } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { EvidenceDrawer } from "@/components/evidence/evidence-drawer";
 import { formatIsoShort } from "@/components/ui/format";
 import {
@@ -16,13 +16,13 @@ import type {
   ResearchReportResponse,
 } from "@/src/shared/types";
 
-const FILTERS: Array<"ALL" | EvidenceClassification> = [
-  "ALL",
-  "VERIFIED",
-  "RISK_SIGNAL",
-  "REPORTED",
-  "ESTIMATED",
-  "UNAVAILABLE",
+const FILTERS: Array<{ id: "ALL" | EvidenceClassification; label: string }> = [
+  { id: "ALL", label: "All findings" },
+  { id: "VERIFIED", label: "Verified" },
+  { id: "RISK_SIGNAL", label: "Risk signal" },
+  { id: "REPORTED", label: "Reported" },
+  { id: "ESTIMATED", label: "Estimated" },
+  { id: "UNAVAILABLE", label: "Unavailable" },
 ];
 
 export default function EvidencePage() {
@@ -51,104 +51,99 @@ export default function EvidencePage() {
   );
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-lg border border-slate-800 bg-[#111827] p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-mono uppercase tracking-wider text-sky-400">
-              Evidence Centre
-            </p>
-            <h1 className="text-xl font-semibold text-slate-100">
-              Source &amp; Calculation Ledger
-            </h1>
-            <p className="text-xs text-slate-400">
-              Audit every finding across persisted research reports with
-              traceable CoinMarketCap endpoints, timestamps, and decimal.js
-              formulas.
-            </p>
-          </div>
-          <Link
-            href="/research"
-            className="rounded-md bg-sky-500 px-3.5 py-2 text-xs font-medium text-slate-950 hover:bg-sky-400"
-          >
-            New Research Job
-          </Link>
+    <div className="vm-wrap py-12 lg:py-16 space-y-8">
+      <div className="vm-enter-1 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="max-w-[62ch] space-y-2">
+          <h1 className="font-display text-[36px] sm:text-[48px] leading-[1.06] tracking-[-0.035em] text-[var(--p-ink)] m-0">
+            Source and calculation ledger
+          </h1>
+          <p className="text-[16px] text-[var(--p-muted)] m-0">
+            Audit every finding saved in PostgreSQL alongside its CoinMarketCap
+            endpoint, timestamps, and deterministic calculation inputs.
+          </p>
         </div>
+        <Link href="/research" className="vm-btn vm-btn-primary shrink-0">
+          Run research
+          <ArrowRight className="h-4 w-4 m-arrow" aria-hidden="true" />
+        </Link>
+      </div>
 
-        <div className="flex flex-wrap gap-1.5">
-          {FILTERS.map((f) => (
-            <button
-              key={f}
-              type="button"
-              onClick={() => setFilter(f)}
-              className={`rounded px-2.5 py-1 font-mono text-[11px] transition-colors ${
-                filter === f
-                  ? "bg-sky-500 text-slate-950 font-semibold"
-                  : "border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800"
-              }`}
-            >
-              {f.replace("_", " ")}
-            </button>
-          ))}
-        </div>
-      </section>
+      <div className="flex flex-wrap gap-2">
+        {FILTERS.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            onClick={() => setFilter(f.id)}
+            className={`rounded-[4px] min-h-[38px] px-3.5 text-[14px] font-medium transition-colors cursor-pointer ${
+              filter === f.id
+                ? "bg-[var(--p-accent)] text-[var(--p-accent-ink)] border border-[var(--p-accent)]"
+                : "border border-[var(--p-line)] bg-[var(--p-surface)] text-[var(--p-muted)] hover:text-[var(--p-ink)]"
+            }`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
 
       {rows.length === 0 ? (
-        <div className="rounded-lg border border-slate-800 bg-[#111827] p-8 text-center space-y-2">
-          <ShieldCheck className="h-7 w-7 text-slate-600 mx-auto" />
-          <p className="text-sm text-slate-300">
+        <div className="vm-panel p-12 text-center space-y-3">
+          <ShieldCheck
+            className="h-7 w-7 text-[var(--p-muted)] mx-auto"
+            aria-hidden="true"
+          />
+          <p className="text-[16px] text-[var(--p-ink)] m-0">
             No matching findings recorded yet.
           </p>
-          <p className="text-xs text-slate-500">
-            Run an AI research report to inspect persisted evidence IDs,
-            formulas, and CoinMarketCap snapshots here.
+          <p className="text-[14px] text-[var(--p-muted)] m-0">
+            Run a research report to inspect persisted evidence IDs, endpoints,
+            and formulas here.
           </p>
         </div>
       ) : (
-        <section className="rounded-lg border border-slate-800 bg-[#111827] overflow-hidden">
+        <section className="vm-panel overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-800 bg-[#0b1120] text-slate-400 font-mono text-[11px]">
-                <tr>
-                  <th className="py-2.5 px-4">Classification</th>
-                  <th className="py-2.5 px-4">Statement</th>
-                  <th className="py-2.5 px-4">Evidence IDs</th>
-                  <th className="py-2.5 px-4">Provenance</th>
-                  <th className="py-2.5 px-4">Generated</th>
-                  <th className="py-2.5 px-4 text-right">Audit</th>
+            <table className="w-full text-left border-collapse text-[14px]">
+              <thead>
+                <tr className="border-b border-[var(--p-line)] bg-[var(--p-bg)] text-[13px] text-[var(--p-muted)] font-medium">
+                  <th className="py-3.5 px-5">Classification</th>
+                  <th className="py-3.5 px-5">Statement</th>
+                  <th className="py-3.5 px-5">Evidence IDs</th>
+                  <th className="py-3.5 px-5">Source</th>
+                  <th className="py-3.5 px-5">Generated</th>
+                  <th className="py-3.5 px-5 text-right">Audit</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-[var(--p-line)]">
                 {rows.map(({ report, finding }) => (
                   <tr
                     key={`${report.researchId}-${finding.id}`}
-                    className="hover:bg-slate-800/40"
+                    className="hover:bg-[var(--p-elevated)] transition-colors"
                   >
-                    <td className="py-3 px-4 align-top">
+                    <td className="py-4 px-5 align-top">
                       <ClassificationBadge
                         classification={finding.classification}
                       />
                     </td>
-                    <td className="py-3 px-4 text-slate-200 max-w-md">
-                      <p className="leading-relaxed">{finding.statement}</p>
-                      <p className="font-mono text-[10px] text-slate-500 mt-1">
-                        Job: {report.researchId}
+                    <td className="py-4 px-5 text-[var(--p-ink)] max-w-md">
+                      <p className="leading-relaxed m-0">{finding.statement}</p>
+                      <p className="font-mono-num text-[13px] text-[var(--p-muted)] mt-1.5 m-0">
+                        Report {report.researchId}
                       </p>
                     </td>
-                    <td className="py-3 px-4 font-mono text-[11px] text-sky-300 align-top">
+                    <td className="py-4 px-5 font-mono-num text-[13px] text-[var(--p-accent)] align-top">
                       {finding.evidenceIds.join(", ") || "—"}
                     </td>
-                    <td className="py-3 px-4 align-top">
+                    <td className="py-4 px-5 align-top">
                       <DataModeBadge mode={report.dataMode} />
                     </td>
-                    <td className="py-3 px-4 font-mono text-[11px] text-slate-400 align-top">
+                    <td className="py-4 px-5 font-mono-num text-[13px] text-[var(--p-muted)] align-top">
                       {formatIsoShort(report.generatedAt)}
                     </td>
-                    <td className="py-3 px-4 text-right align-top">
+                    <td className="py-4 px-5 text-right align-top">
                       <button
                         type="button"
                         onClick={() => setDrawerContext({ report, finding })}
-                        className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] text-sky-300 hover:bg-slate-800"
+                        className="vm-btn vm-btn-secondary !min-h-[36px] !px-3 text-[13px]"
                       >
                         Inspect
                       </button>

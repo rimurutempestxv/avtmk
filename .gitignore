@@ -34,3 +34,6 @@ yarn-error.log*
 # Prisma
 /prisma/*.db
 /prisma/*.db-journal
+
+# Local design-skill history
+/.taste-skill/

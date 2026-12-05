@@ -4,12 +4,25 @@ import type {
   StageTransition,
 } from "@/src/shared/types";
 
+const CLASSIFICATION_LABELS: Record<EvidenceClassification, string> = {
+  VERIFIED: "Verified",
+  REPORTED: "Reported",
+  ESTIMATED: "Estimated",
+  UNAVAILABLE: "Unavailable",
+  RISK_SIGNAL: "Risk signal",
+};
+
 const CLASSIFICATION_STYLES: Record<EvidenceClassification, string> = {
-  VERIFIED: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
-  REPORTED: "border-amber-500/40 bg-amber-500/10 text-amber-300",
-  ESTIMATED: "border-sky-500/40 bg-sky-500/10 text-sky-300",
-  UNAVAILABLE: "border-slate-600 bg-slate-800 text-slate-300",
-  RISK_SIGNAL: "border-rose-500/40 bg-rose-500/10 text-rose-300",
+  VERIFIED:
+    "border-[#8fa68e]/50 bg-[#8fa68e]/12 text-[#b7ccb6]",
+  REPORTED:
+    "border-[#d4b46a]/50 bg-[#d4b46a]/12 text-[#e3c98a]",
+  ESTIMATED:
+    "border-[#7ca3c4]/50 bg-[#7ca3c4]/12 text-[#a8c5dd]",
+  UNAVAILABLE:
+    "border-[var(--p-line-strong)] bg-[var(--p-bg)] text-[var(--p-muted)]",
+  RISK_SIGNAL:
+    "border-[#d47a72]/55 bg-[#d47a72]/14 text-[#e5a29c]",
 };
 
 export function ClassificationBadge({
@@ -19,9 +32,9 @@ export function ClassificationBadge({
 }) {
   return (
     <span
-      className={`inline-flex items-center rounded border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide ${CLASSIFICATION_STYLES[classification]}`}
+      className={`inline-flex items-center rounded-[4px] border px-2.5 py-0.5 text-[13px] font-medium leading-snug ${CLASSIFICATION_STYLES[classification]}`}
     >
-      {classification.replace("_", " ")}
+      {CLASSIFICATION_LABELS[classification]}
     </span>
   );
 }
@@ -29,31 +42,46 @@ export function ClassificationBadge({
 export function DataModeBadge({ mode }: { mode: DataMode }) {
   if (mode === "LIVE") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-emerald-300">
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-        LIVE CMC DATA
+      <span className="inline-flex items-center gap-2 rounded-[4px] border border-[#8fa68e]/45 bg-[#8fa68e]/10 px-2.5 py-0.5 text-[13px] font-medium text-[#b7ccb6]">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#8fa68e]" />
+        Live CMC data
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-amber-300">
-      <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-      DEMO FIXTURE MODE
+    <span className="inline-flex items-center gap-2 rounded-[4px] border border-[#d4b46a]/45 bg-[#d4b46a]/10 px-2.5 py-0.5 text-[13px] font-medium text-[#e3c98a]">
+      <span className="h-1.5 w-1.5 rounded-full bg-[#d4b46a]" />
+      Demo fixture data
     </span>
   );
 }
 
+const STAGE_LABELS: Record<string, string> = {
+  QUEUED: "Queued",
+  PLANNING: "Planning",
+  RETRIEVING: "Retrieving",
+  NORMALIZING: "Normalising",
+  CALCULATING: "Calculating",
+  VALIDATING: "Validating",
+  GENERATING_REPORT: "Synthesising",
+  COMPLETED: "Completed",
+  COMPLETED_WITH_GAPS: "Completed with gaps",
+  FAILED: "Failed",
+};
+
 export function StageTimeline({ stages }: { stages: StageTransition[] }) {
   if (!stages.length) return null;
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-2">
       {stages.map((s, idx) => (
-        <div key={`${s.stage}-${idx}`} className="flex items-center gap-1.5">
-          <span className="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[10px] text-slate-300">
-            {s.stage}
+        <div key={`${s.stage}-${idx}`} className="flex items-center gap-2">
+          <span className="rounded-[4px] border border-[var(--p-line)] bg-[var(--p-bg)] px-2.5 py-1 text-[13px] font-mono-num text-[var(--p-ink)]">
+            {STAGE_LABELS[s.stage] ?? s.stage}
           </span>
           {idx < stages.length - 1 && (
-            <span className="text-slate-600 text-xs">→</span>
+            <span className="text-[var(--p-muted)] text-[13px]" aria-hidden="true">
+              →
+            </span>
           )}
         </div>
       ))}

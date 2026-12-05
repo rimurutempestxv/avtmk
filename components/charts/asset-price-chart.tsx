@@ -29,46 +29,54 @@ export function AssetPriceChart({
   }));
 
   return (
-    <div className="rounded-lg border border-slate-800 bg-[#111827] p-4 sm:p-5 space-y-3">
-      <div>
-        <h3 className="text-sm font-semibold text-slate-100">
-          {symbol} Historical Price ({days}d, USD)
+    <div className="vm-panel p-6 space-y-4">
+      <div className="space-y-1">
+        <h3 className="font-display text-[20px] leading-snug text-[var(--p-ink)]">
+          {symbol} daily price history ({days} days)
         </h3>
-        <p className="text-xs text-slate-400">
-          Daily USD observations · Source: CoinMarketCap ({dataMode})
+        <p className="text-[14px] text-[var(--p-muted)] font-mono-num">
+          USD · CoinMarketCap ({dataMode === "LIVE" ? "Live" : "Demo fixture"})
         </p>
       </div>
 
-      <div className="h-72 w-full">
+      <div className="h-80 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={data}
-            margin={{ top: 8, right: 16, left: 8, bottom: 8 }}
+            margin={{ top: 10, right: 16, left: 8, bottom: 8 }}
           >
             <defs>
-              <linearGradient id="priceFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#38bdf8" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="#38bdf8" stopOpacity={0.02} />
+              <linearGradient id="sagePriceFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#8fa68e" stopOpacity={0.28} />
+                <stop offset="95%" stopColor="#8fa68e" stopOpacity={0.01} />
               </linearGradient>
             </defs>
-            <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" />
+            <CartesianGrid
+              stroke="rgba(241, 241, 239, 0.08)"
+              strokeDasharray="2 4"
+            />
             <XAxis
               dataKey="date"
-              tick={{ fill: "#94a3b8", fontSize: 11 }}
-              minTickGap={24}
+              tick={{ fill: "#9a9b96", fontSize: 12, fontFamily: "var(--font-mono)" }}
+              axisLine={{ stroke: "rgba(241, 241, 239, 0.14)" }}
+              tickLine={false}
+              minTickGap={28}
             />
             <YAxis
-              tick={{ fill: "#94a3b8", fontSize: 11 }}
+              tick={{ fill: "#9a9b96", fontSize: 12, fontFamily: "var(--font-mono)" }}
+              axisLine={{ stroke: "rgba(241, 241, 239, 0.14)" }}
+              tickLine={false}
               domain={["auto", "auto"]}
               tickFormatter={(v: number) => formatUsdCompact(v)}
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: "#0f172a",
-                borderColor: "#334155",
-                borderRadius: "8px",
-                fontSize: "12px",
-                color: "#f1f5f9",
+                backgroundColor: "#1c1c1c",
+                border: "1px solid rgba(241, 241, 239, 0.22)",
+                borderRadius: "4px",
+                fontSize: "13px",
+                fontFamily: "var(--font-mono)",
+                color: "#f1f1ef",
               }}
               formatter={(value: unknown) => [
                 formatUsdCompact(typeof value === "number" ? value : null),
@@ -78,9 +86,9 @@ export function AssetPriceChart({
             <Area
               type="monotone"
               dataKey="price"
-              stroke="#38bdf8"
+              stroke="#8fa68e"
               strokeWidth={2}
-              fill="url(#priceFill)"
+              fill="url(#sagePriceFill)"
               connectNulls={false}
             />
           </AreaChart>

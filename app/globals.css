@@ -1,21 +1,365 @@
 @import "tailwindcss";
 
+/* tasteskill 2.5.1 deal:
+   kind: software (fintech)
+   palette: charcoal-room-sage
+   type: host (Host Grotesk + JetBrains Mono)
+   radius: sharp (4 / 6 / 8)
+*/
 :root {
-  --bg-canvas: #0b1120;
-  --bg-surface: #111827;
-  --bg-elevated: #172033;
-  --border-subtle: #243047;
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --accent: #38bdf8;
-  --status-verified: #10b981;
-  --status-reported: #f59e0b;
-  --status-unavailable: #64748b;
-  --status-risk: #f43f5e;
+  --p-bg: #1c1c1c;
+  --p-surface: #262626;
+  --p-elevated: #2e2e2d;
+  --p-ink: #f1f1ef;
+  --p-muted: #9a9b96;
+  --p-line: rgba(241, 241, 239, 0.13);
+  --p-line-strong: rgba(241, 241, 239, 0.28);
+
+  --p-accent: #8fa68e;
+  --p-accent-hover: #a0b79f;
+  --p-accent-ink: #1c1c1c;
+  --p-action: #8fa68e;
+  --p-action-ink: #1c1c1c;
+
+  --p-inv-bg: #c8c5ba;
+  --p-inv-surface: #bab8ae;
+  --p-inv-ink: #1c1c1c;
+  --p-inv-muted: #454442;
+  --p-inv-line: rgba(28, 28, 28, 0.16);
+
+  --p-pos: #8fa68e;
+  --p-neg: #d47a72;
+  --p-warn: #d4b46a;
+
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-btn: 4px;
+
+  --nav-h: 72px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --m-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --font-display: var(--font-host), "Host Grotesk", system-ui, sans-serif;
+  --font-text: var(--font-host), "Host Grotesk", system-ui, sans-serif;
+  --font-mono: var(--font-jbmono), "JetBrains Mono", ui-monospace, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
 }
 
+@media (max-width: 639px) {
+  :root {
+    --nav-h: 56px;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
 body {
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
-  font-feature-settings: "tnum" on, "lnum" on;
+  margin: 0;
+  background-color: var(--p-bg);
+  color: var(--p-ink);
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 1.55;
+  scroll-padding-top: calc(var(--nav-h) + 24px);
+  overflow-x: clip;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Instant, un-animated focus ring per taste-skill motion.md */
+:focus-visible {
+  outline: 2px solid var(--p-action);
+  outline-offset: 2px;
+  transition: none !important;
+}
+
+/* Skip link: hidden until first Tab, sits cleanly over logo */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 24px;
+  z-index: 60;
+  padding: 10px 16px;
+  border-radius: var(--r-btn);
+  background: var(--p-action);
+  color: var(--p-action-ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* Shared container with equal left/right edges (max 1280px) */
+.vm-wrap {
+  width: min(100% - 48px, 1280px);
+  margin-inline: auto;
+}
+
+@media (min-width: 1024px) {
+  .vm-wrap {
+    width: min(100% - 160px, 1280px);
+  }
+}
+
+/* Primary & Secondary Buttons (44px height, sharp 4px radius, step & press) */
+.vm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--r-btn);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    background-color 150ms var(--ease),
+    border-color 150ms var(--ease),
+    color 150ms var(--ease),
+    transform 150ms var(--ease);
+}
+
+.vm-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.vm-btn-primary {
+  background-color: var(--p-action);
+  color: var(--p-action-ink);
+  border-color: var(--p-action);
+}
+
+.vm-btn-secondary {
+  background-color: transparent;
+  color: var(--p-ink);
+  border-color: var(--p-line-strong);
+}
+
+.vm-btn-inv {
+  background-color: var(--p-inv-accent);
+  color: var(--p-inv-accent-ink);
+  border-color: var(--p-inv-accent);
+}
+
+.vm-btn .m-arrow {
+  transition: transform 150ms var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vm-btn-primary:not(:disabled):hover {
+    background-color: var(--p-accent-hover);
+    border-color: var(--p-accent-hover);
+    transform: translateY(-1px);
+  }
+
+  .vm-btn-secondary:not(:disabled):hover {
+    background-color: rgba(241, 241, 239, 0.06);
+    border-color: rgba(241, 241, 239, 0.45);
+    transform: translateY(-1px);
+  }
+
+  .vm-btn-inv:not(:disabled):hover {
+    background-color: #2e2e2d;
+    transform: translateY(-1px);
+  }
+
+  .vm-btn:not(:disabled):hover .m-arrow {
+    transform: translateX(3px);
+  }
+}
+
+.vm-btn:not(:disabled):active {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: 90ms;
+}
+
+/* Nav links with animated left-to-right underline and static 2px current bar */
+.vm-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--p-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 150ms var(--ease);
+}
+
+.vm-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 1px;
+  background-color: var(--p-ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 150ms var(--ease);
+}
+
+.vm-nav-link[aria-current="page"] {
+  color: var(--p-ink);
+}
+
+.vm-nav-link[aria-current="page"]::after {
+  height: 2px;
+  background-color: var(--p-accent);
+  transform: scaleX(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vm-nav-link:hover {
+    color: var(--p-ink);
+  }
+  .vm-nav-link:not([aria-current="page"]):hover::after {
+    transform: scaleX(1);
+  }
+}
+
+/* Surfaces & Cards */
+.vm-panel {
+  background-color: var(--p-surface);
+  border: 1px solid var(--p-line);
+  border-radius: var(--r-lg);
+}
+
+.vm-card-link {
+  background-color: var(--p-surface);
+  border: 1px solid var(--p-line);
+  border-radius: var(--r-lg);
+  transition:
+    transform 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vm-card-link:hover {
+    transform: translateY(-2px);
+    border-color: var(--p-line-strong);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.24);
+  }
+}
+
+/* Text link with hairline draw */
+.vm-link {
+  color: var(--p-accent);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(143, 166, 142, 0.35);
+  transition: border-color 150ms var(--ease), color 150ms var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vm-link:hover {
+    color: var(--p-ink);
+    border-bottom-color: var(--p-ink);
+  }
+}
+
+/* Form controls (48px height, 16px font so iOS never zooms) */
+.vm-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  background-color: var(--p-bg);
+  color: var(--p-ink);
+  border: 1px solid var(--p-line-strong);
+  border-radius: var(--r-sm);
+  font-size: 16px;
+  line-height: 1.4;
+  transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease);
+}
+
+.vm-input::placeholder {
+  color: var(--p-muted);
+}
+
+.vm-input:focus {
+  border-color: var(--p-action);
+  box-shadow: 0 0 0 3px rgba(143, 166, 142, 0.18);
+  outline: none;
+}
+
+/* Hero entrance once on load (about 0.9s total, ease-out, never on scroll) */
+@keyframes vm-enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.vm-enter-1 {
+  animation: vm-enter-rise 680ms var(--m-ease-enter) both;
+}
+
+.vm-enter-2 {
+  animation: vm-enter-rise 540ms var(--m-ease-enter) 140ms both;
+}
+
+.vm-enter-3 {
+  animation: vm-enter-rise 540ms var(--m-ease-enter) 240ms both;
+}
+
+.vm-enter-media {
+  animation: vm-enter-rise 780ms var(--m-ease-enter) 120ms both;
+}
+
+/* Subtle architectural dot grid for hero/diagram stage (tech only) */
+.vm-stage-grid {
+  background-image: radial-gradient(
+    rgba(241, 241, 239, 0.08) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
+}
+
+/* Respect reduced motion strictly */
+@media (prefers-reduced-motion: reduce) {
+  .vm-enter-1,
+  .vm-enter-2,
+  .vm-enter-3,
+  .vm-enter-media {
+    animation: none !important;
+  }
+
+  .vm-btn,
+  .vm-btn .m-arrow,
+  .vm-card-link,
+  .vm-nav-link::after {
+    transition-property: color, background-color, border-color, opacity !important;
+    transform: none !important;
+  }
 }

@@ -107,202 +107,272 @@ export default function WatchlistPage() {
   const alerts = alertsQuery.data?.data?.alerts ?? [];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      {/* Watchlist Panel */}
-      <section className="rounded-lg border border-slate-800 bg-[#111827] p-5 space-y-4">
-        <div className="flex items-center gap-2">
-          <Bookmark className="h-4 w-4 text-sky-400" />
-          <h1 className="text-base font-semibold text-slate-100">
-            Saved Assets Watchlist
-          </h1>
-        </div>
+    <div className="vm-wrap py-12 lg:py-16 space-y-8">
+      <div className="vm-enter-1 max-w-[62ch] space-y-2">
+        <h1 className="font-display text-[36px] sm:text-[48px] leading-[1.06] tracking-[-0.035em] text-[var(--p-ink)] m-0">
+          Saved assets and price alerts
+        </h1>
+        <p className="text-[16px] text-[var(--p-muted)] m-0">
+          Track CoinMarketCap IDs in PostgreSQL and evaluate USD price-threshold
+          rules with direction and cooldown controls.
+        </p>
+      </div>
 
-        <div className="flex gap-2">
-          <select
-            value={watchCmcId}
-            onChange={(e) => setWatchCmcId(Number(e.target.value))}
-            className="flex-1 rounded-md border border-slate-700 bg-[#0b1120] px-3 py-1.5 text-xs text-slate-100"
-          >
-            {QUICK_ASSETS.map((a) => (
-              <option key={a.cmcId} value={a.cmcId}>
-                {a.label}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            onClick={() => addWatchMutation.mutate(watchCmcId)}
-            className="inline-flex items-center gap-1 rounded-md bg-sky-500 px-3 py-1.5 text-xs font-medium text-slate-950 hover:bg-sky-400"
-          >
-            <Plus className="h-3.5 w-3.5" /> Add
-          </button>
-        </div>
-
-        {items.length === 0 ? (
-          <p className="text-xs text-slate-400 py-4">
-            No saved assets yet. Add one above or use <code>/watch BTC</code> in
-            Telegram.
-          </p>
-        ) : (
-          <div className="divide-y divide-slate-800">
-            {items.map((item) => (
-              <div
-                key={item.id}
-                className="flex items-center justify-between py-2.5 text-xs"
-              >
-                <Link
-                  href={`/assets/${item.asset.cmcId}`}
-                  className="hover:text-sky-300"
-                >
-                  <span className="font-medium text-slate-100">
-                    {item.asset.name}
-                  </span>{" "}
-                  <span className="font-mono text-slate-400">
-                    {item.asset.symbol} #{item.asset.cmcId}
-                  </span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => removeWatchMutation.mutate(item.asset.cmcId)}
-                  className="text-slate-500 hover:text-rose-400"
-                  aria-label="Remove from watchlist"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Price Threshold Alerts Panel */}
-      <section className="rounded-lg border border-slate-800 bg-[#111827] p-5 space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Bell className="h-4 w-4 text-sky-400" />
-            <h2 className="text-base font-semibold text-slate-100">
-              USD Price-Threshold Alerts
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        {/* Watchlist Panel */}
+        <section className="vm-panel p-6 space-y-5">
+          <div className="flex items-center gap-2.5">
+            <Bookmark
+              className="h-4 w-4 text-[var(--p-accent)]"
+              aria-hidden="true"
+            />
+            <h2 className="font-display text-[22px] text-[var(--p-ink)] m-0">
+              Asset watchlist
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={() => evaluateMutation.mutate()}
-            disabled={evaluateMutation.isPending}
-            className="inline-flex items-center gap-1.5 rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] text-sky-300 hover:bg-slate-800"
-          >
-            <Play className="h-3 w-3" />
-            Evaluate Now
-          </button>
-        </div>
 
-        <p className="text-[11px] text-slate-400">
-          Alerts are evaluated periodically against CoinMarketCap USD quotes
-          with a configurable cooldown and may not fire at the exact millisecond
-          of market crossing.
-        </p>
+          <div className="space-y-2">
+            <label
+              htmlFor="watch-asset-select"
+              className="block text-[14px] font-medium text-[var(--p-ink)]"
+            >
+              Asset to track
+            </label>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <select
+                id="watch-asset-select"
+                value={watchCmcId}
+                onChange={(e) => setWatchCmcId(Number(e.target.value))}
+                className="vm-input flex-1"
+              >
+                {QUICK_ASSETS.map((a) => (
+                  <option key={a.cmcId} value={a.cmcId}>
+                    {a.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => addWatchMutation.mutate(watchCmcId)}
+                className="vm-btn vm-btn-primary shrink-0"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Add asset
+              </button>
+            </div>
+          </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <select
-            value={alertCmcId}
-            onChange={(e) => setAlertCmcId(Number(e.target.value))}
-            className="rounded-md border border-slate-700 bg-[#0b1120] px-2.5 py-1.5 text-xs text-slate-100"
-          >
-            {QUICK_ASSETS.map((a) => (
-              <option key={a.cmcId} value={a.cmcId}>
-                {a.label.split(" · ")[0]}
-              </option>
-            ))}
-          </select>
+          {items.length === 0 ? (
+            <p className="text-[14px] text-[var(--p-muted)] py-2 m-0">
+              No saved assets yet. Add one above or send{" "}
+              <code className="font-mono-num text-[var(--p-ink)]">/watch BTC</code>{" "}
+              in Telegram.
+            </p>
+          ) : (
+            <div className="divide-y divide-[var(--p-line)]">
+              {items.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between min-h-[52px] text-[15px]"
+                >
+                  <Link
+                    href={`/assets/${item.asset.cmcId}`}
+                    className="text-[var(--p-ink)] hover:text-[var(--p-accent)] no-underline font-medium"
+                  >
+                    {item.asset.name}{" "}
+                    <span className="font-mono-num text-[13px] text-[var(--p-muted)]">
+                      {item.asset.symbol} #{item.asset.cmcId}
+                    </span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => removeWatchMutation.mutate(item.asset.cmcId)}
+                    className="vm-btn vm-btn-secondary !min-h-[36px] !px-2.5 text-[var(--p-muted)] hover:text-[#e5a29c]"
+                    aria-label={`Remove ${item.asset.symbol} from watchlist`}
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
 
-          <select
-            value={operator}
-            onChange={(e) => setOperator(e.target.value as "ABOVE" | "BELOW")}
-            className="rounded-md border border-slate-700 bg-[#0b1120] px-2.5 py-1.5 text-xs text-slate-100"
-          >
-            <option value="ABOVE">ABOVE</option>
-            <option value="BELOW">BELOW</option>
-          </select>
+        {/* Price Threshold Alerts Panel */}
+        <section className="vm-panel p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <Bell
+                className="h-4 w-4 text-[var(--p-accent)]"
+                aria-hidden="true"
+              />
+              <h2 className="font-display text-[22px] text-[var(--p-ink)] m-0">
+                USD threshold alerts
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => evaluateMutation.mutate()}
+              disabled={evaluateMutation.isPending}
+              className="vm-btn vm-btn-secondary !min-h-[38px] !px-3.5 text-[13px]"
+            >
+              <Play className="h-3.5 w-3.5" aria-hidden="true" />
+              Check alerts
+            </button>
+          </div>
 
-          <input
-            type="number"
-            step="any"
-            value={thresholdUsd}
-            onChange={(e) => setThresholdUsd(e.target.value)}
-            placeholder="USD threshold"
-            className="rounded-md border border-slate-700 bg-[#0b1120] px-2.5 py-1.5 text-xs font-mono text-slate-100"
-          />
+          <p className="text-[14px] text-[var(--p-muted)] m-0">
+            Alerts run on periodic CoinMarketCap quote checks with a cooldown
+            window and may not fire at exact tick crossing time.
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="alert-asset"
+                className="block text-[14px] font-medium text-[var(--p-ink)]"
+              >
+                Asset
+              </label>
+              <select
+                id="alert-asset"
+                value={alertCmcId}
+                onChange={(e) => setAlertCmcId(Number(e.target.value))}
+                className="vm-input"
+              >
+                {QUICK_ASSETS.map((a) => (
+                  <option key={a.cmcId} value={a.cmcId}>
+                    {a.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="alert-direction"
+                className="block text-[14px] font-medium text-[var(--p-ink)]"
+              >
+                Direction
+              </label>
+              <select
+                id="alert-direction"
+                value={operator}
+                onChange={(e) =>
+                  setOperator(e.target.value as "ABOVE" | "BELOW")
+                }
+                className="vm-input"
+              >
+                <option value="ABOVE">Above threshold</option>
+                <option value="BELOW">Below threshold</option>
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="alert-threshold"
+                className="block text-[14px] font-medium text-[var(--p-ink)]"
+              >
+                Price threshold (USD)
+              </label>
+              <input
+                id="alert-threshold"
+                type="number"
+                step="any"
+                value={thresholdUsd}
+                onChange={(e) => setThresholdUsd(e.target.value)}
+                className="vm-input font-mono-num"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="alert-cooldown"
+                className="block text-[14px] font-medium text-[var(--p-ink)]"
+              >
+                Cooldown (seconds)
+              </label>
+              <input
+                id="alert-cooldown"
+                type="number"
+                min={60}
+                max={86400}
+                value={cooldownSeconds}
+                onChange={(e) => setCooldownSeconds(Number(e.target.value))}
+                className="vm-input font-mono-num"
+              />
+            </div>
+          </div>
 
           <button
             type="button"
             onClick={() => createAlertMutation.mutate()}
-            className="rounded-md bg-sky-500 px-3 py-1.5 text-xs font-medium text-slate-950 hover:bg-sky-400"
+            className="vm-btn vm-btn-primary w-full sm:w-auto"
           >
-            Create Alert
+            Create alert
           </button>
-        </div>
 
-        <div className="flex items-center gap-2 text-[11px] text-slate-400">
-          <span>Cooldown (seconds):</span>
-          <input
-            type="number"
-            min={60}
-            max={86400}
-            value={cooldownSeconds}
-            onChange={(e) => setCooldownSeconds(Number(e.target.value))}
-            className="w-24 rounded border border-slate-700 bg-[#0b1120] px-2 py-0.5 font-mono text-slate-200"
-          />
-        </div>
-
-        {evalHits !== null && (
-          <div className="rounded border border-sky-500/30 bg-sky-500/10 p-3 text-xs text-sky-200">
-            {evalHits.length === 0 ? (
-              <span>Evaluation completed — no alerts crossed threshold outside cooldown.</span>
-            ) : (
-              <div className="space-y-1">
-                <p className="font-semibold">
-                  Triggered {evalHits.length} alert(s):
-                </p>
-                {evalHits.map((h) => (
-                  <p key={h.alertId} className="font-mono text-[11px]">
-                    • {h.assetSymbol} observed at ${h.observedPriceUsd} ({h.operator} ${h.thresholdUsd})
+          {evalHits !== null && (
+            <div
+              role="status"
+              className="rounded-[4px] border border-[#8fa68e]/45 bg-[#8fa68e]/10 p-4 text-[14px] text-[var(--p-ink)]"
+            >
+              {evalHits.length === 0 ? (
+                <span>
+                  Evaluation complete — no active alerts crossed threshold
+                  outside cooldown.
+                </span>
+              ) : (
+                <div className="space-y-1.5">
+                  <p className="font-medium m-0">
+                    Triggered {evalHits.length} alert(s):
                   </p>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {alerts.length === 0 ? (
-          <p className="text-xs text-slate-400 py-3">No active alerts yet.</p>
-        ) : (
-          <div className="divide-y divide-slate-800">
-            {alerts.map((a) => (
-              <div
-                key={a.id}
-                className="flex items-center justify-between py-2.5 text-xs"
-              >
-                <div className="space-y-0.5">
-                  <p className="font-mono text-slate-100">
-                    {a.asset.symbol} {a.operator} ${a.thresholdUsd} USD
-                  </p>
-                  <p className="font-mono text-[10px] text-slate-400">
-                    Cooldown: {a.cooldownSeconds}s · Last triggered:{" "}
-                    {formatIsoShort(a.lastTriggeredAt)}
-                  </p>
+                  {evalHits.map((h) => (
+                    <p key={h.alertId} className="font-mono-num text-[13px] m-0">
+                      • {h.assetSymbol} observed at ${h.observedPriceUsd} (
+                      {h.operator} ${h.thresholdUsd})
+                    </p>
+                  ))}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => deleteAlertMutation.mutate(a.id)}
-                  className="text-slate-500 hover:text-rose-400"
-                  aria-label="Delete alert"
+              )}
+            </div>
+          )}
+
+          {alerts.length === 0 ? (
+            <p className="text-[14px] text-[var(--p-muted)] py-2 m-0">
+              No active price alerts configured.
+            </p>
+          ) : (
+            <div className="divide-y divide-[var(--p-line)]">
+              {alerts.map((a) => (
+                <div
+                  key={a.id}
+                  className="flex items-center justify-between py-3.5 text-[14px]"
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+                  <div className="space-y-0.5">
+                    <p className="font-mono-num text-[var(--p-ink)] font-medium m-0">
+                      {a.asset.symbol} {a.operator.toLowerCase()} $
+                      {a.thresholdUsd} USD
+                    </p>
+                    <p className="font-mono-num text-[13px] text-[var(--p-muted)] m-0">
+                      Cooldown {a.cooldownSeconds}s · Last triggered:{" "}
+                      {formatIsoShort(a.lastTriggeredAt)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => deleteAlertMutation.mutate(a.id)}
+                    className="vm-btn vm-btn-secondary !min-h-[36px] !px-2.5 text-[var(--p-muted)] hover:text-[#e5a29c]"
+                    aria-label={`Delete alert for ${a.asset.symbol}`}
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

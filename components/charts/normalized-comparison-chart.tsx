@@ -12,7 +12,8 @@ import {
 } from "recharts";
 import type { ComparisonReport } from "@/src/shared/types";
 
-const LINE_COLORS = ["#38bdf8", "#34d399", "#f59e0b", "#a78bfa", "#fb7185"];
+// Restrained charcoal-room-sage chart palette (zero violet/neon)
+const LINE_COLORS = ["#8fa68e", "#f1f1ef", "#d4b46a", "#7ca3c4", "#d47a72"];
 
 export function NormalizedComparisonChart({
   report,
@@ -25,57 +26,63 @@ export function NormalizedComparisonChart({
   }));
 
   return (
-    <div className="rounded-lg border border-slate-800 bg-[#111827] p-4 sm:p-5 space-y-3">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-semibold text-slate-100">
-            Normalized Performance Index (Base = 100)
+    <div className="vm-panel p-6 space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+        <div className="space-y-1">
+          <h3 className="font-display text-[20px] leading-snug text-[var(--p-ink)]">
+            Normalized performance index (base 100)
           </h3>
-          <p className="text-xs text-slate-400">
-            Aligned UTC window: {report.periodStart.slice(0, 10)} to{" "}
-            {report.periodEnd.slice(0, 10)} · Currency: USD · Source:
-            CoinMarketCap ({report.dataMode})
+          <p className="text-[14px] text-[var(--p-muted)] font-mono-num">
+            {report.periodStart.slice(0, 10)} to {report.periodEnd.slice(0, 10)} ·
+            USD · CoinMarketCap ({report.dataMode === "LIVE" ? "Live" : "Demo fixture"})
           </p>
         </div>
       </div>
 
-      <div className="h-72 w-full">
+      <div className="h-80 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
             data={chartData}
-            margin={{ top: 8, right: 16, left: 4, bottom: 8 }}
+            margin={{ top: 10, right: 16, left: 4, bottom: 8 }}
           >
-            <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" />
+            <CartesianGrid
+              stroke="rgba(241, 241, 239, 0.08)"
+              strokeDasharray="2 4"
+            />
             <XAxis
               dataKey="date"
-              tick={{ fill: "#94a3b8", fontSize: 11 }}
-              minTickGap={24}
+              tick={{ fill: "#9a9b96", fontSize: 12, fontFamily: "var(--font-mono)" }}
+              axisLine={{ stroke: "rgba(241, 241, 239, 0.14)" }}
+              tickLine={false}
+              minTickGap={28}
             />
             <YAxis
-              tick={{ fill: "#94a3b8", fontSize: 11 }}
+              tick={{ fill: "#9a9b96", fontSize: 12, fontFamily: "var(--font-mono)" }}
+              axisLine={{ stroke: "rgba(241, 241, 239, 0.14)" }}
+              tickLine={false}
               domain={["auto", "auto"]}
-              label={{
-                value: "Index (100 = Start)",
-                angle: -90,
-                position: "insideLeft",
-                fill: "#64748b",
-                fontSize: 11,
-              }}
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: "#0f172a",
-                borderColor: "#334155",
-                borderRadius: "8px",
-                fontSize: "12px",
-                color: "#f1f5f9",
+                backgroundColor: "#1c1c1c",
+                border: "1px solid rgba(241, 241, 239, 0.22)",
+                borderRadius: "4px",
+                fontSize: "13px",
+                fontFamily: "var(--font-mono)",
+                color: "#f1f1ef",
               }}
               formatter={(value: unknown, name: string) => [
                 typeof value === "number" ? value.toFixed(2) : "N/A",
                 name,
               ]}
             />
-            <Legend wrapperStyle={{ fontSize: "12px" }} />
+            <Legend
+              wrapperStyle={{
+                fontSize: "13px",
+                fontFamily: "var(--font-mono)",
+                paddingTop: "8px",
+              }}
+            />
             {report.assets.map((asset, i) => (
               <Line
                 key={asset.cmcId}
