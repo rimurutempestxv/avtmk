@@ -1,0 +1,300 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ResearchJobStatus {
+  QUEUED
+  PLANNING
+  RETRIEVING
+  NORMALIZING
+  CALCULATING
+  VALIDATING
+  GENERATING_REPORT
+  COMPLETED
+  COMPLETED_WITH_GAPS
+  FAILED
+}
+
+enum EvidenceClassification {
+  VERIFIED
+  REPORTED
+  ESTIMATED
+  UNAVAILABLE
+  RISK_SIGNAL
+}
+
+enum ValidationStatus {
+  VALID
+  STALE
+  PARTIAL
+  INVALID
+}
+
+enum CalculationStatus {
+  VERIFIED
+  UNAVAILABLE
+}
+
+enum AlertOperator {
+  ABOVE
+  BELOW
+}
+
+enum TelegramUpdateStatus {
+  RECEIVED
+  PROCESSED
+  FAILED
+  IGNORED
+}
+
+enum ApiProvider {
+  COINMARKETCAP
+  GEMINI
+  TELEGRAM
+}
+
+model User {
+  id                 String              @id @default(cuid())
+  email              String?             @unique
+  authProviderId     String?             @unique
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  telegramAccount    TelegramAccount?
+  telegramLinkTokens TelegramLinkToken[]
+  researchJobs       ResearchJob[]
+  watchlists         Watchlist[]
+  alerts             Alert[]
+}
+
+model TelegramAccount {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  telegramUserId String   @unique
+  chatId         String
+  linkedAt       DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model TelegramLinkToken {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Asset {
+  id        String   @id @default(cuid())
+  cmcId     Int      @unique
+  name      String
+  symbol    String
+  slug      String
+  rank      Int?
+  isActive  Boolean  @default(true)
+  metadata  Json?
+  updatedAt DateTime @updatedAt
+
+  evidenceRecords EvidenceRecord[]
+  watchlistItems  WatchlistItem[]
+  alerts          Alert[]
+
+  @@index([symbol])
+  @@index([slug])
+}
+
+model ResearchJob {
+  id              String            @id @default(cuid())
+  userId          String?
+  idempotencyKey  String?           @unique
+  question        String
+  status          ResearchJobStatus @default(QUEUED)
+  periodDays      Int?
+  periodStart     DateTime?
+  periodEnd       DateTime?
+  currency        String            @default("USD")
+  model           String?
+  summary         String?
+  methodology     String?
+  limitations     Json?
+  nextQuestion    String?
+  stageHistory    Json?
+  tokenUsage      Json?
+  cmcCallCount    Int               @default(0)
+  geminiToolCalls Int               @default(0)
+  startedAt       DateTime?
+  completedAt     DateTime?
+  errorCode       String?
+  errorMessage    String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  user         User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  evidence     EvidenceRecord[]
+  findings     Finding[]
+  calculations CalculationRecord[]
+  apiUsageLogs ApiUsageLog[]
+
+  @@index([userId, createdAt])
+  @@index([status])
+}
+
+model EvidenceRecord {
+  id               String                 @id @default(cuid())
+  researchJobId    String
+  source           String
+  endpoint         String
+  assetId          String?
+  assetCmcId       Int?
+  requestParams    Json
+  dataSnapshot     Json
+  retrievedAt      DateTime
+  sourceTimestamp  DateTime?
+  classification   EvidenceClassification @default(VERIFIED)
+  validationStatus ValidationStatus       @default(VALID)
+  qualityNotes     String?
+  createdAt        DateTime               @default(now())
+
+  researchJob ResearchJob       @relation(fields: [researchJobId], references: [id], onDelete: Cascade)
+  asset       Asset?            @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  findings    FindingEvidence[]
+
+  @@index([researchJobId])
+  @@index([assetCmcId])
+}
+
+model CalculationRecord {
+  id            String            @id @default(cuid())
+  researchJobId String
+  metric        String
+  inputs        Json
+  formula       String
+  value         String?
+  unit          String
+  periodStart   DateTime?
+  periodEnd     DateTime?
+  evidenceIds   String[]
+  version       String            @default("1.0.0")
+  status        CalculationStatus @default(VERIFIED)
+  limitation    String?
+  createdAt     DateTime          @default(now())
+
+  researchJob ResearchJob @relation(fields: [researchJobId], references: [id], onDelete: Cascade)
+  findings    Finding[]
+
+  @@index([researchJobId])
+}
+
+model Finding {
+  id              String                 @id @default(cuid())
+  researchJobId   String
+  statement       String
+  classification  EvidenceClassification
+  calculationId   String?
+  confidenceNotes String?
+  limitations     String?
+  displayOrder    Int                    @default(0)
+  createdAt       DateTime               @default(now())
+
+  researchJob ResearchJob        @relation(fields: [researchJobId], references: [id], onDelete: Cascade)
+  calculation CalculationRecord? @relation(fields: [calculationId], references: [id], onDelete: SetNull)
+  evidences   FindingEvidence[]
+
+  @@index([researchJobId, displayOrder])
+}
+
+model FindingEvidence {
+  findingId  String
+  evidenceId String
+
+  finding  Finding        @relation(fields: [findingId], references: [id], onDelete: Cascade)
+  evidence EvidenceRecord @relation(fields: [evidenceId], references: [id], onDelete: Cascade)
+
+  @@id([findingId, evidenceId])
+  @@index([evidenceId])
+}
+
+model Watchlist {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items WatchlistItem[]
+
+  @@index([userId])
+}
+
+model WatchlistItem {
+  id          String   @id @default(cuid())
+  watchlistId String
+  assetId     String
+  createdAt   DateTime @default(now())
+
+  watchlist Watchlist @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
+  asset     Asset     @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([watchlistId, assetId])
+}
+
+model Alert {
+  id              String        @id @default(cuid())
+  userId          String
+  assetId         String
+  metric          String        @default("price_usd")
+  operator        AlertOperator
+  threshold       String
+  cooldownSeconds Int           @default(3600)
+  active          Boolean       @default(true)
+  lastTriggeredAt DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([active, assetId])
+  @@index([userId])
+}
+
+model TelegramUpdate {
+  id             String               @id @default(cuid())
+  updateId       String               @unique
+  chatId         String?
+  telegramUserId String?
+  command        String?
+  receivedAt     DateTime             @default(now())
+  processedAt    DateTime?
+  status         TelegramUpdateStatus @default(RECEIVED)
+  errorMessage   String?
+}
+
+model ApiUsageLog {
+  id            String      @id @default(cuid())
+  provider      ApiProvider
+  endpoint      String
+  statusCode    Int?
+  durationMs    Int
+  credits       Int?
+  tokensUsed    Int?
+  researchJobId String?
+  errorCode     String?
+  createdAt     DateTime    @default(now())
+
+  researchJob ResearchJob? @relation(fields: [researchJobId], references: [id], onDelete: SetNull)
+
+  @@index([provider, createdAt])
+  @@index([researchJobId])
+}
