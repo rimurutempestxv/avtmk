@@ -10,13 +10,11 @@ export interface MagicCardProps extends React.HTMLAttributes<HTMLDivElement> {
   gradientSize?: number;
   gradientColor?: string;
   gradientOpacity?: number;
-  gradientFrom?: string;
-  gradientTo?: string;
 }
 
 /**
- * Interactive pointer-tracking spotlight & gradient-border card following
- * the @magicui/magic-card contract, compatible with both light and dark modes.
+ * Interactive pointer-tracking spotlight card following the @magicui/magic-card
+ * contract using clean neutral light/dark surfaces without rainbow gradients.
  */
 export function MagicCard({
   children,
@@ -24,8 +22,6 @@ export function MagicCard({
   gradientSize = 220,
   gradientColor,
   gradientOpacity = 0.75,
-  gradientFrom = "#9E7AFF",
-  gradientTo = "#38BDF8",
   ...rest
 }: MagicCardProps) {
   const { resolvedTheme } = useTheme();
@@ -44,6 +40,7 @@ export function MagicCard({
   const isDark = mounted ? resolvedTheme === "dark" : false;
   const resolvedGradientColor =
     gradientColor ?? (isDark ? "#262626" : "#D9D9D955");
+  const borderHighlight = isDark ? "#3b4150" : "#c5cbd4";
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
@@ -69,24 +66,24 @@ export function MagicCard({
       onPointerLeave={handlePointerLeave}
       className={cn(
         "group relative rounded-[20px] p-[1px] transition-shadow duration-300",
-        "bg-[var(--border-soft)] hover:shadow-[0_14px_34px_rgba(6,18,26,0.08)] dark:hover:shadow-[0_16px_40px_rgba(0,0,0,0.45)]",
+        "bg-[var(--border-soft)] hover:shadow-[0_12px_28px_rgba(6,18,26,0.06)] dark:hover:shadow-[0_14px_32px_rgba(0,0,0,0.4)]",
         className
       )}
       {...rest}
     >
-      {/* Dynamic pointer-following border highlight */}
+      {/* Subtle neutral pointer-following border highlight */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300"
         style={{
           opacity: pos.active ? 1 : 0,
-          background: `radial-gradient(${gradientSize}px circle at ${pos.x}px ${pos.y}px, ${gradientFrom}, ${gradientTo}, transparent 75%)`,
+          background: `radial-gradient(${gradientSize}px circle at ${pos.x}px ${pos.y}px, ${borderHighlight}, transparent 75%)`,
         }}
       />
 
       {/* Inner surface */}
       <div className="relative z-10 h-full w-full rounded-[19px] bg-[var(--surface)] overflow-hidden">
-        {/* Soft inner spotlight wash */}
+        {/* Soft monochrome inner spotlight wash */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300"

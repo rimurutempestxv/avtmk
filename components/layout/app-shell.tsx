@@ -12,7 +12,6 @@ import {
 } from "react";
 import {
   AlertTriangle,
-  ArrowRight,
   Bell,
   GitCompareArrows,
   LayoutDashboard,
@@ -88,7 +87,7 @@ export function VerityGlyph({ size = 24 }: { size?: number }) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="18.5" cy="16.5" r="2.1" fill="#38BDF8" />
+      <circle cx="18.5" cy="16.5" r="2.1" fill="#1475aa" />
     </svg>
   );
 }
@@ -113,7 +112,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     setMounted(true);
   }, []);
 
-  // Keyboard shortcut Cmd/Ctrl + K for Search modal, Escape to close modals
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -135,7 +133,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
   }, [searchOpen]);
 
-  // Close profile dropdown on outside click
   useEffect(() => {
     const onClickOutside = (e: MouseEvent) => {
       if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
@@ -146,7 +143,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, []);
 
-  // Close mobile drawer on route change
   useEffect(() => {
     setMobileMenuOpen(false);
     setProfileOpen(false);
@@ -202,14 +198,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const guest = session?.guest ?? { used: 0, limit: 3, remaining: 3 };
   const isLiveCmc = Boolean(healthQuery.data?.data?.configured?.coinmarketcap);
 
-  const handleSideToggle = () => {
-    if (typeof window !== "undefined" && window.innerWidth < 1024) {
-      setMobileMenuOpen((prev) => !prev);
-    } else {
-      setSidebarOpen((prev) => !prev);
-    }
-  };
-
   return (
     <div className="avt-shell">
       {/* Mobile Sidebar Backdrop */}
@@ -221,24 +209,28 @@ export function AppShell({ children }: { children: ReactNode }) {
         />
       )}
 
-      {/* Left Sidebar */}
+      {/* Left Sidebar (Side toggle button lives inside the sidebar itself) */}
       <aside
         aria-label="Workspace sidebar"
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[var(--border)] bg-[var(--sidebar-bg)] backdrop-blur-xl transition-all duration-200 lg:sticky lg:top-0 lg:h-screen lg:z-30 ${
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[var(--border)] bg-[var(--surface)] transition-all duration-200 lg:sticky lg:top-0 lg:h-screen lg:z-30 ${
           mobileMenuOpen ? "translate-x-0 w-[256px]" : "-translate-x-full w-[256px]"
         } lg:translate-x-0 ${sidebarOpen ? "lg:w-[252px]" : "lg:w-[76px]"}`}
       >
-        {/* Brand Block */}
-        <div className="flex h-16 items-center justify-between px-4 border-b border-[var(--border)]">
-          <Link
-            href="/"
-            className="flex items-center gap-3 min-w-0"
-            aria-label="AVT — Ask · Verify · Trust"
-          >
-            <span className="h-9 w-9 rounded-[12px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] inline-flex items-center justify-center shrink-0 shadow-sm">
-              <VerityGlyph size={19} />
-            </span>
-            {sidebarOpen && (
+        {/* Brand + Built-in Side Toggle Button */}
+        <div
+          className={`flex h-16 items-center border-b border-[var(--border)] px-3.5 ${
+            sidebarOpen ? "justify-between" : "lg:justify-center justify-between"
+          }`}
+        >
+          {sidebarOpen ? (
+            <Link
+              href="/"
+              className="flex items-center gap-2.5 min-w-0"
+              aria-label="AVT — Ask · Verify · Trust"
+            >
+              <span className="h-9 w-9 rounded-[12px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] inline-flex items-center justify-center shrink-0">
+                <VerityGlyph size={18} />
+              </span>
               <div className="min-w-0 leading-tight">
                 <div className="font-display text-[17px] font-bold tracking-[-0.02em] text-[var(--ink)]">
                   AVT
@@ -247,9 +239,25 @@ export function AppShell({ children }: { children: ReactNode }) {
                   Ask · Verify · Trust
                 </div>
               </div>
-            )}
-          </Link>
+            </Link>
+          ) : null}
 
+          {/* Desktop Side Toggle Button inside the sidebar itself */}
+          <button
+            type="button"
+            onClick={() => setSidebarOpen((prev) => !prev)}
+            aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
+            title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
+            className="hidden lg:inline-flex h-9 w-9 rounded-[11px] border border-[var(--border)] bg-[var(--surface-muted)]/60 text-[var(--ink)] hover:bg-[var(--surface-hover)] items-center justify-center transition-colors cursor-pointer shrink-0"
+          >
+            {sidebarOpen ? (
+              <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <PanelLeft className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+
+          {/* Mobile Close Button inside the sidebar */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen(false)}
@@ -273,7 +281,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 title={!sidebarOpen ? label : undefined}
                 className={`flex items-center gap-3 rounded-[14px] px-3 py-2.5 text-[14px] font-medium transition-colors ${
                   isCurrent
-                    ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] shadow-sm"
+                    ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)]"
                     : "text-[var(--muted-dark)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]"
                 } ${!sidebarOpen ? "lg:justify-center lg:px-0" : ""}`}
               >
@@ -282,44 +290,24 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             );
           })}
-
-          <div className="pt-3 mt-3 border-t border-[var(--border)]">
-            <Link
-              href="/login"
-              aria-current={pathname.startsWith("/login") ? "page" : undefined}
-              title={!sidebarOpen ? "Wallet Sign In" : undefined}
-              className={`flex items-center gap-3 rounded-[14px] px-3 py-2.5 text-[14px] font-medium transition-colors ${
-                pathname.startsWith("/login")
-                  ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] shadow-sm"
-                  : "text-[var(--muted-dark)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]"
-              } ${!sidebarOpen ? "lg:justify-center lg:px-0" : ""}`}
-            >
-              <Wallet className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-              <span className={!sidebarOpen ? "lg:hidden" : ""}>
-                {authUser ? "Wallet Account" : "Web3 Sign In"}
-              </span>
-            </Link>
-          </div>
         </nav>
 
-        {/* Bottom Quota / Account Card */}
+        {/* Bottom Quota Summary (no Connect Wallet CTA here; moved to right header) */}
         <div className="p-3 border-t border-[var(--border)]">
           {sidebarOpen ? (
-            <div className="rounded-[16px] border border-[var(--border)] bg-[var(--surface-muted)]/70 p-3.5 space-y-2.5">
+            <div className="rounded-[14px] border border-[var(--border)] bg-[var(--surface-muted)]/60 p-3 space-y-2">
               {authUser ? (
-                <>
-                  <div className="flex items-center gap-2.5">
-                    <DefaultAvatar size={30} chain={authUser.walletChain} />
-                    <div className="min-w-0">
-                      <p className="font-mono-num text-[12px] font-semibold text-[var(--ink)] truncate m-0">
-                        {authUser.shortAddress}
-                      </p>
-                      <p className="text-[11px] text-[var(--muted)] m-0">
-                        {authUser.walletChain} · {authUser.queryCount} queries
-                      </p>
-                    </div>
+                <div className="flex items-center gap-2.5">
+                  <DefaultAvatar size={28} chain={authUser.walletChain} />
+                  <div className="min-w-0">
+                    <p className="font-mono-num text-[12px] font-semibold text-[var(--ink)] truncate m-0">
+                      {authUser.shortAddress}
+                    </p>
+                    <p className="text-[11px] text-[var(--muted)] m-0">
+                      {authUser.walletChain} · {authUser.queryCount} queries
+                    </p>
                   </div>
-                </>
+                </div>
               ) : (
                 <>
                   <div className="flex items-center justify-between text-[12px]">
@@ -338,68 +326,48 @@ export function AppShell({ children }: { children: ReactNode }) {
                       }}
                     />
                   </div>
-                  <Link
-                    href="/login"
-                    className="inline-flex items-center justify-center gap-1.5 w-full rounded-[12px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] px-3 py-1.5 text-[12px] font-medium hover:opacity-90 transition-opacity"
-                  >
-                    Connect EVM / SOL
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
                 </>
               )}
             </div>
           ) : (
-            <Link
-              href="/login"
+            <div
               title={
                 authUser
                   ? `${authUser.walletChain}: ${authUser.shortAddress}`
                   : `Guest trial: ${guest.remaining}/${guest.limit} left`
               }
-              className="hidden lg:flex items-center justify-center py-1"
+              className="hidden lg:flex items-center justify-center py-1 font-mono-num text-[11px] font-semibold text-[var(--muted)]"
             >
-              <DefaultAvatar size={34} chain={authUser?.walletChain ?? null} />
-            </Link>
+              {authUser ? authUser.walletChain.slice(0, 3) : `${guest.remaining}/3`}
+            </div>
           )}
         </div>
       </aside>
 
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Sticky Top Header: Left Side Button · Center Search Button · Right Theme Toggle + Profile Avatar */}
-        <header className="sticky top-0 z-30 h-16 border-b border-[var(--border)] bg-[var(--header-bg)] backdrop-blur-xl">
+        {/* Sticky Top Header: Search Button + Right Wallet Hover Icon, Theme Toggle, Profile Avatar */}
+        <header className="sticky top-0 z-30 h-16 border-b border-[var(--border)] bg-[var(--header-bg)] backdrop-blur-md">
           <div className="h-full px-4 sm:px-6 flex items-center justify-between gap-3">
-            {/* Left: Side Toggle Button */}
-            <div className="flex items-center gap-2.5">
+            {/* Mobile-only sidebar trigger (desktop side toggle lives inside the sidebar itself) */}
+            <div className="flex items-center gap-2 lg:hidden">
               <button
                 type="button"
-                onClick={handleSideToggle}
-                aria-label="Toggle sidebar"
-                title="Toggle sidebar"
-                className="inline-flex items-center gap-2 h-10 px-3 rounded-[14px] border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] transition-colors cursor-pointer"
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="Open sidebar"
+                className="h-10 w-10 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] inline-flex items-center justify-center cursor-pointer"
               >
-                {sidebarOpen ? (
-                  <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <PanelLeft className="h-4 w-4" aria-hidden="true" />
-                )}
-                <span className="hidden sm:inline text-[13px] font-medium">
-                  Side
-                </span>
+                <PanelLeft className="h-4 w-4" aria-hidden="true" />
               </button>
-
               <Link
                 href="/"
-                className="flex items-center gap-2 lg:hidden"
-                aria-label="AVT home"
+                className="font-display text-[17px] font-bold tracking-[-0.02em] text-[var(--ink)]"
               >
-                <span className="font-display text-[17px] font-bold tracking-[-0.02em] text-[var(--ink)]">
-                  AVT
-                </span>
+                AVT
               </Link>
             </div>
 
-            {/* Center: Header Search Button */}
+            {/* Header Search Button */}
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -415,8 +383,72 @@ export function AppShell({ children }: { children: ReactNode }) {
               </kbd>
             </button>
 
-            {/* Right: Light/Dark Mode Toggle + Profile Avatar Icon */}
+            {/* Right Controls: Wallet Icon (Hover reveals EVM & Solana connect), Theme Toggle, Profile Avatar */}
             <div className="flex items-center gap-2">
+              {/* Wallet Connect Icon with Hover Popover for Both EVM & Solana */}
+              <div className="relative group">
+                <Link
+                  href="/login"
+                  aria-label="Connect EVM or Solana wallet"
+                  className="relative h-10 w-10 rounded-[14px] border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] inline-flex items-center justify-center transition-colors"
+                >
+                  <Wallet className="h-[18px] w-[18px]" aria-hidden="true" />
+                  {authUser && (
+                    <span
+                      className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-[var(--surface)]"
+                      aria-hidden="true"
+                    />
+                  )}
+                </Link>
+
+                {/* Hover / Focus Popover showing Connect EVM & Solana Wallets */}
+                <div className="pointer-events-none opacity-0 translate-y-1 group-hover:pointer-events-auto group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-150 absolute right-0 top-full pt-2 w-64 z-50">
+                  <div className="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] shadow-xl p-3 space-y-2">
+                    <div className="px-1.5 pb-1.5 border-b border-[var(--border-soft)]">
+                      <p className="text-[12.5px] font-semibold text-[var(--ink)] m-0">
+                        {authUser ? "Wallet Connected" : "Connect Web3 Wallet"}
+                      </p>
+                      <p className="text-[11.5px] text-[var(--muted)] m-0 mt-0.5">
+                        {authUser
+                          ? `${authUser.walletChain} · ${authUser.shortAddress}`
+                          : "Supports both EVM & Solana"}
+                      </p>
+                    </div>
+
+                    <Link
+                      href="/login?chain=evm"
+                      className="flex items-center justify-between rounded-[11px] px-2.5 py-2 text-[13px] font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] transition-colors"
+                    >
+                      <span className="flex items-center gap-2">
+                        <span className="h-6 w-6 rounded-full border border-[var(--border)] bg-[var(--surface-muted)] inline-flex items-center justify-center font-mono-num text-[11px] font-bold">
+                          Ξ
+                        </span>
+                        Connect EVM Wallet
+                      </span>
+                      <span className="text-[11px] text-[var(--muted)] font-mono-num">
+                        MetaMask
+                      </span>
+                    </Link>
+
+                    <Link
+                      href="/login?chain=solana"
+                      className="flex items-center justify-between rounded-[11px] px-2.5 py-2 text-[13px] font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] transition-colors"
+                    >
+                      <span className="flex items-center gap-2">
+                        <span className="h-6 w-6 rounded-full border border-[var(--border)] bg-[var(--surface-muted)] inline-flex items-center justify-center font-mono-num text-[11px] font-bold">
+                          ◎
+                        </span>
+                        Connect Solana Wallet
+                      </span>
+                      <span className="text-[11px] text-[var(--muted)] font-mono-num">
+                        Phantom
+                      </span>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              {/* Light / Dark Mode Toggle */}
               <button
                 type="button"
                 onClick={toggleTheme}
@@ -435,7 +467,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 )}
               </button>
 
-              {/* Profile Icon Dropdown */}
+              {/* Profile Icon Dropdown with Default Avatar */}
               <div className="relative" ref={profileRef}>
                 <button
                   type="button"

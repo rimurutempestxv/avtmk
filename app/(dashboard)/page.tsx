@@ -73,9 +73,6 @@ export default function OverviewPage() {
           <Link className="button" href="/compare">
             Compare assets
           </Link>
-          <Link className="button" href="/login">
-            Connect EVM / SOL Wallet
-          </Link>
           <button
             type="button"
             className="button"

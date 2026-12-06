@@ -28,9 +28,6 @@
   --neg: #c94a5a;
   --warn: #b46d11;
 
-  --aura-1: #f5d8ef;
-  --aura-2: #c5edfb;
-
   --font-display: var(--font-bricolage), "Bricolage Grotesque", system-ui, sans-serif;
   --font-sans: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
   --font-mono: var(--font-jbmono), "JetBrains Mono", ui-monospace, monospace;
@@ -62,9 +59,6 @@
   --pos: #34d399;
   --neg: #fb7185;
   --warn: #fbbf24;
-
-  --aura-1: rgba(158, 122, 255, 0.16);
-  --aura-2: rgba(56, 189, 248, 0.14);
 }
 
 * {
@@ -112,26 +106,13 @@ textarea:focus-visible {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Workspace page shell + soft ambient top aura */
+/* Workspace page shell */
 .avt-shell {
   position: relative;
   isolation: isolate;
   min-height: 100vh;
   display: flex;
   background: var(--bg);
-}
-
-.avt-shell::before {
-  content: "";
-  position: fixed;
-  z-index: -1;
-  inset: 0 0 auto;
-  height: 520px;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 52% 0%, var(--aura-1) 0%, transparent 46%),
-    radial-gradient(ellipse at 86% 6%, var(--aura-2) 0%, transparent 54%);
-  filter: blur(28px);
 }
 
 .wrap {

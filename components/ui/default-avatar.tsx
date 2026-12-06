@@ -9,20 +9,18 @@ export function DefaultAvatar({
   chain?: "EVM" | "SOLANA" | null;
   className?: string;
 }) {
-  const accentFrom =
+  const fillBg =
     chain === "SOLANA"
-      ? "#14F195"
+      ? "rgba(15, 138, 95, 0.12)"
       : chain === "EVM"
-        ? "#627EEA"
-        : "#38BDF8";
-  const accentTo =
+        ? "rgba(20, 117, 170, 0.12)"
+        : "var(--surface-muted)";
+  const strokeTone =
     chain === "SOLANA"
-      ? "#9945FF"
+      ? "#0f8a5f"
       : chain === "EVM"
-        ? "#9E7AFF"
-        : "#A78BFA";
-
-  const gradId = `avt-avatar-${chain ?? "guest"}-${size}`;
+        ? "#1475aa"
+        : "var(--muted-dark)";
 
   return (
     <svg
@@ -33,29 +31,21 @@ export function DefaultAvatar({
       aria-hidden="true"
       className={`rounded-full shrink-0 ${className}`}
     >
-      <defs>
-        <linearGradient id={gradId} x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor={accentFrom} />
-          <stop offset="100%" stopColor={accentTo} />
-        </linearGradient>
-      </defs>
-      <rect width="40" height="40" rx="20" fill={`url(#${gradId})`} fillOpacity="0.18" />
+      <rect width="40" height="40" rx="20" fill={fillBg} />
       <rect
         x="1"
         y="1"
         width="38"
         height="38"
         rx="19"
-        stroke={`url(#${gradId})`}
+        stroke="var(--border)"
         strokeWidth="1.5"
       />
-      {/* Head */}
-      <circle cx="20" cy="15.5" r="5.5" fill={`url(#${gradId})`} />
-      {/* Shoulders */}
+      <circle cx="20" cy="15.5" r="5.2" fill={strokeTone} />
       <path
         d="M9.5 32.5C10.8 26.8 14.9 23.8 20 23.8C25.1 23.8 29.2 26.8 30.5 32.5"
-        stroke={`url(#${gradId})`}
-        strokeWidth="3.2"
+        stroke={strokeTone}
+        strokeWidth="3"
         strokeLinecap="round"
         fill="none"
       />
