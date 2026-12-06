@@ -12,8 +12,7 @@ import {
 } from "recharts";
 import type { ComparisonReport } from "@/src/shared/types";
 
-// Restrained charcoal-room-sage chart palette (zero violet/neon)
-const LINE_COLORS = ["#8fa68e", "#f1f1ef", "#d4b46a", "#7ca3c4", "#d47a72"];
+const LINE_COLORS = ["#02121c", "#1475aa", "#0f8a5f", "#c97a16", "#c94a5a"];
 
 export function NormalizedComparisonChart({
   report,
@@ -26,17 +25,16 @@ export function NormalizedComparisonChart({
   }));
 
   return (
-    <div className="vm-panel p-6 space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
-        <div className="space-y-1">
-          <h3 className="font-display text-[20px] leading-snug text-[var(--p-ink)]">
-            Normalized performance index (base 100)
-          </h3>
-          <p className="text-[14px] text-[var(--p-muted)] font-mono-num">
-            {report.periodStart.slice(0, 10)} to {report.periodEnd.slice(0, 10)} ·
-            USD · CoinMarketCap ({report.dataMode === "LIVE" ? "Live" : "Demo fixture"})
-          </p>
-        </div>
+    <div className="card-surface p-6 space-y-4">
+      <div className="space-y-1">
+        <h3 className="text-[18px] font-medium tracking-[-0.4px] text-[#06121a] m-0">
+          Normalized performance index (base 100)
+        </h3>
+        <p className="text-[13px] text-[#777b7e] font-mono-num m-0">
+          {report.periodStart.slice(0, 10)} to {report.periodEnd.slice(0, 10)} ·
+          USD · CoinMarketCap (
+          {report.dataMode === "LIVE" ? "Live" : "Demo fixture"})
+        </p>
       </div>
 
       <div className="h-80 w-full">
@@ -45,31 +43,29 @@ export function NormalizedComparisonChart({
             data={chartData}
             margin={{ top: 10, right: 16, left: 4, bottom: 8 }}
           >
-            <CartesianGrid
-              stroke="rgba(241, 241, 239, 0.08)"
-              strokeDasharray="2 4"
-            />
+            <CartesianGrid stroke="#eceef0" strokeDasharray="3 3" />
             <XAxis
               dataKey="date"
-              tick={{ fill: "#9a9b96", fontSize: 12, fontFamily: "var(--font-mono)" }}
-              axisLine={{ stroke: "rgba(241, 241, 239, 0.14)" }}
+              tick={{ fill: "#777b7e", fontSize: 12, fontFamily: "var(--font-mono)" }}
+              axisLine={{ stroke: "#e7e8e9" }}
               tickLine={false}
               minTickGap={28}
             />
             <YAxis
-              tick={{ fill: "#9a9b96", fontSize: 12, fontFamily: "var(--font-mono)" }}
-              axisLine={{ stroke: "rgba(241, 241, 239, 0.14)" }}
+              tick={{ fill: "#777b7e", fontSize: 12, fontFamily: "var(--font-mono)" }}
+              axisLine={{ stroke: "#e7e8e9" }}
               tickLine={false}
               domain={["auto", "auto"]}
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: "#1c1c1c",
-                border: "1px solid rgba(241, 241, 239, 0.22)",
-                borderRadius: "4px",
+                backgroundColor: "#ffffff",
+                border: "1px solid #e7e8e9",
+                borderRadius: "14px",
+                boxShadow: "0 8px 24px rgba(6, 18, 26, 0.08)",
                 fontSize: "13px",
                 fontFamily: "var(--font-mono)",
-                color: "#f1f1ef",
+                color: "#06121a",
               }}
               formatter={(value: unknown, name: string) => [
                 typeof value === "number" ? value.toFixed(2) : "N/A",
@@ -90,7 +86,7 @@ export function NormalizedComparisonChart({
                 dataKey={asset.symbol}
                 name={`${asset.symbol} (#${asset.cmcId})`}
                 stroke={LINE_COLORS[i % LINE_COLORS.length]}
-                strokeWidth={2}
+                strokeWidth={2.2}
                 dot={false}
                 connectNulls={false}
               />

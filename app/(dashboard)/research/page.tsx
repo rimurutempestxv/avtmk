@@ -3,15 +3,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import {
-  AlertCircle,
-  ArrowRight,
-  Clock,
-  Loader2,
-  ShieldCheck,
-} from "lucide-react";
+import { AlertCircle, Clock, Loader2, ShieldCheck } from "lucide-react";
 import { NormalizedComparisonChart } from "@/components/charts/normalized-comparison-chart";
 import { EvidenceDrawer } from "@/components/evidence/evidence-drawer";
+import { VerityGlyph } from "@/components/layout/app-shell";
 import { formatIsoShort } from "@/components/ui/format";
 import {
   ClassificationBadge,
@@ -95,26 +90,26 @@ function ResearchWorkbench() {
   };
 
   return (
-    <div className="vm-wrap py-12 lg:py-16 space-y-10">
-      <div className="vm-enter-1 max-w-[64ch] space-y-3">
-        <h1 className="font-display text-[36px] sm:text-[48px] leading-[1.06] tracking-[-0.035em] text-[var(--p-ink)] m-0">
-          AI market research workbench
-        </h1>
-        <p className="text-[16px] text-[var(--p-muted)] m-0">
-          Gemini selects approved CoinMarketCap tools and writes the summary
-          only after backend decimal.js calculations and evidence validation
-          complete.
+    <div>
+      <header className="hero wrap">
+        <div className="avatar">
+          <VerityGlyph size={28} />
+        </div>
+        <h1>AI market research</h1>
+        <p className="intro">
+          Ask a market question in plain language. Gemini selects approved
+          CoinMarketCap tools while backend decimal.js verifies every number.
         </p>
-      </div>
+      </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-8 space-y-8">
-          <section className="vm-panel p-6 space-y-5">
+      <div className="wrap grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-8 space-y-6">
+          <section className="card-surface p-6 space-y-4">
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <label
                   htmlFor="research-question"
-                  className="block text-[14px] font-medium text-[var(--p-ink)]"
+                  className="block text-[13px] font-medium text-[#55545c]"
                 >
                   Market question
                 </label>
@@ -124,7 +119,7 @@ function ResearchWorkbench() {
                   value={question}
                   onChange={(e) => setQuestion(e.target.value)}
                   placeholder="Compare BTC and ETH over the last 30 days. Which performed better?"
-                  className="vm-input !min-h-[104px] resize-y"
+                  className="tpl-input !min-h-[100px] resize-y"
                 />
               </div>
 
@@ -138,7 +133,7 @@ function ResearchWorkbench() {
                         setQuestion(ex);
                         researchMutation.mutate(ex);
                       }}
-                      className="rounded-[4px] border border-[var(--p-line)] bg-[var(--p-bg)] px-3 min-h-[36px] text-[13px] font-medium text-[var(--p-muted)] hover:text-[var(--p-ink)] hover:border-[var(--p-line-strong)] transition-colors"
+                      className="rounded-full border border-[#eaecef] bg-[#f0f1f3] px-3 py-1.5 text-[12px] font-medium text-[#55545c] hover:bg-[#e6e8eb] hover:text-[#06121a] transition-colors cursor-pointer"
                     >
                       Prompt {idx + 1}
                     </button>
@@ -148,18 +143,15 @@ function ResearchWorkbench() {
                 <button
                   type="submit"
                   disabled={researchMutation.isPending || !question.trim()}
-                  className="vm-btn vm-btn-primary w-full sm:w-auto"
+                  className="button primary w-full sm:w-auto"
                 >
                   {researchMutation.isPending ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                      Verifying data…
+                      Verifying signal…
                     </>
                   ) : (
-                    <>
-                      Run research
-                      <ArrowRight className="h-4 w-4 m-arrow" aria-hidden="true" />
-                    </>
+                    "Run research"
                   )}
                 </button>
               </div>
@@ -168,7 +160,7 @@ function ResearchWorkbench() {
             {researchMutation.isError && (
               <div
                 role="alert"
-                className="rounded-[4px] border border-[#d47a72]/50 bg-[#d47a72]/12 p-3.5 text-[14px] text-[#e5a29c] flex items-center gap-2.5"
+                className="rounded-[14px] border border-[#f4c6cc] bg-[#fdf1f2] p-3.5 text-[14px] text-[#a82d3d] flex items-center gap-2"
               >
                 <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {(researchMutation.error as Error).message}
@@ -178,22 +170,22 @@ function ResearchWorkbench() {
 
           {activeReport && (
             <div className="space-y-6">
-              <section className="vm-panel p-6 space-y-5">
-                <div className="flex flex-wrap items-start justify-between gap-3 pb-5 border-b border-[var(--p-line)]">
+              <section className="card-surface p-6 space-y-5">
+                <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#eaecef]">
                   <div className="space-y-2">
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <span className="font-mono-num text-[14px] text-[var(--p-accent)]">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-mono-num text-[13px] font-medium text-[#1475aa]">
                         {activeReport.researchId}
                       </span>
                       <DataModeBadge mode={activeReport.dataMode} />
-                      <span className="rounded-[4px] border border-[var(--p-line)] bg-[var(--p-bg)] px-2.5 py-0.5 text-[13px] font-mono-num text-[var(--p-muted)]">
+                      <span className="rounded-full border border-[#eaecef] bg-[#f0f1f3] px-2.5 py-0.5 text-[12px] font-mono-num text-[#55545c]">
                         {activeReport.status}
                       </span>
                     </div>
-                    <h2 className="font-display text-[24px] leading-snug text-[var(--p-ink)] m-0">
+                    <h2 className="text-[22px] font-medium tracking-[-0.5px] text-[#06121a] m-0">
                       {activeReport.question}
                     </h2>
-                    <p className="font-mono-num text-[13px] text-[var(--p-muted)] m-0">
+                    <p className="font-mono-num text-[12px] text-[#777b7e] m-0">
                       {formatIsoShort(activeReport.generatedAt)} · Model:{" "}
                       {activeReport.model} · Currency:{" "}
                       {activeReport.scope.currency}
@@ -204,22 +196,22 @@ function ResearchWorkbench() {
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <h3 className="text-[13px] font-medium text-[var(--p-muted)] m-0">
+                <div className="space-y-1.5">
+                  <p className="text-[12px] font-medium text-[#777b7e] m-0">
                     Executive summary
-                  </h3>
-                  <p className="text-[16px] leading-[1.65] text-[var(--p-ink)] max-w-[64ch] m-0">
+                  </p>
+                  <p className="text-[15px] leading-[1.65] text-[#06121a] m-0">
                     {activeReport.executiveSummary}
                   </p>
                 </div>
 
                 {activeReport.scope.assets.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-2 text-[13px]">
-                    <span className="text-[var(--p-muted)]">Resolved scope:</span>
+                  <div className="flex flex-wrap items-center gap-2 text-[12px]">
+                    <span className="text-[#777b7e]">Resolved scope:</span>
                     {activeReport.scope.assets.map((a) => (
                       <span
                         key={a.cmcId}
-                        className="rounded-[4px] border border-[var(--p-line)] bg-[var(--p-bg)] px-2.5 py-1 font-mono-num text-[var(--p-ink)]"
+                        className="rounded-full border border-[#eaecef] bg-[#fafafa] px-3 py-1 font-mono-num text-[#06121a]"
                       >
                         {a.name} ({a.symbol}) · CMC #{a.cmcId}
                       </span>
@@ -227,8 +219,8 @@ function ResearchWorkbench() {
                   </div>
                 )}
 
-                <div className="pt-2 space-y-2">
-                  <p className="text-[13px] font-medium text-[var(--p-muted)] m-0">
+                <div className="pt-1 space-y-2">
+                  <p className="text-[12px] font-medium text-[#777b7e] m-0">
                     Execution stages
                   </p>
                   <StageTimeline stages={activeReport.stageHistory} />
@@ -239,14 +231,14 @@ function ResearchWorkbench() {
                 <NormalizedComparisonChart report={activeReport.comparison} />
               )}
 
-              <section className="vm-panel p-6 space-y-4">
+              <section className="card-surface p-6 space-y-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="font-display text-[22px] text-[var(--p-ink)] m-0">
+                  <h3 className="text-[18px] font-medium tracking-[-0.4px] text-[#06121a] m-0">
                     Validated findings ({activeReport.findings.length})
                   </h3>
-                  <span className="text-[13px] text-[var(--p-muted)]">
-                    Open any finding to inspect endpoints, timestamps, and
-                    formulas.
+                  <span className="text-[13px] text-[#777b7e]">
+                    Click any finding to inspect endpoints, timestamps, and
+                    formulas
                   </span>
                 </div>
 
@@ -254,30 +246,30 @@ function ResearchWorkbench() {
                   {activeReport.findings.map((finding) => (
                     <div
                       key={finding.id}
-                      className="rounded-[6px] border border-[var(--p-line)] bg-[var(--p-bg)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+                      className="rounded-[16px] border border-[#eaecef] bg-[#fafafa] p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
                     >
                       <div className="space-y-2">
                         <div className="flex items-center gap-2 flex-wrap">
                           <ClassificationBadge
                             classification={finding.classification}
                           />
-                          <span className="font-mono-num text-[13px] text-[var(--p-muted)]">
+                          <span className="font-mono-num text-[12px] text-[#777b7e]">
                             {finding.id}
                           </span>
                           {finding.evidenceIds.map((evId) => (
                             <span
                               key={evId}
-                              className="font-mono-num text-[13px] rounded-[4px] bg-[var(--p-surface)] border border-[var(--p-line)] px-2 py-0.5 text-[var(--p-accent)]"
+                              className="font-mono-num text-[12px] rounded-full bg-white border border-[#eaecef] px-2.5 py-0.5 text-[#1475aa]"
                             >
                               {evId}
                             </span>
                           ))}
                         </div>
-                        <p className="text-[16px] leading-relaxed text-[var(--p-ink)] max-w-[60ch] m-0">
+                        <p className="text-[15px] leading-relaxed text-[#06121a] m-0">
                           {finding.statement}
                         </p>
                         {finding.limitations && (
-                          <p className="text-[14px] text-[#e3c98a] m-0">
+                          <p className="text-[13px] text-[#94580a] m-0">
                             Note: {finding.limitations}
                           </p>
                         )}
@@ -286,9 +278,12 @@ function ResearchWorkbench() {
                       <button
                         type="button"
                         onClick={() => setSelectedFinding(finding)}
-                        className="vm-btn vm-btn-secondary shrink-0"
+                        className="button shrink-0 !py-2 !px-3.5"
                       >
-                        <ShieldCheck className="h-4 w-4 text-[var(--p-accent)]" aria-hidden="true" />
+                        <ShieldCheck
+                          className="h-4 w-4 text-[#1475aa]"
+                          aria-hidden="true"
+                        />
                         Inspect evidence
                       </button>
                     </div>
@@ -297,40 +292,40 @@ function ResearchWorkbench() {
               </section>
 
               {activeReport.calculations.length > 0 && (
-                <section className="vm-panel overflow-hidden">
-                  <div className="px-6 py-4 border-b border-[var(--p-line)]">
-                    <h3 className="font-display text-[20px] text-[var(--p-ink)] m-0">
+                <section className="card-surface overflow-hidden">
+                  <div className="px-6 py-4 border-b border-[#eaecef]">
+                    <h3 className="text-[16px] font-medium text-[#06121a] m-0">
                       Backend calculations (decimal.js)
                     </h3>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse text-[14px]">
+                    <table className="w-full text-left border-collapse text-[13px]">
                       <thead>
-                        <tr className="border-b border-[var(--p-line)] bg-[var(--p-bg)] text-[13px] text-[var(--p-muted)] font-medium">
+                        <tr className="border-b border-[#eaecef] bg-[#fafafa] text-[12px] text-[#777b7e] font-medium">
                           <th className="py-3 px-5">ID</th>
-                          <th className="py-3 px-5">Asset</th>
-                          <th className="py-3 px-5">Metric</th>
-                          <th className="py-3 px-5">Value</th>
-                          <th className="py-3 px-5">Formula</th>
+                          <th className="py-3 px-4">Asset</th>
+                          <th className="py-3 px-4">Metric</th>
+                          <th className="py-3 px-4">Value</th>
+                          <th className="py-3 px-4">Formula</th>
                           <th className="py-3 px-5">Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[var(--p-line)] font-mono-num">
+                      <tbody className="divide-y divide-[#f0f1f3] font-mono-num">
                         {activeReport.calculations.map((calc) => (
                           <tr key={calc.id ?? calc.metric}>
-                            <td className="py-3 px-5 text-[var(--p-accent)]">
+                            <td className="py-3 px-5 text-[#1475aa]">
                               {calc.id}
                             </td>
-                            <td className="py-3 px-5 text-[var(--p-ink)]">
+                            <td className="py-3 px-4 text-[#06121a]">
                               {calc.assetSymbol ?? "Pair"}
                             </td>
-                            <td className="py-3 px-5 text-[var(--p-muted)]">
+                            <td className="py-3 px-4 text-[#62666a]">
                               {calc.metric}
                             </td>
-                            <td className="py-3 px-5 text-[var(--p-ink)] font-medium">
+                            <td className="py-3 px-4 text-[#06121a] font-medium">
                               {calc.value ?? "N/A"} {calc.unit}
                             </td>
-                            <td className="py-3 px-5 text-[13px] text-[var(--p-muted)]">
+                            <td className="py-3 px-4 text-[12px] text-[#777b7e]">
                               {calc.formula}
                             </td>
                             <td className="py-3 px-5 font-sans">
@@ -344,18 +339,18 @@ function ResearchWorkbench() {
                 </section>
               )}
 
-              <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="vm-panel p-6 space-y-3">
-                  <h3 className="font-display text-[18px] text-[var(--p-ink)] m-0">
+              <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="card-surface p-6 space-y-2.5">
+                  <h3 className="text-[15px] font-medium text-[#06121a] m-0">
                     Methodology
                   </h3>
-                  <p className="text-[15px] leading-relaxed text-[var(--p-muted)] m-0">
+                  <p className="text-[14px] leading-relaxed text-[#62666a] m-0">
                     {activeReport.methodology}
                   </p>
                   {activeReport.nextQuestion && (
-                    <div className="pt-3 border-t border-[var(--p-line)] space-y-1.5">
-                      <p className="text-[13px] text-[var(--p-muted)] m-0">
-                        Follow-up question:
+                    <div className="pt-3 border-t border-[#f0f1f3] space-y-1">
+                      <p className="text-[12px] text-[#777b7e] m-0">
+                        Suggested follow-up:
                       </p>
                       <button
                         type="button"
@@ -363,7 +358,7 @@ function ResearchWorkbench() {
                           setQuestion(activeReport.nextQuestion!);
                           researchMutation.mutate(activeReport.nextQuestion!);
                         }}
-                        className="text-left text-[14px] text-[var(--p-accent)] hover:text-[var(--p-ink)] bg-transparent border-0 p-0 cursor-pointer"
+                        className="text-left text-[14px] font-medium text-[#1475aa] hover:underline bg-transparent border-0 p-0 cursor-pointer"
                       >
                         → {activeReport.nextQuestion}
                       </button>
@@ -371,16 +366,16 @@ function ResearchWorkbench() {
                   )}
                 </div>
 
-                <div className="vm-panel p-6 space-y-3">
-                  <h3 className="font-display text-[18px] text-[#e3c98a] m-0">
+                <div className="card-surface p-6 space-y-2.5">
+                  <h3 className="text-[15px] font-medium text-[#94580a] m-0">
                     Limitations and uncertainty
                   </h3>
                   {activeReport.limitations.length === 0 ? (
-                    <p className="text-[15px] text-[var(--p-muted)] m-0">
+                    <p className="text-[14px] text-[#777b7e] m-0">
                       No missing observations or staleness flags reported.
                     </p>
                   ) : (
-                    <ul className="list-disc pl-5 space-y-1.5 text-[15px] text-[var(--p-ink)] m-0">
+                    <ul className="list-disc pl-5 space-y-1 text-[14px] text-[#06121a] m-0">
                       {activeReport.limitations.map((lim, i) => (
                         <li key={i}>{lim}</li>
                       ))}
@@ -392,16 +387,16 @@ function ResearchWorkbench() {
           )}
         </div>
 
-        {/* Persisted Reports Rail */}
+        {/* Persisted Reports Sidebar */}
         <aside className="lg:col-span-4 space-y-4">
-          <div className="vm-panel p-5 space-y-4">
-            <div className="flex items-center gap-2 text-[15px] font-medium text-[var(--p-ink)]">
-              <Clock className="h-4 w-4 text-[var(--p-accent)]" aria-hidden="true" />
+          <div className="card-surface p-5 space-y-4">
+            <div className="flex items-center gap-2 text-[14px] font-medium text-[#06121a]">
+              <Clock className="h-4 w-4 text-[#1475aa]" aria-hidden="true" />
               Persisted research reports
             </div>
 
             {!historyQuery.data?.data?.reports?.length ? (
-              <p className="text-[14px] text-[var(--p-muted)] m-0">
+              <p className="text-[14px] text-[#777b7e] m-0">
                 Submit a market question to save a report and its evidence
                 records to PostgreSQL.
               </p>
@@ -417,19 +412,19 @@ function ResearchWorkbench() {
                         setActiveReport(rpt);
                         setQuestion(rpt.question);
                       }}
-                      className={`w-full text-left rounded-[6px] border p-3.5 transition-colors cursor-pointer ${
+                      className={`w-full text-left rounded-[14px] border p-3.5 transition-colors cursor-pointer ${
                         isSelected
-                          ? "border-[var(--p-accent)] bg-[#8fa68e]/10"
-                          : "border-[var(--p-line)] bg-[var(--p-bg)] hover:border-[var(--p-line-strong)]"
+                          ? "border-[#1475aa] bg-[#eef7fc]"
+                          : "border-[#eaecef] bg-[#fafafa] hover:bg-[#f0f1f3]"
                       }`}
                     >
-                      <p className="font-mono-num text-[13px] text-[var(--p-accent)] m-0">
+                      <p className="font-mono-num text-[12px] text-[#1475aa] m-0">
                         {rpt.researchId} · {rpt.findings.length} findings
                       </p>
-                      <p className="text-[14px] text-[var(--p-ink)] line-clamp-2 mt-1 m-0">
+                      <p className="text-[14px] text-[#06121a] line-clamp-2 mt-1 m-0">
                         {rpt.question}
                       </p>
-                      <p className="font-mono-num text-[13px] text-[var(--p-muted)] mt-1.5 m-0">
+                      <p className="font-mono-num text-[12px] text-[#777b7e] mt-1.5 m-0">
                         {formatIsoShort(rpt.generatedAt)}
                       </p>
                     </button>
@@ -456,7 +451,7 @@ export default function ResearchPage() {
   return (
     <Suspense
       fallback={
-        <div className="vm-wrap py-16 text-[16px] text-[var(--p-muted)]">
+        <div className="wrap hero text-[15px] text-[#777b7e]">
           Loading AI research workbench…
         </div>
       }

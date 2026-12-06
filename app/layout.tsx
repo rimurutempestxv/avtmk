@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Host_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/layout/providers";
 
-const hostGrotesk = Host_Grotesk({
+const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-host",
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -18,17 +18,13 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Verity Markets: Evidence-backed crypto market research",
+  title: "Verity Markets — Evidence-backed crypto market research",
   description:
     "Ask plain-language crypto market questions and inspect every CoinMarketCap source timestamp, formula, and calculation input.",
-  other: {
-    "page-type": "software",
-    "site-kind": "software",
-  },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1c1c1c",
+  themeColor: "#fafafa",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -42,11 +38,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-type="software"
-      data-radius="sharp"
-      data-buttons="solid"
-      data-motion="on"
-      className={`${hostGrotesk.variable} ${jetbrainsMono.variable}`}
+      className={`${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen antialiased">
         <Providers>{children}</Providers>

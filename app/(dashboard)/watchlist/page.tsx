@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { Bell, Bookmark, Play, Plus, Trash2 } from "lucide-react";
+import { VerityGlyph } from "@/components/layout/app-shell";
 import { formatIsoShort } from "@/components/ui/format";
 import type {
   AlertEvaluationHit,
@@ -107,43 +108,41 @@ export default function WatchlistPage() {
   const alerts = alertsQuery.data?.data?.alerts ?? [];
 
   return (
-    <div className="vm-wrap py-12 lg:py-16 space-y-8">
-      <div className="vm-enter-1 max-w-[62ch] space-y-2">
-        <h1 className="font-display text-[36px] sm:text-[48px] leading-[1.06] tracking-[-0.035em] text-[var(--p-ink)] m-0">
-          Saved assets and price alerts
-        </h1>
-        <p className="text-[16px] text-[var(--p-muted)] m-0">
-          Track CoinMarketCap IDs in PostgreSQL and evaluate USD price-threshold
-          rules with direction and cooldown controls.
+    <div>
+      <header className="hero wrap">
+        <div className="avatar">
+          <VerityGlyph size={28} />
+        </div>
+        <h1>Watchlist &amp; alerts</h1>
+        <p className="intro">
+          Save CoinMarketCap IDs in PostgreSQL and evaluate USD price-threshold
+          alerts with direction and cooldown controls.
         </p>
-      </div>
+      </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-        {/* Watchlist Panel */}
-        <section className="vm-panel p-6 space-y-5">
-          <div className="flex items-center gap-2.5">
-            <Bookmark
-              className="h-4 w-4 text-[var(--p-accent)]"
-              aria-hidden="true"
-            />
-            <h2 className="font-display text-[22px] text-[var(--p-ink)] m-0">
-              Asset watchlist
+      <div className="wrap grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        {/* Watchlist Card */}
+        <section className="card-surface p-6 space-y-5">
+          <div className="flex items-center gap-2">
+            <Bookmark className="h-4 w-4 text-[#1475aa]" aria-hidden="true" />
+            <h2 className="text-[18px] font-medium tracking-[-0.3px] text-[#06121a] m-0">
+              Saved assets
             </h2>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <label
               htmlFor="watch-asset-select"
-              className="block text-[14px] font-medium text-[var(--p-ink)]"
+              className="block text-[13px] font-medium text-[#55545c]"
             >
               Asset to track
             </label>
-            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex flex-col sm:flex-row gap-2.5">
               <select
                 id="watch-asset-select"
                 value={watchCmcId}
                 onChange={(e) => setWatchCmcId(Number(e.target.value))}
-                className="vm-input flex-1"
+                className="tpl-input flex-1"
               >
                 {QUICK_ASSETS.map((a) => (
                   <option key={a.cmcId} value={a.cmcId}>
@@ -154,7 +153,7 @@ export default function WatchlistPage() {
               <button
                 type="button"
                 onClick={() => addWatchMutation.mutate(watchCmcId)}
-                className="vm-btn vm-btn-primary shrink-0"
+                className="button primary shrink-0"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Add asset
@@ -163,31 +162,31 @@ export default function WatchlistPage() {
           </div>
 
           {items.length === 0 ? (
-            <p className="text-[14px] text-[var(--p-muted)] py-2 m-0">
-              No saved assets yet. Add one above or send{" "}
-              <code className="font-mono-num text-[var(--p-ink)]">/watch BTC</code>{" "}
+            <p className="text-[14px] text-[#777b7e] py-2 m-0">
+              No saved assets yet. Add one above or use{" "}
+              <code className="font-mono-num text-[#06121a]">/watch BTC</code>{" "}
               in Telegram.
             </p>
           ) : (
-            <div className="divide-y divide-[var(--p-line)]">
+            <div className="divide-y divide-[#f0f1f3]">
               {items.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between min-h-[52px] text-[15px]"
+                  className="flex items-center justify-between py-3 text-[14px]"
                 >
                   <Link
                     href={`/assets/${item.asset.cmcId}`}
-                    className="text-[var(--p-ink)] hover:text-[var(--p-accent)] no-underline font-medium"
+                    className="font-medium text-[#06121a] hover:text-[#1475aa]"
                   >
                     {item.asset.name}{" "}
-                    <span className="font-mono-num text-[13px] text-[var(--p-muted)]">
+                    <span className="font-mono-num text-[12px] text-[#777b7e]">
                       {item.asset.symbol} #{item.asset.cmcId}
                     </span>
                   </Link>
                   <button
                     type="button"
                     onClick={() => removeWatchMutation.mutate(item.asset.cmcId)}
-                    className="vm-btn vm-btn-secondary !min-h-[36px] !px-2.5 text-[var(--p-muted)] hover:text-[#e5a29c]"
+                    className="button !p-2 !min-h-0 text-[#777b7e] hover:text-[#c94a5a]"
                     aria-label={`Remove ${item.asset.symbol} from watchlist`}
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -198,15 +197,12 @@ export default function WatchlistPage() {
           )}
         </section>
 
-        {/* Price Threshold Alerts Panel */}
-        <section className="vm-panel p-6 space-y-5">
+        {/* Price Threshold Alerts Card */}
+        <section className="card-surface p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <Bell
-                className="h-4 w-4 text-[var(--p-accent)]"
-                aria-hidden="true"
-              />
-              <h2 className="font-display text-[22px] text-[var(--p-ink)] m-0">
+            <div className="flex items-center gap-2">
+              <Bell className="h-4 w-4 text-[#1475aa]" aria-hidden="true" />
+              <h2 className="text-[18px] font-medium tracking-[-0.3px] text-[#06121a] m-0">
                 USD threshold alerts
               </h2>
             </div>
@@ -214,23 +210,23 @@ export default function WatchlistPage() {
               type="button"
               onClick={() => evaluateMutation.mutate()}
               disabled={evaluateMutation.isPending}
-              className="vm-btn vm-btn-secondary !min-h-[38px] !px-3.5 text-[13px]"
+              className="button !py-2 !px-3.5 !min-h-0 text-[13px]"
             >
               <Play className="h-3.5 w-3.5" aria-hidden="true" />
               Check alerts
             </button>
           </div>
 
-          <p className="text-[14px] text-[var(--p-muted)] m-0">
-            Alerts run on periodic CoinMarketCap quote checks with a cooldown
-            window and may not fire at exact tick crossing time.
+          <p className="text-[13px] text-[#777b7e] m-0">
+            Alerts evaluate periodically against CoinMarketCap USD quotes with a
+            cooldown window and may not fire at exact tick crossing.
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div className="space-y-1.5">
               <label
                 htmlFor="alert-asset"
-                className="block text-[14px] font-medium text-[var(--p-ink)]"
+                className="block text-[13px] font-medium text-[#55545c]"
               >
                 Asset
               </label>
@@ -238,7 +234,7 @@ export default function WatchlistPage() {
                 id="alert-asset"
                 value={alertCmcId}
                 onChange={(e) => setAlertCmcId(Number(e.target.value))}
-                className="vm-input"
+                className="tpl-input"
               >
                 {QUICK_ASSETS.map((a) => (
                   <option key={a.cmcId} value={a.cmcId}>
@@ -251,7 +247,7 @@ export default function WatchlistPage() {
             <div className="space-y-1.5">
               <label
                 htmlFor="alert-direction"
-                className="block text-[14px] font-medium text-[var(--p-ink)]"
+                className="block text-[13px] font-medium text-[#55545c]"
               >
                 Direction
               </label>
@@ -261,7 +257,7 @@ export default function WatchlistPage() {
                 onChange={(e) =>
                   setOperator(e.target.value as "ABOVE" | "BELOW")
                 }
-                className="vm-input"
+                className="tpl-input"
               >
                 <option value="ABOVE">Above threshold</option>
                 <option value="BELOW">Below threshold</option>
@@ -271,7 +267,7 @@ export default function WatchlistPage() {
             <div className="space-y-1.5">
               <label
                 htmlFor="alert-threshold"
-                className="block text-[14px] font-medium text-[var(--p-ink)]"
+                className="block text-[13px] font-medium text-[#55545c]"
               >
                 Price threshold (USD)
               </label>
@@ -281,14 +277,14 @@ export default function WatchlistPage() {
                 step="any"
                 value={thresholdUsd}
                 onChange={(e) => setThresholdUsd(e.target.value)}
-                className="vm-input font-mono-num"
+                className="tpl-input font-mono-num"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="alert-cooldown"
-                className="block text-[14px] font-medium text-[var(--p-ink)]"
+                className="block text-[13px] font-medium text-[#55545c]"
               >
                 Cooldown (seconds)
               </label>
@@ -299,7 +295,7 @@ export default function WatchlistPage() {
                 max={86400}
                 value={cooldownSeconds}
                 onChange={(e) => setCooldownSeconds(Number(e.target.value))}
-                className="vm-input font-mono-num"
+                className="tpl-input font-mono-num"
               />
             </div>
           </div>
@@ -307,7 +303,7 @@ export default function WatchlistPage() {
           <button
             type="button"
             onClick={() => createAlertMutation.mutate()}
-            className="vm-btn vm-btn-primary w-full sm:w-auto"
+            className="button primary w-full sm:w-auto"
           >
             Create alert
           </button>
@@ -315,7 +311,7 @@ export default function WatchlistPage() {
           {evalHits !== null && (
             <div
               role="status"
-              className="rounded-[4px] border border-[#8fa68e]/45 bg-[#8fa68e]/10 p-4 text-[14px] text-[var(--p-ink)]"
+              className="rounded-[14px] border border-[#c2e1f4] bg-[#eef7fc] p-4 text-[13px] text-[#06121a]"
             >
               {evalHits.length === 0 ? (
                 <span>
@@ -323,12 +319,12 @@ export default function WatchlistPage() {
                   outside cooldown.
                 </span>
               ) : (
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                   <p className="font-medium m-0">
                     Triggered {evalHits.length} alert(s):
                   </p>
                   {evalHits.map((h) => (
-                    <p key={h.alertId} className="font-mono-num text-[13px] m-0">
+                    <p key={h.alertId} className="font-mono-num text-[12px] m-0">
                       • {h.assetSymbol} observed at ${h.observedPriceUsd} (
                       {h.operator} ${h.thresholdUsd})
                     </p>
@@ -339,22 +335,22 @@ export default function WatchlistPage() {
           )}
 
           {alerts.length === 0 ? (
-            <p className="text-[14px] text-[var(--p-muted)] py-2 m-0">
+            <p className="text-[14px] text-[#777b7e] py-2 m-0">
               No active price alerts configured.
             </p>
           ) : (
-            <div className="divide-y divide-[var(--p-line)]">
+            <div className="divide-y divide-[#f0f1f3]">
               {alerts.map((a) => (
                 <div
                   key={a.id}
-                  className="flex items-center justify-between py-3.5 text-[14px]"
+                  className="flex items-center justify-between py-3 text-[14px]"
                 >
                   <div className="space-y-0.5">
-                    <p className="font-mono-num text-[var(--p-ink)] font-medium m-0">
+                    <p className="font-mono-num text-[#06121a] font-medium m-0">
                       {a.asset.symbol} {a.operator.toLowerCase()} $
                       {a.thresholdUsd} USD
                     </p>
-                    <p className="font-mono-num text-[13px] text-[var(--p-muted)] m-0">
+                    <p className="font-mono-num text-[12px] text-[#777b7e] m-0">
                       Cooldown {a.cooldownSeconds}s · Last triggered:{" "}
                       {formatIsoShort(a.lastTriggeredAt)}
                     </p>
@@ -362,7 +358,7 @@ export default function WatchlistPage() {
                   <button
                     type="button"
                     onClick={() => deleteAlertMutation.mutate(a.id)}
-                    className="vm-btn vm-btn-secondary !min-h-[36px] !px-2.5 text-[var(--p-muted)] hover:text-[#e5a29c]"
+                    className="button !p-2 !min-h-0 text-[#777b7e] hover:text-[#c94a5a]"
                     aria-label={`Delete alert for ${a.asset.symbol}`}
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
