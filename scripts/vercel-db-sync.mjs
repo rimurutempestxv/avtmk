@@ -9,7 +9,7 @@ if (!directUrl) {
 }
 
 console.log("[db-sync] Syncing Prisma schema to PostgreSQL...");
-execSync("npx prisma db push --skip-generate", {
+execSync("npx prisma db push --skip-generate --accept-data-loss", {
   stdio: "inherit",
   env: {
     ...process.env,
