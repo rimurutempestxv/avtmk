@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createPriceAlert, listUserAlerts } from "@/src/modules/alerts/service";
+import { getSessionFromRequest } from "@/src/modules/auth/service";
 import { AppError, toErrorResponse } from "@/src/shared/errors";
 
 const createAlertSchema = z.object({
@@ -10,9 +11,10 @@ const createAlertSchema = z.object({
   cooldownSeconds: z.number().int().min(60).max(86400).optional(),
 });
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const alerts = await listUserAlerts();
+    const session = getSessionFromRequest(request);
+    const alerts = await listUserAlerts(session?.userId);
     return NextResponse.json({ success: true, data: { alerts } });
   } catch (err) {
     return toErrorResponse(err);
@@ -21,6 +23,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const session = getSessionFromRequest(request);
     const body = await request.json().catch(() => null);
     const parsed = createAlertSchema.safeParse(body);
     if (!parsed.success) {
@@ -31,7 +34,10 @@ export async function POST(request: Request) {
       });
     }
 
-    const alert = await createPriceAlert(parsed.data);
+    const alert = await createPriceAlert({
+      ...parsed.data,
+      userId: session?.userId,
+    });
     return NextResponse.json({ success: true, data: alert }, { status: 201 });
   } catch (err) {
     return toErrorResponse(err);

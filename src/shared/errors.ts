@@ -8,6 +8,7 @@ export type ErrorCode =
   | "CMC_UNAVAILABLE"
   | "GEMINI_UNAVAILABLE"
   | "RESEARCH_LIMIT_EXCEEDED"
+  | "GUEST_LIMIT_REACHED"
   | "UNAUTHORIZED"
   | "FORBIDDEN"
   | "NOT_IMPLEMENTED"
@@ -53,6 +54,7 @@ function defaultStatusForCode(code: ErrorCode): number {
     case "UNAUTHORIZED":
       return 401;
     case "FORBIDDEN":
+    case "GUEST_LIMIT_REACHED":
       return 403;
     case "ASSET_NOT_FOUND":
       return 404;

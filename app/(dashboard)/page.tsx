@@ -2,28 +2,32 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { useState } from "react";
 import {
-  AlertTriangle,
   ArrowUpRight,
   RefreshCw,
-  Search,
+  ShieldCheck,
+  Sparkles,
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
 import { VerityGlyph } from "@/components/layout/app-shell";
 import {
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
   formatIsoShort,
   formatPct,
   formatUsdCompact,
 } from "@/components/ui/format";
+import { MagicCard } from "@/components/ui/magic-card";
 import { DataModeBadge } from "@/components/ui/status-badges";
-import type { AssetSearchResult } from "@/src/modules/assets/resolver";
 import type { MarketOverviewPayload } from "@/src/modules/market/service";
 
 export default function OverviewPage() {
-  const [searchTerm, setSearchTerm] = useState("");
-
   const overviewQuery = useQuery<{
     success: boolean;
     data: MarketOverviewPayload;
@@ -39,42 +43,38 @@ export default function OverviewPage() {
     },
   });
 
-  const searchQuery = useQuery<{ success: boolean; data: AssetSearchResult }>({
-    queryKey: ["asset-search", searchTerm],
-    enabled: searchTerm.trim().length >= 1,
-    queryFn: async () => {
-      const res = await fetch(
-        `/api/assets/search?q=${encodeURIComponent(searchTerm.trim())}&limit=6`
-      );
-      return res.json();
-    },
-  });
-
   const overview = overviewQuery.data?.data;
 
   return (
     <div>
-      {/* Template Hero: 60px rounded emblem, 40px tight heading, #777b7e intro, rounded pill buttons */}
       <header className="hero wrap">
-        <div className="flex items-center gap-3.5">
-          <Link href="/" aria-label="Verity Markets home" className="avatar">
-            <VerityGlyph size={28} />
+        <div className="flex items-center gap-3 flex-wrap">
+          <Link href="/" aria-label="AVT home" className="avatar">
+            <VerityGlyph size={26} />
           </Link>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-[12px] font-semibold tracking-wide text-[var(--ink)]">
+            Ask · Verify · Trust
+          </span>
           {overview && <DataModeBadge mode={overview.dataMode} />}
         </div>
 
-        <h1>Verity Markets</h1>
+        <h1>AVT — Ask · Verify · Trust</h1>
         <p className="intro">
-          Evidence-backed crypto market research powered by CoinMarketCap IDs,
-          Gemini tool calling, and reproducible backend decimal.js arithmetic.
+          Ask plain-language crypto market questions, verify every figure
+          against timestamped source records, and trust deterministic backend
+          calculations.
         </p>
 
         <div className="actions">
           <Link className="button primary" href="/research">
-            Run AI research
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            Ask AVT Research
           </Link>
           <Link className="button" href="/compare">
             Compare assets
+          </Link>
+          <Link className="button" href="/login">
+            Connect EVM / SOL Wallet
           </Link>
           <button
             type="button"
@@ -86,75 +86,6 @@ export default function OverviewPage() {
             Refresh
           </button>
         </div>
-
-        {/* Inline CMC ID Asset Resolver */}
-        <div className="mt-7 max-w-lg relative">
-          <label
-            htmlFor="asset-resolver-input"
-            className="block text-[13px] font-medium text-[#55545c] mb-1.5"
-          >
-            Resolve asset by ticker, name, or CMC ID
-          </label>
-          <div className="relative">
-            <Search
-              className="h-4 w-4 text-[#777b7e] absolute left-3.5 top-1/2 -translate-y-1/2"
-              aria-hidden="true"
-            />
-            <input
-              id="asset-resolver-input"
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="BTC, Ethereum, SOL, or 1027…"
-              className="tpl-input !pl-10 !bg-white"
-            />
-          </div>
-
-          {searchTerm.trim().length > 0 && searchQuery.data?.data && (
-            <div className="mt-2 card-surface p-3 space-y-2 shadow-lg">
-              {searchQuery.data.data.ambiguous && (
-                <div className="flex items-start gap-2 rounded-[12px] border border-[#f3d9a8] bg-[#fef7ea] p-2.5 text-[13px] text-[#94580a]">
-                  <AlertTriangle
-                    className="h-4 w-4 shrink-0 mt-0.5"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    Symbol <strong>{searchTerm.toUpperCase()}</strong> matches
-                    multiple CoinMarketCap assets. Select the intended CMC ID.
-                  </span>
-                </div>
-              )}
-
-              {searchQuery.data.data.candidates.length === 0 ? (
-                <p className="text-[13px] text-[#777b7e] px-2 py-1 m-0">
-                  No matching CoinMarketCap assets found.
-                </p>
-              ) : (
-                <div className="divide-y divide-[#f0f1f3]">
-                  {searchQuery.data.data.candidates.map((c) => (
-                    <Link
-                      key={c.cmcId}
-                      href={`/assets/${c.cmcId}`}
-                      className="flex items-center justify-between py-2.5 px-2 hover:bg-[#fafafa] rounded-[12px] text-[14px]"
-                    >
-                      <span>
-                        <span className="font-medium text-[#06121a]">
-                          {c.name}
-                        </span>{" "}
-                        <span className="font-mono-num text-[13px] text-[#777b7e]">
-                          {c.symbol}
-                        </span>
-                      </span>
-                      <span className="font-mono-num text-[12px] text-[#1475aa]">
-                        Rank #{c.rank ?? "—"} · CMC #{c.cmcId}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
       </header>
 
       <div className="wrap space-y-6">
@@ -163,7 +94,7 @@ export default function OverviewPage() {
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
-                className="card-surface h-40 animate-pulse bg-white/80"
+                className="card-surface h-44 animate-pulse"
               />
             ))}
           </div>
@@ -172,7 +103,7 @@ export default function OverviewPage() {
         {overviewQuery.isError && (
           <div
             role="alert"
-            className="rounded-[20px] border border-[#f4c6cc] bg-[#fdf1f2] p-5 text-[14px] text-[#a82d3d]"
+            className="rounded-[20px] border border-rose-500/30 bg-rose-500/10 p-5 text-[14px] text-rose-700 dark:text-rose-300"
           >
             {(overviewQuery.error as Error).message}
           </div>
@@ -180,16 +111,16 @@ export default function OverviewPage() {
 
         {overview && (
           <>
-            {/* Template 3-Column Bento Gallery */}
+            {/* 3-Column KPI MagicCards */}
             <section className="gallery" aria-label="Global market metrics">
-              <div className="card-surface p-6 space-y-2">
-                <p className="text-[13px] text-[#777b7e] m-0">
-                  Global market cap (USD)
-                </p>
-                <p className="font-mono-num text-[30px] font-medium tracking-[-0.8px] text-[#06121a] m-0">
-                  {formatUsdCompact(overview.global.totalMarketCapUsd)}
-                </p>
-                <p className="font-mono-num text-[13px] m-0 flex items-center justify-between pt-2 border-t border-[#f0f1f3]">
+              <MagicCard>
+                <CardHeader className="p-6 pb-3">
+                  <CardDescription>Global market cap (USD)</CardDescription>
+                  <p className="font-mono-num text-[30px] font-semibold tracking-[-0.03em] text-[var(--ink)] m-0 pt-1">
+                    {formatUsdCompact(overview.global.totalMarketCapUsd)}
+                  </p>
+                </CardHeader>
+                <CardFooter className="px-6 py-3.5 border-t border-[var(--border-soft)] font-mono-num text-[12.5px] justify-between">
                   <span
                     style={{
                       color:
@@ -200,40 +131,42 @@ export default function OverviewPage() {
                   >
                     24h {formatPct(overview.global.totalMarketCapChange24h)}
                   </span>
-                  <span className="text-[#777b7e]">
+                  <span className="text-[var(--muted)]">
                     {formatIsoShort(overview.global.quoteTimestamp)}
                   </span>
-                </p>
-              </div>
+                </CardFooter>
+              </MagicCard>
 
-              <div className="card-surface p-6 space-y-2">
-                <p className="text-[13px] text-[#777b7e] m-0">
-                  24h global volume (USD)
-                </p>
-                <p className="font-mono-num text-[30px] font-medium tracking-[-0.8px] text-[#06121a] m-0">
-                  {formatUsdCompact(overview.global.totalVolume24hUsd)}
-                </p>
-                <p className="font-mono-num text-[13px] text-[#777b7e] m-0 flex items-center justify-between pt-2 border-t border-[#f0f1f3]">
+              <MagicCard>
+                <CardHeader className="p-6 pb-3">
+                  <CardDescription>24h global volume (USD)</CardDescription>
+                  <p className="font-mono-num text-[30px] font-semibold tracking-[-0.03em] text-[var(--ink)] m-0 pt-1">
+                    {formatUsdCompact(overview.global.totalVolume24hUsd)}
+                  </p>
+                </CardHeader>
+                <CardFooter className="px-6 py-3.5 border-t border-[var(--border-soft)] font-mono-num text-[12.5px] text-[var(--muted)] justify-between">
                   <span>
                     {overview.global.activeCryptocurrencies?.toLocaleString() ??
                       "—"}{" "}
                     active assets
                   </span>
-                  <span>{overview.meta.global.endpoint}</span>
-                </p>
-              </div>
+                  <span className="truncate max-w-[140px]">
+                    {overview.meta.global.endpoint}
+                  </span>
+                </CardFooter>
+              </MagicCard>
 
-              <div className="card-surface p-6 space-y-2">
-                <p className="text-[13px] text-[#777b7e] m-0">
-                  Market dominance
-                </p>
-                <p className="font-mono-num text-[30px] font-medium tracking-[-0.8px] text-[#06121a] m-0">
-                  BTC{" "}
-                  {overview.global.btcDominance !== null
-                    ? `${overview.global.btcDominance.toFixed(2)}%`
-                    : "—"}
-                </p>
-                <p className="font-mono-num text-[13px] text-[#777b7e] m-0 flex items-center justify-between pt-2 border-t border-[#f0f1f3]">
+              <MagicCard>
+                <CardHeader className="p-6 pb-3">
+                  <CardDescription>Market dominance</CardDescription>
+                  <p className="font-mono-num text-[30px] font-semibold tracking-[-0.03em] text-[var(--ink)] m-0 pt-1">
+                    BTC{" "}
+                    {overview.global.btcDominance !== null
+                      ? `${overview.global.btcDominance.toFixed(2)}%`
+                      : "—"}
+                  </p>
+                </CardHeader>
+                <CardFooter className="px-6 py-3.5 border-t border-[var(--border-soft)] font-mono-num text-[12.5px] text-[var(--muted)] justify-between">
                   <span>
                     ETH{" "}
                     {overview.global.ethDominance !== null
@@ -241,135 +174,164 @@ export default function OverviewPage() {
                       : "—"}
                   </span>
                   <span>CoinMarketCap</span>
-                </p>
-              </div>
+                </CardFooter>
+              </MagicCard>
             </section>
 
-            {/* 3-column Workflow Showcase Cards */}
-            <section className="gallery" aria-label="Core research workflows">
-              <Link href="/research" className="card-linked p-6 space-y-2.5 block">
-                <div className="flex items-center justify-between">
-                  <span className="text-[12px] font-mono-num text-[#1475aa]">
-                    01 · AI research
-                  </span>
-                  <ArrowUpRight className="h-4 w-4 text-[#777b7e]" />
-                </div>
-                <h2 className="text-[18px] font-medium tracking-[-0.3px] text-[#06121a] m-0">
-                  Ask market questions
-                </h2>
-                <p className="text-[14px] leading-[21px] text-[#777b7e] m-0">
-                  Gemini selects approved CMC tools, backend code computes
-                  decimal.js returns, and every finding links to evidence IDs.
-                </p>
+            {/* 3-Column AVT Pillars (Ask · Verify · Trust) MagicCards */}
+            <section className="gallery" aria-label="AVT workflow pillars">
+              <Link href="/research" className="block h-full">
+                <MagicCard className="h-full transition-transform duration-200 hover:-translate-y-0.5">
+                  <CardHeader className="p-6 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[12px] font-mono-num font-semibold text-[var(--accent)]">
+                        01 · ASK
+                      </span>
+                      <ArrowUpRight className="h-4 w-4 text-[var(--muted)]" />
+                    </div>
+                    <CardTitle>Ask market questions</CardTitle>
+                    <CardDescription>
+                      Query returns, relative spreads, and statistical volume
+                      anomalies in plain English with full source lineage.
+                    </CardDescription>
+                  </CardHeader>
+                </MagicCard>
               </Link>
 
-              <Link href="/compare" className="card-linked p-6 space-y-2.5 block">
-                <div className="flex items-center justify-between">
-                  <span className="text-[12px] font-mono-num text-[#1475aa]">
-                    02 · Asset comparison
-                  </span>
-                  <ArrowUpRight className="h-4 w-4 text-[#777b7e]" />
-                </div>
-                <h2 className="text-[18px] font-medium tracking-[-0.3px] text-[#06121a] m-0">
-                  Aligned performance spreads
-                </h2>
-                <p className="text-[14px] leading-[21px] text-[#777b7e] m-0">
-                  Compare 2–5 CMC IDs across UTC-aligned daily windows with
-                  rebased charts, volume z-scores, and disclosed data gaps.
-                </p>
+              <Link href="/compare" className="block h-full">
+                <MagicCard className="h-full transition-transform duration-200 hover:-translate-y-0.5">
+                  <CardHeader className="p-6 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[12px] font-mono-num font-semibold text-[var(--accent)]">
+                        02 · VERIFY
+                      </span>
+                      <ArrowUpRight className="h-4 w-4 text-[var(--muted)]" />
+                    </div>
+                    <CardTitle>Aligned asset spreads</CardTitle>
+                    <CardDescription>
+                      Compare 2–5 CoinMarketCap IDs over aligned UTC windows
+                      with rebased charts, volume z-scores, and gap disclosure.
+                    </CardDescription>
+                  </CardHeader>
+                </MagicCard>
               </Link>
 
-              <Link href="/evidence" className="card-linked p-6 space-y-2.5 block">
-                <div className="flex items-center justify-between">
-                  <span className="text-[12px] font-mono-num text-[#1475aa]">
-                    03 · Evidence ledger
-                  </span>
-                  <ArrowUpRight className="h-4 w-4 text-[#777b7e]" />
-                </div>
-                <h2 className="text-[18px] font-medium tracking-[-0.3px] text-[#06121a] m-0">
-                  Inspect persisted provenance
-                </h2>
-                <p className="text-[14px] leading-[21px] text-[#777b7e] m-0">
-                  Audit every saved PostgreSQL finding alongside its CMC
-                  endpoint, timestamps, formula, and normalised JSON snapshot.
-                </p>
+              <Link href="/evidence" className="block h-full">
+                <MagicCard className="h-full transition-transform duration-200 hover:-translate-y-0.5">
+                  <CardHeader className="p-6 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[12px] font-mono-num font-semibold text-[var(--accent)]">
+                        03 · TRUST
+                      </span>
+                      <ArrowUpRight className="h-4 w-4 text-[var(--muted)]" />
+                    </div>
+                    <CardTitle>Audit persisted proof</CardTitle>
+                    <CardDescription>
+                      Inspect every saved finding alongside its exact endpoint,
+                      timestamps, formulas, and raw JSON snapshots.
+                    </CardDescription>
+                  </CardHeader>
+                </MagicCard>
               </Link>
             </section>
 
-            {/* 24h Gainers & Decliners */}
+            {/* 24h Gainers & Decliners MagicCards */}
             <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div className="card-surface p-6 space-y-3">
-                <div className="flex items-center gap-2 text-[14px] font-medium text-[#0f8a5f]">
-                  <TrendingUp className="h-4 w-4" aria-hidden="true" />
-                  Leading 24h gainers
-                </div>
-                <div className="divide-y divide-[#f0f1f3]">
-                  {overview.topGainers.length === 0 ? (
-                    <p className="text-[14px] text-[#777b7e] py-2 m-0">
-                      No positive 24h movers in the current sample.
-                    </p>
-                  ) : (
-                    overview.topGainers.map((asset) => (
-                      <Link
-                        key={asset.cmcId}
-                        href={`/assets/${asset.cmcId}`}
-                        className="flex items-center justify-between py-2.5 px-2 hover:bg-[#fafafa] rounded-[12px] text-[14px]"
-                      >
-                        <span className="font-medium text-[#06121a]">
-                          {asset.name}{" "}
-                          <span className="font-mono-num text-[12px] text-[#777b7e]">
-                            {asset.symbol}
+              <MagicCard>
+                <CardHeader className="p-6 pb-3 border-b border-[var(--border-soft)]">
+                  <div
+                    className="flex items-center gap-2 text-[14px] font-semibold"
+                    style={{ color: "var(--pos)" }}
+                  >
+                    <TrendingUp className="h-4 w-4" aria-hidden="true" />
+                    Leading 24h gainers
+                  </div>
+                </CardHeader>
+                <CardContent className="p-4">
+                  <div className="divide-y divide-[var(--border-soft)]">
+                    {overview.topGainers.length === 0 ? (
+                      <p className="text-[14px] text-[var(--muted)] py-2 px-2 m-0">
+                        No positive 24h movers in the current sample.
+                      </p>
+                    ) : (
+                      overview.topGainers.map((asset) => (
+                        <Link
+                          key={asset.cmcId}
+                          href={`/assets/${asset.cmcId}`}
+                          className="flex items-center justify-between py-2.5 px-2.5 hover:bg-[var(--surface-muted)] rounded-[12px] text-[14px] transition-colors"
+                        >
+                          <span className="font-medium text-[var(--ink)]">
+                            {asset.name}{" "}
+                            <span className="font-mono-num text-[12px] text-[var(--muted)]">
+                              {asset.symbol}
+                            </span>
                           </span>
-                        </span>
-                        <span className="font-mono-num text-[#0f8a5f]">
-                          {formatPct(asset.percentChange24h)}
-                        </span>
-                      </Link>
-                    ))
-                  )}
-                </div>
-              </div>
+                          <span
+                            className="font-mono-num font-medium"
+                            style={{ color: "var(--pos)" }}
+                          >
+                            {formatPct(asset.percentChange24h)}
+                          </span>
+                        </Link>
+                      ))
+                    )}
+                  </div>
+                </CardContent>
+              </MagicCard>
 
-              <div className="card-surface p-6 space-y-3">
-                <div className="flex items-center gap-2 text-[14px] font-medium text-[#c94a5a]">
-                  <TrendingDown className="h-4 w-4" aria-hidden="true" />
-                  Steepest 24h decliners
-                </div>
-                <div className="divide-y divide-[#f0f1f3]">
-                  {overview.topLosers.length === 0 ? (
-                    <p className="text-[14px] text-[#777b7e] py-2 m-0">
-                      No negative 24h movers in the current sample.
-                    </p>
-                  ) : (
-                    overview.topLosers.map((asset) => (
-                      <Link
-                        key={asset.cmcId}
-                        href={`/assets/${asset.cmcId}`}
-                        className="flex items-center justify-between py-2.5 px-2 hover:bg-[#fafafa] rounded-[12px] text-[14px]"
-                      >
-                        <span className="font-medium text-[#06121a]">
-                          {asset.name}{" "}
-                          <span className="font-mono-num text-[12px] text-[#777b7e]">
-                            {asset.symbol}
+              <MagicCard>
+                <CardHeader className="p-6 pb-3 border-b border-[var(--border-soft)]">
+                  <div
+                    className="flex items-center gap-2 text-[14px] font-semibold"
+                    style={{ color: "var(--neg)" }}
+                  >
+                    <TrendingDown className="h-4 w-4" aria-hidden="true" />
+                    Steepest 24h decliners
+                  </div>
+                </CardHeader>
+                <CardContent className="p-4">
+                  <div className="divide-y divide-[var(--border-soft)]">
+                    {overview.topLosers.length === 0 ? (
+                      <p className="text-[14px] text-[var(--muted)] py-2 px-2 m-0">
+                        No negative 24h movers in the current sample.
+                      </p>
+                    ) : (
+                      overview.topLosers.map((asset) => (
+                        <Link
+                          key={asset.cmcId}
+                          href={`/assets/${asset.cmcId}`}
+                          className="flex items-center justify-between py-2.5 px-2.5 hover:bg-[var(--surface-muted)] rounded-[12px] text-[14px] transition-colors"
+                        >
+                          <span className="font-medium text-[var(--ink)]">
+                            {asset.name}{" "}
+                            <span className="font-mono-num text-[12px] text-[var(--muted)]">
+                              {asset.symbol}
+                            </span>
                           </span>
-                        </span>
-                        <span className="font-mono-num text-[#c94a5a]">
-                          {formatPct(asset.percentChange24h)}
-                        </span>
-                      </Link>
-                    ))
-                  )}
-                </div>
-              </div>
+                          <span
+                            className="font-mono-num font-medium"
+                            style={{ color: "var(--neg)" }}
+                          >
+                            {formatPct(asset.percentChange24h)}
+                          </span>
+                        </Link>
+                      ))
+                    )}
+                  </div>
+                </CardContent>
+              </MagicCard>
             </section>
 
             {/* Live Market Highlights Table */}
-            <section className="card-surface overflow-hidden">
-              <div className="px-6 py-4 border-b border-[#eaecef] flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-[16px] font-medium text-[#06121a] m-0">
-                  Live market highlights (USD)
-                </h2>
-                <span className="font-mono-num text-[12px] text-[#777b7e]">
+            <MagicCard>
+              <div className="px-6 py-4 border-b border-[var(--border-soft)] flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 text-[var(--accent)]" />
+                  <h2 className="font-display text-[17px] font-semibold text-[var(--ink)] m-0">
+                    Live market highlights (USD)
+                  </h2>
+                </div>
+                <span className="font-mono-num text-[12px] text-[var(--muted)]">
                   {overview.meta.listings.endpoint} ·{" "}
                   {formatIsoShort(overview.meta.listings.retrievedAt)}
                 </span>
@@ -378,7 +340,7 @@ export default function OverviewPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-[14px]">
                   <thead>
-                    <tr className="border-b border-[#eaecef] bg-[#fafafa] text-[12px] text-[#777b7e] font-medium">
+                    <tr className="border-b border-[var(--border-soft)] bg-[var(--surface-muted)]/60 text-[12px] text-[var(--muted)] font-medium">
                       <th className="py-3 px-6">Asset (CMC ID)</th>
                       <th className="py-3 px-4 text-right">Price (USD)</th>
                       <th className="py-3 px-4 text-right">24h</th>
@@ -388,24 +350,24 @@ export default function OverviewPage() {
                       <th className="py-3 px-6 text-right">Research</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#f0f1f3] font-mono-num">
+                  <tbody className="divide-y divide-[var(--border-soft)] font-mono-num">
                     {overview.highlights.map((a) => (
                       <tr
                         key={a.cmcId}
-                        className="hover:bg-[#fafafa] transition-colors"
+                        className="hover:bg-[var(--surface-muted)]/50 transition-colors"
                       >
                         <td className="py-3.5 px-6 font-sans">
                           <Link
                             href={`/assets/${a.cmcId}`}
-                            className="font-medium text-[#06121a] hover:text-[#1475aa]"
+                            className="font-medium text-[var(--ink)] hover:text-[var(--accent)]"
                           >
                             {a.name}
                           </Link>{" "}
-                          <span className="font-mono-num text-[12px] text-[#777b7e]">
+                          <span className="font-mono-num text-[12px] text-[var(--muted)]">
                             {a.symbol} #{a.cmcId}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-right text-[#06121a]">
+                        <td className="py-3.5 px-4 text-right text-[var(--ink)]">
                           {formatUsdCompact(a.priceUsd)}
                         </td>
                         <td
@@ -430,16 +392,16 @@ export default function OverviewPage() {
                         >
                           {formatPct(a.percentChange7d)}
                         </td>
-                        <td className="py-3.5 px-4 text-right text-[#62666a]">
+                        <td className="py-3.5 px-4 text-right text-[var(--muted-dark)]">
                           {formatUsdCompact(a.marketCapUsd)}
                         </td>
-                        <td className="py-3.5 px-4 text-right text-[#62666a]">
+                        <td className="py-3.5 px-4 text-right text-[var(--muted-dark)]">
                           {formatUsdCompact(a.volume24hUsd)}
                         </td>
                         <td className="py-3.5 px-6 text-right font-sans">
                           <Link
                             href={`/research?q=${encodeURIComponent(`Analyze ${a.symbol} over the last 30 days including returns and volume.`)}`}
-                            className="text-[13px] font-medium text-[#1475aa] hover:underline"
+                            className="text-[13px] font-medium text-[var(--accent)] hover:underline"
                           >
                             Analyze
                           </Link>
@@ -449,7 +411,7 @@ export default function OverviewPage() {
                   </tbody>
                 </table>
               </div>
-            </section>
+            </MagicCard>
           </>
         )}
       </div>

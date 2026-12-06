@@ -12,6 +12,7 @@ import {
   formatPct,
   formatUsdCompact,
 } from "@/components/ui/format";
+import { MagicCard } from "@/components/ui/magic-card";
 import { DataModeBadge } from "@/components/ui/status-badges";
 import type {
   AssetIdentity,
@@ -80,7 +81,7 @@ export default function AssetDetailPage() {
         <div className="mb-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-[14px] text-[#55545c] hover:text-[#06121a]"
+            className="inline-flex items-center gap-1.5 text-[14px] text-[var(--muted-dark)] hover:text-[var(--ink)]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to overview
@@ -91,10 +92,10 @@ export default function AssetDetailPage() {
           <>
             <div className="flex items-center gap-3 flex-wrap">
               <div className="avatar">
-                <VerityGlyph size={28} />
+                <VerityGlyph size={26} />
               </div>
               <DataModeBadge mode={detail.quote.dataMode} />
-              <span className="rounded-full border border-[#eaecef] bg-white px-3 py-1 font-mono-num text-[12px] text-[#55545c]">
+              <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono-num text-[12px] text-[var(--muted-dark)]">
                 CMC ID #{detail.asset.cmcId}
                 {detail.asset.rank ? ` · Rank #${detail.asset.rank}` : ""}
               </span>
@@ -102,7 +103,7 @@ export default function AssetDetailPage() {
 
             <h1>
               {detail.asset.name}{" "}
-              <span className="font-mono-num text-[#777b7e] text-[26px]">
+              <span className="font-mono-num text-[var(--muted)] text-[24px]">
                 ({detail.asset.symbol})
               </span>
             </h1>
@@ -116,7 +117,7 @@ export default function AssetDetailPage() {
                 href={`/research?q=${encodeURIComponent(`Analyze ${detail.asset.name} (${detail.asset.symbol}) over the last 30 days including returns and volume.`)}`}
                 className="button primary"
               >
-                Analyze with AI
+                Analyze with AVT
               </Link>
               <button
                 type="button"
@@ -126,7 +127,10 @@ export default function AssetDetailPage() {
               >
                 {addedWatchlist ? (
                   <>
-                    <Check className="h-4 w-4 text-[#0f8a5f]" />
+                    <Check
+                      className="h-4 w-4"
+                      style={{ color: "var(--pos)" }}
+                    />
                     Saved in watchlist
                   </>
                 ) : (
@@ -147,7 +151,7 @@ export default function AssetDetailPage() {
         {detailQuery.isError && (
           <div
             role="alert"
-            className="rounded-[20px] border border-[#f4c6cc] bg-[#fdf1f2] p-5 text-[14px] text-[#a82d3d]"
+            className="rounded-[20px] border border-rose-500/30 bg-rose-500/10 p-5 text-[14px] text-rose-700 dark:text-rose-300"
           >
             {(detailQuery.error as Error).message}
           </div>
@@ -156,69 +160,85 @@ export default function AssetDetailPage() {
         {detail && (
           <>
             <section className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-              <div className="card-surface p-5 space-y-1">
-                <p className="text-[12px] text-[#777b7e] m-0">Price (USD)</p>
-                <p className="font-mono-num text-[22px] font-medium text-[#06121a] m-0">
-                  {formatUsdCompact(detail.quote.priceUsd)}
-                </p>
-              </div>
-              <div className="card-surface p-5 space-y-1">
-                <p className="text-[12px] text-[#777b7e] m-0">
-                  Market cap (USD)
-                </p>
-                <p className="font-mono-num text-[20px] font-medium text-[#06121a] m-0">
-                  {formatUsdCompact(detail.quote.marketCapUsd)}
-                </p>
-              </div>
-              <div className="card-surface p-5 space-y-1">
-                <p className="text-[12px] text-[#777b7e] m-0">
-                  24h volume (USD)
-                </p>
-                <p className="font-mono-num text-[20px] font-medium text-[#06121a] m-0">
-                  {formatUsdCompact(detail.quote.volume24hUsd)}
-                </p>
-              </div>
-              <div className="card-surface p-5 space-y-1">
-                <p className="text-[12px] text-[#777b7e] m-0">24h change</p>
-                <p
-                  className="font-mono-num text-[20px] font-medium m-0"
-                  style={{
-                    color:
-                      (detail.quote.percentChange24h ?? 0) >= 0
-                        ? "var(--pos)"
-                        : "var(--neg)",
-                  }}
-                >
-                  {formatPct(detail.quote.percentChange24h)}
-                </p>
-              </div>
-              <div className="card-surface p-5 space-y-1">
-                <p className="text-[12px] text-[#777b7e] m-0">7d change</p>
-                <p
-                  className="font-mono-num text-[20px] font-medium m-0"
-                  style={{
-                    color:
-                      (detail.quote.percentChange7d ?? 0) >= 0
-                        ? "var(--pos)"
-                        : "var(--neg)",
-                  }}
-                >
-                  {formatPct(detail.quote.percentChange7d)}
-                </p>
-              </div>
+              <MagicCard>
+                <div className="p-5 space-y-1">
+                  <p className="text-[12px] text-[var(--muted)] m-0">
+                    Price (USD)
+                  </p>
+                  <p className="font-mono-num text-[21px] font-semibold text-[var(--ink)] m-0">
+                    {formatUsdCompact(detail.quote.priceUsd)}
+                  </p>
+                </div>
+              </MagicCard>
+              <MagicCard>
+                <div className="p-5 space-y-1">
+                  <p className="text-[12px] text-[var(--muted)] m-0">
+                    Market cap (USD)
+                  </p>
+                  <p className="font-mono-num text-[19px] font-semibold text-[var(--ink)] m-0">
+                    {formatUsdCompact(detail.quote.marketCapUsd)}
+                  </p>
+                </div>
+              </MagicCard>
+              <MagicCard>
+                <div className="p-5 space-y-1">
+                  <p className="text-[12px] text-[var(--muted)] m-0">
+                    24h volume (USD)
+                  </p>
+                  <p className="font-mono-num text-[19px] font-semibold text-[var(--ink)] m-0">
+                    {formatUsdCompact(detail.quote.volume24hUsd)}
+                  </p>
+                </div>
+              </MagicCard>
+              <MagicCard>
+                <div className="p-5 space-y-1">
+                  <p className="text-[12px] text-[var(--muted)] m-0">
+                    24h change
+                  </p>
+                  <p
+                    className="font-mono-num text-[19px] font-semibold m-0"
+                    style={{
+                      color:
+                        (detail.quote.percentChange24h ?? 0) >= 0
+                          ? "var(--pos)"
+                          : "var(--neg)",
+                    }}
+                  >
+                    {formatPct(detail.quote.percentChange24h)}
+                  </p>
+                </div>
+              </MagicCard>
+              <MagicCard>
+                <div className="p-5 space-y-1">
+                  <p className="text-[12px] text-[var(--muted)] m-0">
+                    7d change
+                  </p>
+                  <p
+                    className="font-mono-num text-[19px] font-semibold m-0"
+                    style={{
+                      color:
+                        (detail.quote.percentChange7d ?? 0) >= 0
+                          ? "var(--pos)"
+                          : "var(--neg)",
+                    }}
+                  >
+                    {formatPct(detail.quote.percentChange7d)}
+                  </p>
+                </div>
+              </MagicCard>
             </section>
 
             <div className="flex justify-end">
-              <div className="inline-flex items-center gap-1 p-1 rounded-[20px] bg-[#f0f1f3]">
+              <div className="inline-flex items-center gap-1 p-1 rounded-[18px] bg-[var(--surface-muted)]">
                 {PERIODS.map((p) => (
                   <button
                     key={p}
                     type="button"
                     onClick={() => setDays(p)}
-                    className={`rounded-[16px] px-3.5 py-1.5 text-[13px] font-mono-num font-medium transition-colors cursor-pointer border-0 ${
+                    className={`rounded-[14px] px-3.5 py-1.5 text-[13px] font-mono-num font-medium transition-colors cursor-pointer border-0 ${
                       days === p
-                        ? "bg-[#02121c] text-white"
-                        : "bg-transparent text-[#55545c] hover:text-[#06121a]"
+                        ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)]"
+                        : "bg-transparent text-[var(--muted-dark)] hover:text-[var(--ink)]"
                     }`}
                   >
                     {p}d

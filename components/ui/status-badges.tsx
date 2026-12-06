@@ -13,11 +13,16 @@ const CLASSIFICATION_LABELS: Record<EvidenceClassification, string> = {
 };
 
 const CLASSIFICATION_STYLES: Record<EvidenceClassification, string> = {
-  VERIFIED: "border-[#bce6d6] bg-[#edf9f4] text-[#0c6b49]",
-  REPORTED: "border-[#f3d9a8] bg-[#fef7ea] text-[#94580a]",
-  ESTIMATED: "border-[#c2e1f4] bg-[#eef7fc] text-[#0e5c89]",
-  UNAVAILABLE: "border-[#e2e5e9] bg-[#f0f1f3] text-[#55545c]",
-  RISK_SIGNAL: "border-[#f4c6cc] bg-[#fdf1f2] text-[#a82d3d]",
+  VERIFIED:
+    "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  REPORTED:
+    "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  ESTIMATED:
+    "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
+  UNAVAILABLE:
+    "border-[var(--border)] bg-[var(--surface-muted)] text-[var(--muted-dark)]",
+  RISK_SIGNAL:
+    "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300",
 };
 
 export function ClassificationBadge({
@@ -37,15 +42,15 @@ export function ClassificationBadge({
 export function DataModeBadge({ mode }: { mode: DataMode }) {
   if (mode === "LIVE") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#bce6d6] bg-[#edf9f4] px-3 py-1 text-[12px] font-medium text-[#0c6b49]">
-        <span className="h-1.5 w-1.5 rounded-full bg-[#0f8a5f]" />
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[12px] font-medium text-emerald-700 dark:text-emerald-300">
+        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
         Live CMC data
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f3d9a8] bg-[#fef7ea] px-3 py-1 text-[12px] font-medium text-[#94580a]">
-      <span className="h-1.5 w-1.5 rounded-full bg-[#b46d11]" />
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[12px] font-medium text-amber-700 dark:text-amber-300">
+      <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
       Demo fixture
     </span>
   );
@@ -70,11 +75,11 @@ export function StageTimeline({ stages }: { stages: StageTransition[] }) {
     <div className="flex flex-wrap items-center gap-1.5">
       {stages.map((s, idx) => (
         <div key={`${s.stage}-${idx}`} className="flex items-center gap-1.5">
-          <span className="rounded-full border border-[#e7e8e9] bg-[#fafafa] px-2.5 py-0.5 text-[12px] font-mono-num text-[#06121a]">
+          <span className="rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-0.5 text-[12px] font-mono-num text-[var(--ink)]">
             {STAGE_LABELS[s.stage] ?? s.stage}
           </span>
           {idx < stages.length - 1 && (
-            <span className="text-[#9a9fa4] text-[12px]" aria-hidden="true">
+            <span className="text-[var(--muted)] text-[12px]" aria-hidden="true">
               →
             </span>
           )}

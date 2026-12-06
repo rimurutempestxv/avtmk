@@ -58,10 +58,17 @@ enum ApiProvider {
   TELEGRAM
 }
 
+enum WalletChain {
+  EVM
+  SOLANA
+}
+
 model User {
   id                 String              @id @default(cuid())
   email              String?             @unique
   authProviderId     String?             @unique
+  walletAddress      String?             @unique
+  walletChain        WalletChain?
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
   telegramAccount    TelegramAccount?
@@ -69,6 +76,27 @@ model User {
   researchJobs       ResearchJob[]
   watchlists         Watchlist[]
   alerts             Alert[]
+}
+
+model AuthNonce {
+  id            String      @id @default(cuid())
+  nonce         String      @unique
+  walletAddress String
+  chain         WalletChain
+  message       String
+  expiresAt     DateTime
+  consumedAt    DateTime?
+  createdAt     DateTime    @default(now())
+
+  @@index([walletAddress, chain])
+}
+
+model GuestUsage {
+  id         String   @id @default(cuid())
+  guestKey   String   @unique
+  queryCount Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }
 
 model TelegramAccount {

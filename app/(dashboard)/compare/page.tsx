@@ -10,6 +10,7 @@ import {
   formatPct,
   formatUsdCompact,
 } from "@/components/ui/format";
+import { MagicCard } from "@/components/ui/magic-card";
 import { DataModeBadge } from "@/components/ui/status-badges";
 import type { AssetSearchResult } from "@/src/modules/assets/resolver";
 import type { AssetIdentity, ComparisonReport } from "@/src/shared/types";
@@ -82,7 +83,7 @@ export default function ComparePage() {
       <header className="hero wrap">
         <div className="flex items-center gap-3.5">
           <div className="avatar">
-            <VerityGlyph size={28} />
+            <VerityGlyph size={26} />
           </div>
           {report && <DataModeBadge mode={report.dataMode} />}
         </div>
@@ -94,106 +95,110 @@ export default function ComparePage() {
       </header>
 
       <div className="wrap space-y-6">
-        <section className="card-surface p-6 space-y-5">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-2">
-              {selected.map((asset) => (
-                <span
-                  key={asset.cmcId}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#d8dce1] bg-[#f0f1f3] px-3.5 py-1.5 text-[13px] font-mono-num text-[#06121a]"
-                >
-                  {asset.symbol} #{asset.cmcId}
-                  {selected.length > 2 && (
-                    <button
-                      type="button"
-                      onClick={() => removeAsset(asset.cmcId)}
-                      className="text-[#777b7e] hover:text-[#06121a] bg-transparent border-0 p-0 cursor-pointer"
-                      aria-label={`Remove ${asset.symbol}`}
-                    >
-                      <X className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  )}
-                </span>
-              ))}
+        <MagicCard>
+          <div className="p-6 space-y-5">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-2">
+                {selected.map((asset) => (
+                  <span
+                    key={asset.cmcId}
+                    className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 py-1.5 text-[13px] font-mono-num text-[var(--ink)]"
+                  >
+                    {asset.symbol} #{asset.cmcId}
+                    {selected.length > 2 && (
+                      <button
+                        type="button"
+                        onClick={() => removeAsset(asset.cmcId)}
+                        className="text-[var(--muted)] hover:text-[var(--ink)] bg-transparent border-0 p-0 cursor-pointer"
+                        aria-label={`Remove ${asset.symbol}`}
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    )}
+                  </span>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-[18px] bg-[var(--surface-muted)]">
+                {PERIOD_OPTIONS.map((days) => (
+                  <button
+                    key={days}
+                    type="button"
+                    onClick={() => setPeriodDays(days)}
+                    className={`rounded-[14px] px-3.5 py-1.5 text-[13px] font-mono-num font-medium transition-colors cursor-pointer border-0 ${
+                      periodDays === days
+                        ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)]"
+                        : "bg-transparent text-[var(--muted-dark)] hover:text-[var(--ink)]"
+                    }`}
+                  >
+                    {days}d
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-[20px] bg-[#f0f1f3]">
-              {PERIOD_OPTIONS.map((days) => (
-                <button
-                  key={days}
-                  type="button"
-                  onClick={() => setPeriodDays(days)}
-                  className={`rounded-[16px] px-3.5 py-1.5 text-[13px] font-mono-num font-medium transition-colors cursor-pointer border-0 ${
-                    periodDays === days
-                      ? "bg-[#02121c] text-white"
-                      : "bg-transparent text-[#55545c] hover:text-[#06121a]"
-                  }`}
+            {selected.length < 5 && (
+              <div className="max-w-md space-y-1.5">
+                <label
+                  htmlFor="compare-add-asset"
+                  className="block text-[13px] font-medium text-[var(--muted-dark)]"
                 >
-                  {days}d
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {selected.length < 5 && (
-            <div className="max-w-md space-y-1.5">
-              <label
-                htmlFor="compare-add-asset"
-                className="block text-[13px] font-medium text-[#55545c]"
-              >
-                Add an asset to compare ({selected.length} of 5 selected)
-              </label>
-              <input
-                id="compare-add-asset"
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="BNB, XRP, ADA, LINK, or SUI"
-                className="tpl-input"
-              />
-              {searchTerm.trim().length > 0 && searchQuery.data?.data && (
-                <div className="rounded-[16px] border border-[#eaecef] bg-white p-2.5 space-y-1.5 shadow-md">
-                  {searchQuery.data.data.ambiguous && (
-                    <p className="text-[12px] text-[#94580a] flex items-center gap-1.5 m-0 px-2 py-1">
-                      <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                      Multiple assets share this ticker — verify the CMC ID.
-                    </p>
-                  )}
-                  {searchQuery.data.data.candidates.map((c) => (
-                    <button
-                      key={c.cmcId}
-                      type="button"
-                      onClick={() => addAsset(c)}
-                      className="w-full flex items-center justify-between rounded-[12px] px-3 py-2 text-[14px] hover:bg-[#fafafa] text-left bg-transparent border-0 cursor-pointer"
-                    >
-                      <span className="text-[#06121a]">
-                        {c.name}{" "}
-                        <span className="font-mono-num text-[12px] text-[#777b7e]">
-                          ({c.symbol})
+                  Add an asset to compare ({selected.length} of 5 selected)
+                </label>
+                <input
+                  id="compare-add-asset"
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="BNB, XRP, ADA, LINK, or SUI"
+                  className="tpl-input"
+                />
+                {searchTerm.trim().length > 0 && searchQuery.data?.data && (
+                  <div className="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-2.5 space-y-1.5 shadow-md">
+                    {searchQuery.data.data.ambiguous && (
+                      <p className="text-[12px] text-[var(--warn)] flex items-center gap-1.5 m-0 px-2 py-1">
+                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                        Multiple assets share this ticker — verify the CMC ID.
+                      </p>
+                    )}
+                    {searchQuery.data.data.candidates.map((c) => (
+                      <button
+                        key={c.cmcId}
+                        type="button"
+                        onClick={() => addAsset(c)}
+                        className="w-full flex items-center justify-between rounded-[12px] px-3 py-2 text-[14px] hover:bg-[var(--surface-muted)] text-left bg-transparent border-0 cursor-pointer"
+                      >
+                        <span className="text-[var(--ink)]">
+                          {c.name}{" "}
+                          <span className="font-mono-num text-[12px] text-[var(--muted)]">
+                            ({c.symbol})
+                          </span>
                         </span>
-                      </span>
-                      <span className="inline-flex items-center gap-1 font-mono-num text-[12px] text-[#1475aa]">
-                        <Plus className="h-3.5 w-3.5" /> CMC #{c.cmcId}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </section>
+                        <span className="inline-flex items-center gap-1 font-mono-num text-[12px] text-[var(--accent)]">
+                          <Plus className="h-3.5 w-3.5" /> CMC #{c.cmcId}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </MagicCard>
 
         {compareMutation.isPending && (
-          <div className="card-surface p-10 flex items-center justify-center gap-2.5 text-[14px] text-[#777b7e]">
-            <Loader2 className="h-4 w-4 animate-spin text-[#1475aa]" />
-            Aligning UTC historical series and computing returns…
-          </div>
+          <MagicCard>
+            <div className="p-10 flex items-center justify-center gap-2.5 text-[14px] text-[var(--muted)]">
+              <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" />
+              Aligning UTC historical series and computing returns…
+            </div>
+          </MagicCard>
         )}
 
         {compareMutation.isError && (
           <div
             role="alert"
-            className="rounded-[20px] border border-[#f4c6cc] bg-[#fdf1f2] p-4 text-[14px] text-[#a82d3d]"
+            className="rounded-[20px] border border-rose-500/30 bg-rose-500/10 p-4 text-[14px] text-rose-700 dark:text-rose-300"
           >
             {(compareMutation.error as Error).message}
           </div>
@@ -203,12 +208,12 @@ export default function ComparePage() {
           <>
             <NormalizedComparisonChart report={report} />
 
-            <section className="card-surface overflow-hidden">
-              <div className="px-6 py-4 border-b border-[#eaecef] flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-[16px] font-medium text-[#06121a] m-0">
+            <MagicCard>
+              <div className="px-6 py-4 border-b border-[var(--border-soft)] flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-display text-[17px] font-semibold text-[var(--ink)] m-0">
                   Reproducible metrics ({report.periodDays}d aligned window)
                 </h2>
-                <span className="font-mono-num text-[12px] text-[#777b7e]">
+                <span className="font-mono-num text-[12px] text-[var(--muted)]">
                   {formatIsoShort(report.periodStart)} →{" "}
                   {formatIsoShort(report.periodEnd)}
                 </span>
@@ -217,7 +222,7 @@ export default function ComparePage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-[14px]">
                   <thead>
-                    <tr className="border-b border-[#eaecef] bg-[#fafafa] text-[12px] text-[#777b7e] font-medium">
+                    <tr className="border-b border-[var(--border-soft)] bg-[var(--surface-muted)]/60 text-[12px] text-[var(--muted)] font-medium">
                       <th className="py-3 px-6">Asset</th>
                       <th className="py-3 px-4 text-right">Start price</th>
                       <th className="py-3 px-4 text-right">End price</th>
@@ -228,21 +233,24 @@ export default function ComparePage() {
                       <th className="py-3 px-6 text-right">Obs / gaps</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#f0f1f3] font-mono-num">
+                  <tbody className="divide-y divide-[var(--border-soft)] font-mono-num">
                     {report.metrics.map((m) => (
-                      <tr key={m.cmcId} className="hover:bg-[#fafafa]">
+                      <tr
+                        key={m.cmcId}
+                        className="hover:bg-[var(--surface-muted)]/50"
+                      >
                         <td className="py-3.5 px-6 font-sans">
-                          <span className="font-medium text-[#06121a]">
+                          <span className="font-medium text-[var(--ink)]">
                             {m.name}
                           </span>{" "}
-                          <span className="font-mono-num text-[12px] text-[#777b7e]">
+                          <span className="font-mono-num text-[12px] text-[var(--muted)]">
                             {m.symbol} #{m.cmcId}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-right text-[#62666a]">
+                        <td className="py-3.5 px-4 text-right text-[var(--muted-dark)]">
                           {formatUsdCompact(m.startPriceUsd)}
                         </td>
-                        <td className="py-3.5 px-4 text-right text-[#06121a]">
+                        <td className="py-3.5 px-4 text-right text-[var(--ink)]">
                           {formatUsdCompact(m.endPriceUsd)}
                         </td>
                         <td
@@ -256,10 +264,10 @@ export default function ComparePage() {
                         >
                           {formatPct(m.returnPct.value)}
                         </td>
-                        <td className="py-3.5 px-4 text-right text-[#62666a]">
+                        <td className="py-3.5 px-4 text-right text-[var(--muted-dark)]">
                           {formatPct(m.marketCapChangePct.value)}
                         </td>
-                        <td className="py-3.5 px-4 text-right text-[#06121a]">
+                        <td className="py-3.5 px-4 text-right text-[var(--ink)]">
                           {m.volumeRatio.value ? `${m.volumeRatio.value}x` : "—"}
                         </td>
                         <td
@@ -275,7 +283,7 @@ export default function ComparePage() {
                             ? `${m.volumeZScore.value}σ`
                             : "—"}
                         </td>
-                        <td className="py-3.5 px-6 text-right text-[#777b7e]">
+                        <td className="py-3.5 px-6 text-right text-[var(--muted)]">
                           {m.observationCount} / {m.missingCount}
                         </td>
                       </tr>
@@ -283,45 +291,47 @@ export default function ComparePage() {
                   </tbody>
                 </table>
               </div>
-            </section>
+            </MagicCard>
 
             {report.relativePerformance.length > 0 && (
-              <section className="card-surface p-6 space-y-4">
-                <h3 className="text-[16px] font-medium text-[#06121a] m-0">
-                  Relative performance spreads (Return A − Return B)
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {report.relativePerformance.map((rel, idx) => (
-                    <div
-                      key={idx}
-                      className="rounded-[14px] border border-[#eaecef] bg-[#fafafa] px-4 py-3 text-[14px] font-mono-num flex items-center justify-between"
-                    >
-                      <span className="text-[#06121a]">
-                        {rel.assetASymbol} vs {rel.assetBSymbol}
-                      </span>
-                      <span
-                        className="font-medium"
-                        style={{
-                          color:
-                            Number(rel.result.value ?? 0) >= 0
-                              ? "var(--pos)"
-                              : "var(--neg)",
-                        }}
+              <MagicCard>
+                <div className="p-6 space-y-4">
+                  <h3 className="font-display text-[17px] font-semibold text-[var(--ink)] m-0">
+                    Relative performance spreads (Return A − Return B)
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {report.relativePerformance.map((rel, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-[14px] border border-[var(--border-soft)] bg-[var(--surface-muted)]/60 px-4 py-3 text-[14px] font-mono-num flex items-center justify-between"
                       >
-                        {rel.result.value ?? "N/A"} pp
-                      </span>
-                    </div>
-                  ))}
+                        <span className="text-[var(--ink)]">
+                          {rel.assetASymbol} vs {rel.assetBSymbol}
+                        </span>
+                        <span
+                          className="font-medium"
+                          style={{
+                            color:
+                              Number(rel.result.value ?? 0) >= 0
+                                ? "var(--pos)"
+                                : "var(--neg)",
+                          }}
+                        >
+                          {rel.result.value ?? "N/A"} pp
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </section>
+              </MagicCard>
             )}
 
             {report.limitations.length > 0 && (
-              <section className="rounded-[20px] border border-[#f3d9a8] bg-[#fef7ea] p-5 space-y-2">
-                <h3 className="text-[15px] font-medium text-[#94580a] m-0">
+              <section className="rounded-[20px] border border-amber-500/30 bg-amber-500/10 p-5 space-y-2">
+                <h3 className="text-[15px] font-semibold text-amber-800 dark:text-amber-300 m-0">
                   Disclosed data notes and limitations
                 </h3>
-                <ul className="list-disc pl-5 space-y-1 text-[14px] text-[#06121a] m-0">
+                <ul className="list-disc pl-5 space-y-1 text-[14px] text-[var(--ink)] m-0">
                   {report.limitations.map((lim, i) => (
                     <li key={i}>{lim}</li>
                   ))}

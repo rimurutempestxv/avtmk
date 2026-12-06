@@ -5,15 +5,17 @@ import {
   getUserWatchlist,
   removeFromUserWatchlist,
 } from "@/src/modules/alerts/service";
+import { getSessionFromRequest } from "@/src/modules/auth/service";
 import { AppError, toErrorResponse } from "@/src/shared/errors";
 
 const watchlistMutationSchema = z.object({
   cmcId: z.number().int().positive(),
 });
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const watchlist = await getUserWatchlist();
+    const session = getSessionFromRequest(request);
+    const watchlist = await getUserWatchlist(session?.userId);
     return NextResponse.json({ success: true, data: watchlist });
   } catch (err) {
     return toErrorResponse(err);
@@ -22,6 +24,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const session = getSessionFromRequest(request);
     const body = await request.json().catch(() => null);
     const parsed = watchlistMutationSchema.safeParse(body);
     if (!parsed.success) {
@@ -30,7 +33,10 @@ export async function POST(request: Request) {
         message: "Provide a valid positive integer cmcId.",
       });
     }
-    const watchlist = await addToUserWatchlist({ cmcId: parsed.data.cmcId });
+    const watchlist = await addToUserWatchlist({
+      cmcId: parsed.data.cmcId,
+      userId: session?.userId,
+    });
     return NextResponse.json({ success: true, data: watchlist }, { status: 201 });
   } catch (err) {
     return toErrorResponse(err);
@@ -39,6 +45,7 @@ export async function POST(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
+    const session = getSessionFromRequest(request);
     const { searchParams } = new URL(request.url);
     const cmcId = Number(searchParams.get("cmcId"));
     if (!Number.isInteger(cmcId) || cmcId <= 0) {
@@ -47,7 +54,10 @@ export async function DELETE(request: Request) {
         message: "Query parameter cmcId must be a positive integer.",
       });
     }
-    const watchlist = await removeFromUserWatchlist({ cmcId });
+    const watchlist = await removeFromUserWatchlist({
+      cmcId,
+      userId: session?.userId,
+    });
     return NextResponse.json({ success: true, data: watchlist });
   } catch (err) {
     return toErrorResponse(err);

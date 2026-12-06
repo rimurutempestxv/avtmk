@@ -7,6 +7,7 @@ import { ShieldCheck } from "lucide-react";
 import { EvidenceDrawer } from "@/components/evidence/evidence-drawer";
 import { VerityGlyph } from "@/components/layout/app-shell";
 import { formatIsoShort } from "@/components/ui/format";
+import { MagicCard } from "@/components/ui/magic-card";
 import {
   ClassificationBadge,
   DataModeBadge,
@@ -55,7 +56,7 @@ export default function EvidencePage() {
     <div>
       <header className="hero wrap">
         <div className="avatar">
-          <VerityGlyph size={28} />
+          <VerityGlyph size={26} />
         </div>
         <h1>Evidence ledger</h1>
         <p className="intro">
@@ -78,8 +79,8 @@ export default function EvidencePage() {
               onClick={() => setFilter(f.id)}
               className={`rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors cursor-pointer border ${
                 filter === f.id
-                  ? "bg-[#02121c] text-white border-[#02121c]"
-                  : "bg-white text-[#55545c] border-[#eaecef] hover:bg-[#f0f1f3]"
+                  ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] border-[var(--btn-primary-bg)]"
+                  : "bg-[var(--surface)] text-[var(--muted-dark)] border-[var(--border)] hover:bg-[var(--surface-muted)]"
               }`}
             >
               {f.label}
@@ -88,25 +89,27 @@ export default function EvidencePage() {
         </div>
 
         {rows.length === 0 ? (
-          <div className="card-surface p-12 text-center space-y-2.5">
-            <ShieldCheck
-              className="h-7 w-7 text-[#93989c] mx-auto"
-              aria-hidden="true"
-            />
-            <p className="text-[16px] font-medium text-[#06121a] m-0">
-              No matching findings recorded yet
-            </p>
-            <p className="text-[14px] text-[#777b7e] m-0">
-              Run an AI research report to inspect persisted evidence IDs,
-              endpoints, and calculation formulas here.
-            </p>
-          </div>
+          <MagicCard>
+            <div className="p-12 text-center space-y-2.5">
+              <ShieldCheck
+                className="h-7 w-7 text-[var(--muted)] mx-auto"
+                aria-hidden="true"
+              />
+              <p className="text-[16px] font-medium text-[var(--ink)] m-0">
+                No matching findings recorded yet
+              </p>
+              <p className="text-[14px] text-[var(--muted)] m-0">
+                Run an AI research report to inspect persisted evidence IDs,
+                endpoints, and calculation formulas here.
+              </p>
+            </div>
+          </MagicCard>
         ) : (
-          <section className="card-surface overflow-hidden">
+          <MagicCard>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-[14px]">
                 <thead>
-                  <tr className="border-b border-[#eaecef] bg-[#fafafa] text-[12px] text-[#777b7e] font-medium">
+                  <tr className="border-b border-[var(--border-soft)] bg-[var(--surface-muted)]/60 text-[12px] text-[var(--muted)] font-medium">
                     <th className="py-3.5 px-6">Classification</th>
                     <th className="py-3.5 px-4">Statement</th>
                     <th className="py-3.5 px-4">Evidence IDs</th>
@@ -115,30 +118,32 @@ export default function EvidencePage() {
                     <th className="py-3.5 px-6 text-right">Audit</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#f0f1f3]">
+                <tbody className="divide-y divide-[var(--border-soft)]">
                   {rows.map(({ report, finding }) => (
                     <tr
                       key={`${report.researchId}-${finding.id}`}
-                      className="hover:bg-[#fafafa] transition-colors"
+                      className="hover:bg-[var(--surface-muted)]/50 transition-colors"
                     >
                       <td className="py-4 px-6 align-top">
                         <ClassificationBadge
                           classification={finding.classification}
                         />
                       </td>
-                      <td className="py-4 px-4 text-[#06121a] max-w-md">
-                        <p className="leading-relaxed m-0">{finding.statement}</p>
-                        <p className="font-mono-num text-[12px] text-[#777b7e] mt-1.5 m-0">
+                      <td className="py-4 px-4 text-[var(--ink)] max-w-md">
+                        <p className="leading-relaxed m-0">
+                          {finding.statement}
+                        </p>
+                        <p className="font-mono-num text-[12px] text-[var(--muted)] mt-1.5 m-0">
                           Report {report.researchId}
                         </p>
                       </td>
-                      <td className="py-4 px-4 font-mono-num text-[12px] text-[#1475aa] align-top">
+                      <td className="py-4 px-4 font-mono-num text-[12px] text-[var(--accent)] align-top">
                         {finding.evidenceIds.join(", ") || "—"}
                       </td>
                       <td className="py-4 px-4 align-top">
                         <DataModeBadge mode={report.dataMode} />
                       </td>
-                      <td className="py-4 px-4 font-mono-num text-[12px] text-[#777b7e] align-top">
+                      <td className="py-4 px-4 font-mono-num text-[12px] text-[var(--muted)] align-top">
                         {formatIsoShort(report.generatedAt)}
                       </td>
                       <td className="py-4 px-6 text-right align-top">
@@ -155,7 +160,7 @@ export default function EvidencePage() {
                 </tbody>
               </table>
             </div>
-          </section>
+          </MagicCard>
         )}
       </div>
 
