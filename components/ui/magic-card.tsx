@@ -82,7 +82,7 @@ export function MagicCard({
       />
 
       {/* Inner surface */}
-      <div className="relative z-10 h-full w-full rounded-[19px] bg-[var(--surface)] overflow-hidden">
+      <div className="relative z-10 h-full w-full rounded-[inherit] bg-[var(--surface)] overflow-hidden">
         {/* Soft monochrome inner spotlight wash */}
         <div
           aria-hidden="true"

@@ -1,28 +1,33 @@
+"use client";
+
 import * as React from "react";
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[16px] text-[14px] font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
+  "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-transparent bg-clip-padding text-[14px] font-medium whitespace-nowrap transition-all duration-150 outline-none select-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 cursor-pointer [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] border border-[var(--btn-primary-bg)] hover:opacity-90 active:scale-[0.99]",
-        secondary:
-          "bg-[var(--surface-muted)] text-[var(--ink)] border border-[var(--border-soft)] hover:bg-[var(--surface-hover)]",
+          "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] border-[var(--btn-primary-bg)] hover:opacity-90",
         outline:
-          "bg-[var(--surface)] text-[var(--ink)] border border-[var(--border)] hover:bg-[var(--surface-muted)]",
+          "border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)]",
+        secondary:
+          "bg-[var(--surface-muted)] text-[var(--ink)] border-[var(--border)] hover:bg-[var(--surface-hover)]",
         ghost:
-          "bg-transparent text-[var(--muted-dark)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)] border border-transparent",
+          "bg-transparent text-[var(--muted-dark)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]",
         destructive:
-          "bg-[#c94a5a] text-white border border-[#c94a5a] hover:bg-[#b53d4c]",
+          "bg-[#c94a5a] text-white border-[#c94a5a] hover:opacity-90",
+        link: "text-[var(--ink)] underline-offset-4 hover:underline",
       },
       size: {
-        default: "min-h-[42px] px-4 py-2.5",
-        sm: "min-h-[34px] rounded-[12px] px-3 py-1.5 text-[13px]",
-        lg: "min-h-[48px] rounded-[18px] px-6 py-3 text-[15px]",
-        icon: "h-10 w-10 rounded-[14px] p-0",
+        default: "min-h-[40px] px-4 py-2",
+        xs: "h-7 px-2.5 text-[12px]",
+        sm: "h-8 px-3 text-[13px]",
+        lg: "min-h-[46px] px-6 py-2.5 text-[14.5px]",
+        icon: "h-9 w-9 p-0",
       },
     },
     defaultVariants: {
@@ -32,21 +37,22 @@ const buttonVariants = cva(
   }
 );
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {}
+export type ButtonProps = ButtonPrimitive.Props &
+  VariantProps<typeof buttonVariants>;
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, ...props }, ref) => {
-    return (
-      <button
-        ref={ref}
-        className={cn(buttonVariants({ variant, size, className }))}
-        {...props}
-      />
-    );
-  }
-);
-Button.displayName = "Button";
+function Button({
+  className,
+  variant = "default",
+  size = "default",
+  ...props
+}: ButtonProps) {
+  return (
+    <ButtonPrimitive
+      data-slot="button"
+      className={cn(buttonVariants({ variant, size, className }))}
+      {...props}
+    />
+  );
+}
 
 export { Button, buttonVariants };

@@ -31,13 +31,13 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "AVT — Ask · Verify · Trust",
   description:
-    "AVT (Ask · Verify · Trust) — Crypto market intelligence with verifiable source timestamps, formulas, and Web3 wallet accounting.",
+    "AVT (Ask · Verify · Trust) — Live CoinMarketCap market intelligence with verifiable source timestamps, formulas, and Web3 wallet accounting.",
 };
 
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#fafafa" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0d12" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
   ],
   width: "device-width",
   initialScale: 1,

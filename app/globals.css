@@ -1,32 +1,52 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --bg: #fafafa;
   --surface: #ffffff;
-  --surface-muted: #f2f3f6;
-  --surface-hover: #e8eaef;
-  --input-bg: #fafafa;
-  --sidebar-bg: rgba(255, 255, 255, 0.86);
-  --header-bg: rgba(250, 250, 250, 0.82);
+  --surface-elevated: #f4f4f5;
+  --surface-muted: #f1f1f3;
+  --surface-hover: #e7e7eb;
+  --input-bg: #ffffff;
+  --sidebar-bg: #ffffff;
+  --header-bg: rgba(250, 250, 250, 0.88);
 
-  --ink: #07131c;
-  --ink-strong: #02121c;
-  --muted: #6e747a;
-  --muted-dark: #4b5058;
-  --link-muted: #5a6068;
+  --ink: #0a0a0a;
+  --ink-strong: #000000;
+  --muted: #71717a;
+  --muted-dark: #52525b;
+  --link-muted: #52525b;
 
-  --border: #e4e6eb;
-  --border-soft: #eaecef;
+  --border: #e4e4e7;
+  --border-soft: #ececef;
 
-  --btn-primary-bg: #07131c;
+  --btn-primary-bg: #0a0a0a;
   --btn-primary-ink: #ffffff;
 
-  --focus: #1475aa;
-  --accent: #1475aa;
+  --focus: #0a0a0a;
+  --accent: #0a0a0a;
   --pos: #0f8a5f;
-  --neg: #c94a5a;
+  --neg: #d14357;
   --warn: #b46d11;
+
+  /* shadcn semantic tokens */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--btn-primary-bg);
+  --primary-foreground: var(--btn-primary-ink);
+  --secondary: var(--surface-muted);
+  --secondary-foreground: var(--ink);
+  --muted-foreground: var(--muted);
+  --accent-foreground: var(--ink);
+  --destructive: #d14357;
+  --input: var(--border);
+  --ring: var(--focus);
+  --radius: 1rem;
 
   --font-display: var(--font-bricolage), "Bricolage Grotesque", system-ui, sans-serif;
   --font-sans: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
@@ -34,31 +54,48 @@
 }
 
 .dark {
-  --bg: #0b0d12;
-  --surface: #12151d;
-  --surface-muted: #1a1e28;
-  --surface-hover: #232836;
-  --input-bg: #0f1219;
-  --sidebar-bg: rgba(15, 18, 25, 0.9);
-  --header-bg: rgba(11, 13, 18, 0.82);
+  --bg: #0a0a0a;
+  --surface: #131314;
+  --surface-elevated: #1c1c1e;
+  --surface-muted: #1b1b1d;
+  --surface-hover: #252528;
+  --input-bg: #111112;
+  --sidebar-bg: #0d0d0e;
+  --header-bg: rgba(10, 10, 10, 0.86);
 
-  --ink: #f1f4f8;
+  --ink: #f5f5f5;
   --ink-strong: #ffffff;
-  --muted: #8b93a2;
-  --muted-dark: #b6bfce;
-  --link-muted: #a1aab9;
+  --muted: #7c7c85;
+  --muted-dark: #a6a6b0;
+  --link-muted: #9a9aa3;
 
-  --border: #252a36;
-  --border-soft: #1f2430;
+  --border: #232326;
+  --border-soft: #1d1d20;
 
-  --btn-primary-bg: #f1f4f8;
-  --btn-primary-ink: #090c11;
+  --btn-primary-bg: #ffffff;
+  --btn-primary-ink: #0a0a0a;
 
-  --focus: #38bdf8;
-  --accent: #38bdf8;
+  --focus: #e4e4e7;
+  --accent: #f5f5f5;
   --pos: #34d399;
   --neg: #fb7185;
   --warn: #fbbf24;
+
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--btn-primary-bg);
+  --primary-foreground: var(--btn-primary-ink);
+  --secondary: var(--surface-muted);
+  --secondary-foreground: var(--ink);
+  --muted-foreground: var(--muted);
+  --accent-foreground: var(--ink);
+  --destructive: #fb7185;
+  --input: var(--border);
+  --ring: var(--focus);
 }
 
 * {
@@ -117,44 +154,63 @@ textarea:focus-visible {
 
 .wrap {
   width: 100%;
-  max-width: 1220px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding-left: 36px;
-  padding-right: 36px;
+  padding-left: 28px;
+  padding-right: 28px;
 }
 
-/* Page hero block */
+/* Subtle monochrome radial dot-grid around hero CTA (matching reference screenshot) */
+.hero-dot-field {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--ink) 22%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
+  mask-image: radial-gradient(ellipse 60% 70% at 50% 50%, black 15%, transparent 72%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 50%, black 15%, transparent 72%);
+}
+
+/* Clean editorial pill CTA glow (monochrome white in dark mode, soft shadow in light mode) */
+.hero-pill-cta {
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.14);
+}
+.dark .hero-pill-cta {
+  box-shadow: 0 0 38px rgba(255, 255, 255, 0.22), 0 4px 16px rgba(0, 0, 0, 0.55);
+}
+
+/* Page hero block (for subpages) */
 .hero {
   padding-top: 40px;
-  padding-bottom: 34px;
+  padding-bottom: 32px;
 }
 
 .avatar {
-  width: 56px;
-  height: 56px;
-  border-radius: 18px;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   background: var(--btn-primary-bg);
   color: var(--btn-primary-ink);
-  box-shadow: 0 8px 24px rgba(2, 18, 28, 0.14);
 }
 
 .hero h1 {
   font-family: var(--font-display);
-  font-size: 40px;
+  font-size: 38px;
   line-height: 1.14;
   font-weight: 600;
   letter-spacing: -0.03em;
-  margin: 18px 0 8px;
+  margin: 16px 0 8px;
   color: var(--ink);
 }
 
 .intro {
-  max-width: 520px;
+  max-width: 540px;
   color: var(--muted);
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.6;
   margin: 0;
 }
@@ -171,21 +227,24 @@ textarea:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 11px 16px;
-  min-height: 42px;
-  border-radius: 16px;
+  padding: 10px 18px;
+  min-height: 40px;
+  border-radius: 999px;
   background: var(--surface-muted);
   color: var(--ink);
-  border: 1px solid var(--border-soft);
-  font-size: 14px;
+  border: 1px solid var(--border);
+  font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
 }
 
 .button:hover:not(:disabled) {
-  transform: translateY(-1px);
   background: var(--surface-hover);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .button:disabled {
@@ -203,11 +262,38 @@ textarea:focus-visible {
   opacity: 0.9;
 }
 
-/* Base card surface (also used inside MagicCard) */
+/* Base card surface */
 .card-surface {
   background: var(--surface);
   border: 1px solid var(--border-soft);
+  border-radius: 24px;
+}
+
+/* Showcase outer block matching reference screenshot */
+.showcase-stage {
+  position: relative;
+  border-radius: 26px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  min-height: 350px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 28px;
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.showcase-stage:hover {
+  border-color: var(--border);
+}
+
+/* Nested elevated mini-card inside showcase stage */
+.showcase-inner {
   border-radius: 20px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  padding: 22px;
 }
 
 /* Form controls */
@@ -233,10 +319,9 @@ textarea:focus-visible {
   background: var(--surface);
   border-color: var(--focus);
   outline: none;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 14%, transparent);
 }
 
-/* 3-column bento gallery */
+/* 3-column grid */
 .gallery {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -246,10 +331,10 @@ textarea:focus-visible {
 
 /* Footer */
 .footer {
-  border-top: 1px solid var(--border);
-  margin-top: 72px;
-  padding-top: 56px;
-  padding-bottom: 72px;
+  border-top: 1px solid var(--border-soft);
+  margin-top: 84px;
+  padding-top: 52px;
+  padding-bottom: 68px;
 }
 
 .footer-grid {
@@ -263,16 +348,16 @@ textarea:focus-visible {
   align-items: center;
   gap: 10px;
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 600;
   color: var(--ink);
   margin-bottom: 10px;
 }
 
 .identity-mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
   background: var(--btn-primary-bg);
   color: var(--btn-primary-ink);
   display: inline-flex;
@@ -288,10 +373,10 @@ textarea:focus-visible {
 }
 
 .footer h2 {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   color: var(--muted);
   margin: 0 0 14px;
 }
@@ -306,16 +391,14 @@ textarea:focus-visible {
 }
 
 .footer-links a:hover {
-  text-decoration: underline;
   color: var(--ink);
 }
 
 @media (max-width: 1024px) {
   .wrap {
-    padding-left: 24px;
-    padding-right: 24px;
+    padding-left: 20px;
+    padding-right: 20px;
   }
-
   .gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -326,32 +409,30 @@ textarea:focus-visible {
     padding-left: 16px;
     padding-right: 16px;
   }
-
   .hero {
     padding-top: 28px;
     padding-bottom: 24px;
   }
-
   .hero h1 {
     font-size: 30px;
   }
-
   .gallery {
     grid-template-columns: 1fr;
     gap: 14px;
   }
-
+  .showcase-stage {
+    min-height: 290px;
+    padding: 20px;
+  }
   .footer {
     margin-top: 52px;
-    padding-top: 40px;
-    padding-bottom: 56px;
+    padding-top: 38px;
+    padding-bottom: 54px;
   }
-
   .footer-grid {
     grid-template-columns: 1fr 1fr;
     gap: 28px;
   }
-
   .footer-about {
     grid-column: 1 / -1;
   }
@@ -364,4 +445,33 @@ textarea:focus-visible {
   * {
     transition: none !important;
   }
+}
+
+@theme inline {
+  --font-heading: var(--font-display);
+  --font-sans: var(--font-sans);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
 }

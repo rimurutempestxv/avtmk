@@ -7,11 +7,11 @@ import { Suspense, useEffect, useState } from "react";
 import {
   AlertCircle,
   Clock,
-  Loader2,
   Lock,
   ShieldCheck,
   Wallet,
 } from "lucide-react";
+import SplitText from "@/components/SplitText";
 import { NormalizedComparisonChart } from "@/components/charts/normalized-comparison-chart";
 import { EvidenceDrawer } from "@/components/evidence/evidence-drawer";
 import {
@@ -25,6 +25,7 @@ import {
   DataModeBadge,
   StageTimeline,
 } from "@/components/ui/status-badges";
+import { ThinkingLoader } from "@/components/ui/thinking-loader";
 import type {
   ResearchFindingOutput,
   ResearchReportResponse,
@@ -35,6 +36,14 @@ const EXAMPLE_QUESTIONS = [
   "Compare BTC, ETH, and SOL over the last 90 days and flag statistical volume anomalies.",
   "Analyze Solana over the last 30 days including return and volume z-score.",
   "What is the current global crypto market cap and BTC dominance?",
+];
+
+const RESEARCH_PHASES = [
+  "Resolving CoinMarketCap IDs",
+  "Fetching live quotes & history",
+  "Computing decimal.js metrics",
+  "Validating evidence lineage",
+  "Synthesising verified report",
 ];
 
 class ResearchApiError extends Error {
@@ -59,6 +68,7 @@ function ResearchWorkbench() {
     useState<ResearchReportResponse | null>(null);
   const [selectedFinding, setSelectedFinding] =
     useState<ResearchFindingOutput | null>(null);
+  const [runCount, setRunCount] = useState(0);
 
   const sessionQuery = useQuery<SessionApiResponse>({
     queryKey: ["auth-session"],
@@ -94,6 +104,7 @@ function ResearchWorkbench() {
 
   const researchMutation = useMutation({
     mutationFn: async (q: string) => {
+      setRunCount((c) => c + 1);
       const res = await fetch("/api/research", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -138,7 +149,7 @@ function ResearchWorkbench() {
       <header className="hero wrap">
         <div className="flex items-center gap-3 flex-wrap">
           <div className="avatar">
-            <VerityGlyph size={26} />
+            <VerityGlyph size={24} />
           </div>
           {authUser ? (
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-[12px] font-mono-num font-medium text-emerald-700 dark:text-emerald-300">
@@ -149,19 +160,30 @@ function ResearchWorkbench() {
           ) : (
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1 text-[12px] font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)]"
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1 text-[12px] font-medium text-[var(--ink)] hover:bg-[var(--surface-elevated)]"
             >
-              <Wallet className="h-3.5 w-3.5 text-[var(--accent)]" />
+              <Wallet className="h-3.5 w-3.5" />
               Guest trial:{" "}
-              <strong className="font-mono-num text-[var(--accent)]">
+              <strong className="font-mono-num">
                 {guest.remaining}/{guest.limit}
               </strong>{" "}
               free queries left · Connect Wallet →
             </Link>
           )}
         </div>
-        <h1>Ask · Verify · Trust Research</h1>
-        <p className="intro">
+        <div className="mt-4">
+          <SplitText
+            text="Ask · Verify · Trust Research"
+            tag="h1"
+            trigger="load"
+            effect="rise"
+            delay={20}
+            duration={0.75}
+            textAlign="left"
+            className="font-display text-[32px] sm:text-[40px] font-semibold tracking-[-0.03em] leading-[1.12] text-[var(--ink)] m-0"
+          />
+        </div>
+        <p className="intro mt-2">
           Ask a market question in plain language. AVT resolves CoinMarketCap
           IDs, computes backend decimal.js metrics, and links every finding to
           verifiable evidence IDs.
@@ -219,7 +241,7 @@ function ResearchWorkbench() {
                             setQuestion(ex);
                             researchMutation.mutate(ex);
                           }}
-                          className="rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1.5 text-[12px] font-medium text-[var(--muted-dark)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+                          className="rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-1.5 text-[12px] font-medium text-[var(--muted-dark)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] transition-colors cursor-pointer"
                         >
                           Prompt {idx + 1}
                         </button>
@@ -231,20 +253,24 @@ function ResearchWorkbench() {
                       disabled={researchMutation.isPending || !question.trim()}
                       className="button primary w-full sm:w-auto"
                     >
-                      {researchMutation.isPending ? (
-                        <>
-                          <Loader2
-                            className="h-4 w-4 animate-spin"
-                            aria-hidden="true"
-                          />
-                          Verifying signal…
-                        </>
-                      ) : (
-                        "Run research"
-                      )}
+                      {researchMutation.isPending
+                        ? "Verifying…"
+                        : "Run research"}
                     </button>
                   </div>
                 </form>
+              )}
+
+              {/* Affect UI ThinkingLoader while live research executes */}
+              {researchMutation.isPending && (
+                <div className="pt-2 flex items-center justify-start">
+                  <ThinkingLoader
+                    key={`run-${runCount}`}
+                    phases={RESEARCH_PHASES}
+                    interval={2600}
+                    loop={false}
+                  />
+                </div>
               )}
 
               {researchMutation.isError && !isGuestLocked && (
@@ -266,13 +292,15 @@ function ResearchWorkbench() {
                   <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[var(--border-soft)]">
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono-num text-[13px] font-medium text-[var(--accent)]">
+                        <span className="font-mono-num text-[13px] font-medium text-[var(--ink)]">
                           {activeReport.researchId}
                         </span>
                         <DataModeBadge mode={activeReport.dataMode} />
-                        <span className="rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-0.5 text-[12px] font-mono-num text-[var(--muted-dark)]">
-                          {activeReport.status}
-                        </span>
+                        <ThinkingLoader
+                          done
+                          doneLabel="Verified & saved"
+                          size="sm"
+                        />
                       </div>
                       <h2 className="font-display text-[22px] font-semibold tracking-[-0.02em] text-[var(--ink)] m-0">
                         {activeReport.question}
@@ -305,7 +333,7 @@ function ResearchWorkbench() {
                       {activeReport.scope.assets.map((a) => (
                         <span
                           key={a.cmcId}
-                          className="rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1 font-mono-num text-[var(--ink)]"
+                          className="rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-1 font-mono-num text-[var(--ink)]"
                         >
                           {a.name} ({a.symbol}) · CMC #{a.cmcId}
                         </span>
@@ -342,7 +370,7 @@ function ResearchWorkbench() {
                     {activeReport.findings.map((finding) => (
                       <div
                         key={finding.id}
-                        className="rounded-[16px] border border-[var(--border-soft)] bg-[var(--surface-muted)]/60 p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+                        className="rounded-[16px] border border-[var(--border)] bg-[var(--surface-elevated)]/60 p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
                       >
                         <div className="space-y-2">
                           <div className="flex items-center gap-2 flex-wrap">
@@ -355,7 +383,7 @@ function ResearchWorkbench() {
                             {finding.evidenceIds.map((evId) => (
                               <span
                                 key={evId}
-                                className="font-mono-num text-[12px] rounded-full bg-[var(--surface)] border border-[var(--border)] px-2.5 py-0.5 text-[var(--accent)]"
+                                className="font-mono-num text-[12px] rounded-full bg-[var(--surface)] border border-[var(--border)] px-2.5 py-0.5 text-[var(--ink)]"
                               >
                                 {evId}
                               </span>
@@ -377,7 +405,7 @@ function ResearchWorkbench() {
                           className="button shrink-0 !py-2 !px-3.5"
                         >
                           <ShieldCheck
-                            className="h-4 w-4 text-[var(--accent)]"
+                            className="h-4 w-4"
                             aria-hidden="true"
                           />
                           Inspect evidence
@@ -398,7 +426,7 @@ function ResearchWorkbench() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-[13px]">
                       <thead>
-                        <tr className="border-b border-[var(--border-soft)] bg-[var(--surface-muted)]/60 text-[12px] text-[var(--muted)] font-medium">
+                        <tr className="border-b border-[var(--border-soft)] bg-[var(--surface-elevated)]/50 text-[12px] text-[var(--muted)] font-medium">
                           <th className="py-3 px-5">ID</th>
                           <th className="py-3 px-4">Asset</th>
                           <th className="py-3 px-4">Metric</th>
@@ -410,7 +438,7 @@ function ResearchWorkbench() {
                       <tbody className="divide-y divide-[var(--border-soft)] font-mono-num">
                         {activeReport.calculations.map((calc) => (
                           <tr key={calc.id ?? calc.metric}>
-                            <td className="py-3 px-5 text-[var(--accent)]">
+                            <td className="py-3 px-5 text-[var(--ink)]">
                               {calc.id}
                             </td>
                             <td className="py-3 px-4 text-[var(--ink)]">
@@ -456,7 +484,7 @@ function ResearchWorkbench() {
                             setQuestion(activeReport.nextQuestion!);
                             researchMutation.mutate(activeReport.nextQuestion!);
                           }}
-                          className="text-left text-[14px] font-medium text-[var(--accent)] hover:underline bg-transparent border-0 p-0 cursor-pointer"
+                          className="text-left text-[14px] font-medium text-[var(--ink)] hover:underline bg-transparent border-0 p-0 cursor-pointer"
                         >
                           → {activeReport.nextQuestion}
                         </button>
@@ -493,10 +521,7 @@ function ResearchWorkbench() {
           <MagicCard>
             <div className="p-5 space-y-4">
               <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--ink)]">
-                <Clock
-                  className="h-4 w-4 text-[var(--accent)]"
-                  aria-hidden="true"
-                />
+                <Clock className="h-4 w-4 text-[var(--muted)]" aria-hidden="true" />
                 Persisted research reports
               </div>
 
@@ -520,11 +545,11 @@ function ResearchWorkbench() {
                         }}
                         className={`w-full text-left rounded-[14px] border p-3.5 transition-colors cursor-pointer ${
                           isSelected
-                            ? "border-[var(--accent)] bg-[var(--accent)]/10"
-                            : "border-[var(--border-soft)] bg-[var(--surface-muted)]/60 hover:bg-[var(--surface-muted)]"
+                            ? "border-[var(--ink)] bg-[var(--surface-elevated)]"
+                            : "border-[var(--border-soft)] bg-[var(--surface-elevated)]/40 hover:bg-[var(--surface-elevated)]"
                         }`}
                       >
-                        <p className="font-mono-num text-[12px] text-[var(--accent)] m-0">
+                        <p className="font-mono-num text-[12px] text-[var(--muted-dark)] m-0">
                           {rpt.researchId} · {rpt.findings.length} findings
                         </p>
                         <p className="text-[14px] text-[var(--ink)] line-clamp-2 mt-1 m-0">

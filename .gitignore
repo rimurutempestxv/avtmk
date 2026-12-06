@@ -35,5 +35,9 @@ yarn-error.log*
 /prisma/*.db
 /prisma/*.db-journal
 
-# Local design-skill history
+# Local design-skill & agent skill installs
 /.taste-skill/
+/.agents/
+/.claude/
+/agent/
+/skills-lock.json
