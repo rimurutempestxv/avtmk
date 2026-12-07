@@ -21,6 +21,7 @@ import {
   EvidenceButton,
   ResearchButton,
 } from "@/components/ui/avt-action-buttons";
+import { SmoothInput } from "@/components/ui/smooth-input";
 import { formatIsoShort } from "@/components/ui/format";
 import { MagicCard } from "@/components/ui/magic-card";
 import {
@@ -224,13 +225,13 @@ function ResearchWorkbench() {
                     >
                       What would you like to know?
                     </label>
-                    <textarea
+                    <SmoothInput
                       id="research-question"
-                      rows={3}
                       value={question}
                       onChange={(e) => setQuestion(e.target.value)}
                       placeholder="Example: Compare Bitcoin and Ethereum over the last 30 days. Which one did better?"
-                      className="tpl-input !min-h-[100px] resize-y"
+                      wrapperClassName="px-4 py-4 rounded-2xl bg-[var(--input-bg)]"
+                      className="text-[16px] sm:text-[17px]"
                     />
                   </div>
 

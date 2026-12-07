@@ -16,6 +16,7 @@ import {
   formatUsdCompact,
 } from "@/components/ui/format";
 import { MagicCard } from "@/components/ui/magic-card";
+import { SmoothInput } from "@/components/ui/smooth-input";
 import { DataModeBadge } from "@/components/ui/status-badges";
 import { TokenLogo } from "@/components/ui/token-logo";
 import type { AssetSearchResult } from "@/src/modules/assets/resolver";
@@ -166,13 +167,12 @@ export default function ComparePage() {
                 >
                   Add an asset to compare ({selected.length} of 5 selected)
                 </label>
-                <input
+                <SmoothInput
                   id="compare-add-asset"
-                  type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="BNB, XRP, ADA, LINK, or SUI"
-                  className="tpl-input"
+                  wrapperClassName="px-4 py-3"
                 />
                 {searchTerm.trim().length > 0 && searchQuery.data?.data && (
                   <div className="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-2.5 space-y-1.5 shadow-md">

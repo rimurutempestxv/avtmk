@@ -206,14 +206,15 @@ export default function EvidencePage() {
 
           <div className="relative w-full md:w-72">
             <Search
-              className="h-4 w-4 text-[var(--muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="h-4 w-4 text-[var(--muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10"
               aria-hidden="true"
             />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter statement, report, or ev ID…"
-              className="pl-10 rounded-full min-h-[38px]"
+              wrapperClassName="rounded-full pl-10 pr-4 py-2"
+              className="text-[13.5px]"
             />
           </div>
         </div>

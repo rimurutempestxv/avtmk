@@ -7,6 +7,7 @@ import { Bell, Bookmark, Play, Plus, Trash2 } from "lucide-react";
 import { VerityGlyph } from "@/components/layout/app-shell";
 import { formatIsoShort } from "@/components/ui/format";
 import { MagicCard } from "@/components/ui/magic-card";
+import { SmoothInput } from "@/components/ui/smooth-input";
 import { TokenLogo } from "@/components/ui/token-logo";
 import type {
   AlertEvaluationHit,
@@ -291,13 +292,14 @@ export default function WatchlistPage() {
                 >
                   Price threshold (USD)
                 </label>
-                <input
+                <SmoothInput
                   id="alert-threshold"
-                  type="number"
-                  step="any"
+                  inputMode="decimal"
                   value={thresholdUsd}
                   onChange={(e) => setThresholdUsd(e.target.value)}
-                  className="tpl-input font-mono-num"
+                  placeholder="100000"
+                  wrapperClassName="px-3.5 py-2.5"
+                  className="font-mono-num"
                 />
               </div>
 
@@ -308,14 +310,17 @@ export default function WatchlistPage() {
                 >
                   Cooldown (seconds)
                 </label>
-                <input
+                <SmoothInput
                   id="alert-cooldown"
-                  type="number"
-                  min={60}
-                  max={86400}
-                  value={cooldownSeconds}
-                  onChange={(e) => setCooldownSeconds(Number(e.target.value))}
-                  className="tpl-input font-mono-num"
+                  inputMode="numeric"
+                  value={String(cooldownSeconds)}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/[^\d]/g, "");
+                    setCooldownSeconds(digits ? Number(digits) : 60);
+                  }}
+                  placeholder="900"
+                  wrapperClassName="px-3.5 py-2.5"
+                  className="font-mono-num"
                 />
               </div>
             </div>

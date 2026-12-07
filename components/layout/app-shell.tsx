@@ -796,7 +796,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search Bitcoin, ETH, HYPE, SOL, or any coin…"
-                className="border-0 bg-transparent shadow-none focus-visible:ring-0 px-0 min-h-[36px]"
+                wrapperClassName="border-0 bg-transparent px-0 py-1 rounded-none flex-1 has-[:focus-visible]:outline-none"
+                className="text-[15px]"
               />
               <Button
                 type="button"
