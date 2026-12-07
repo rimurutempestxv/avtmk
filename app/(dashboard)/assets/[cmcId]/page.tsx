@@ -24,8 +24,6 @@ import type {
   HistoricalQuotePoint,
 } from "@/src/shared/types";
 
-const PERIODS = [7, 30, 90, 365];
-
 export default function AssetDetailPage() {
   const params = useParams<{ cmcId: string }>();
   const cmcId = Number(params.cmcId);
@@ -54,6 +52,7 @@ export default function AssetDetailPage() {
   }>({
     queryKey: ["asset-history", cmcId, days],
     enabled: Number.isInteger(cmcId) && cmcId > 0,
+    placeholderData: (prev) => prev,
     queryFn: async () => {
       const res = await fetch(`/api/assets/${cmcId}/history?days=${days}`);
       const json = await res.json();
@@ -239,30 +238,20 @@ export default function AssetDetailPage() {
               </MagicCard>
             </section>
 
-            <div className="flex justify-end">
-              <div className="inline-flex items-center gap-1 p-1 rounded-[18px] bg-[var(--surface-muted)]">
-                {PERIODS.map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setDays(p)}
-                    className={`rounded-[14px] px-3.5 py-1.5 text-[13px] font-mono-num font-medium transition-colors cursor-pointer border-0 ${
-                      days === p
-                        ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)]"
-                        : "bg-transparent text-[var(--muted-dark)] hover:text-[var(--ink)]"
-                    }`}
-                  >
-                    {p}d
-                  </button>
-                ))}
-              </div>
-            </div>
-
             {historyQuery.data?.data?.points && (
               <AssetPriceChart
                 symbol={detail.asset.symbol}
+                name={detail.asset.name}
+                cmcId={detail.asset.cmcId}
                 points={historyQuery.data.data.points}
                 days={days}
+                onDaysChange={setDays}
+                onRefresh={async () => {
+                  await Promise.all([
+                    detailQuery.refetch(),
+                    historyQuery.refetch(),
+                  ]);
+                }}
                 dataMode={detail.quote.dataMode}
               />
             )}
