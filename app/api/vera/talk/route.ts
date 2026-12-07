@@ -18,6 +18,7 @@ const talkBodySchema = z.object({
     .optional(),
   voice: z.enum(["Kore", "Aoede", "Zephyr", "Puck"]).optional(),
   speak: z.boolean().optional().default(true),
+  currentPath: z.string().max(200).optional(),
 });
 
 export async function POST(request: Request) {

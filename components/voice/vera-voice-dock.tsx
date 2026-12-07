@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AudioLines,
@@ -53,10 +54,10 @@ const VOICE_OPTIONS: Array<{ id: VoiceOption; label: string }> = [
 ];
 
 const VOICE_STARTERS = [
+  "Explain what I am looking at on this page",
   "Give me today's market briefing",
-  "Why is crypto mood so fearful right now?",
-  "Which coins are people visiting most today?",
-  "How is Bitcoin looking right now?",
+  "What do market cap and volume mean?",
+  "Explain SMA 7 and candlesticks simply",
 ];
 
 function base64ToBlobUrl(base64: string, mimeType: string): string {
@@ -70,6 +71,7 @@ function base64ToBlobUrl(base64: string, mimeType: string): string {
 }
 
 export function VeraVoiceDock() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [voice, setVoice] = useState<VoiceOption>("Kore");
   const [autoSpeak, setAutoSpeak] = useState(true);
@@ -85,7 +87,7 @@ export function VeraVoiceDock() {
     {
       id: "welcome",
       role: "vera",
-      text: "Hey, I am VERA. Tap the microphone or type a question and I will talk you through live crypto prices, market mood, and trending coins.",
+      text: "Hey, I am VERA. Ask me anything you do not understand about crypto, charts, trading terms, or anything on this page, and I will explain it out loud in plain English.",
     },
   ]);
 
@@ -265,6 +267,7 @@ export function VeraVoiceDock() {
             history: priorHistory,
             voice,
             speak: autoSpeak,
+            currentPath: pathname,
           }),
         });
         const json = await res.json();
@@ -300,7 +303,7 @@ export function VeraVoiceDock() {
         setIsThinking(false);
       }
     },
-    [autoSpeak, isThinking, playAudioPayload, stopAudio, voice]
+    [autoSpeak, isThinking, pathname, playAudioPayload, stopAudio, voice]
   );
 
   const toggleMic = () => {
