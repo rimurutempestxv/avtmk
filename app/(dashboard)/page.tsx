@@ -20,6 +20,7 @@ import {
   Wallet,
 } from "lucide-react";
 import SplitText from "@/components/SplitText";
+import { Avatar } from "@/components/base/avatar/avatar";
 import { MarketBubbles } from "@/components/charts/market-bubbles";
 import { AnimatedDotField } from "@/components/ui/animated-dot-field";
 import { CoinMarketCapLogo } from "@/components/ui/brand-logos";
@@ -663,9 +664,12 @@ export default function OverviewPage() {
                 <div className="showcase-stage border-0 bg-transparent !justify-between gap-4">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <span className="h-8 w-8 rounded-[10px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] inline-flex items-center justify-center shrink-0">
-                        <Radar className="h-4 w-4" aria-hidden="true" />
-                      </span>
+                      <Avatar
+                        size="md"
+                        color="blue"
+                        initials="V"
+                        aria-label="VERA Market Watch"
+                      />
                       <div>
                         <h2 className="font-display text-[16px] font-semibold text-[var(--ink)] m-0">
                           VERA Market Watch

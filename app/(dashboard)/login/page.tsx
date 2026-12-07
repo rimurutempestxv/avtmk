@@ -33,7 +33,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { DefaultAvatar } from "@/components/ui/default-avatar";
+import { Avatar } from "@/components/base/avatar/avatar";
 import { MagicCard } from "@/components/ui/magic-card";
 
 interface EthereumProvider {
@@ -305,7 +305,28 @@ export default function LoginPage() {
                       : "Supported networks: EVM (MetaMask, Rabby, Coinbase) & Solana (Phantom, Solflare)."}
                   </CardDescription>
                 </div>
-                <DefaultAvatar size={44} chain={authUser?.walletChain ?? null} />
+                <Avatar
+                  size="lg"
+                  color={
+                    authUser?.walletChain === "EVM"
+                      ? "blue"
+                      : authUser?.walletChain === "SOLANA"
+                        ? "lime"
+                        : "neutral"
+                  }
+                  initials={
+                    authUser
+                      ? authUser.walletChain === "EVM"
+                        ? "E"
+                        : "S"
+                      : "W"
+                  }
+                  aria-label={
+                    authUser
+                      ? `${authUser.walletChain} connected wallet`
+                      : "Web3 wallet"
+                  }
+                />
               </div>
             </CardHeader>
 

@@ -48,6 +48,10 @@
   --ring: var(--focus);
   --radius: 1rem;
 
+  /* BoardUI Avatar semantic tokens */
+  --avatar-neutral-background: #e6e6eb;
+  --text-secondary: #52525b;
+
   --font-display: var(--font-bricolage), "Bricolage Grotesque", system-ui, sans-serif;
   --font-sans: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
   --font-mono: var(--font-jbmono), "JetBrains Mono", ui-monospace, monospace;
@@ -96,6 +100,10 @@
   --destructive: #fb7185;
   --input: var(--border);
   --ring: var(--focus);
+
+  /* BoardUI Avatar semantic tokens */
+  --avatar-neutral-background: #242429;
+  --text-secondary: #d4d4d8;
 }
 
 @layer base {
@@ -632,10 +640,25 @@ textarea:focus-visible {
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
+  --color-avatar-neutral-background: var(--avatar-neutral-background);
+  --color-text-secondary: var(--text-secondary);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
+}
+
+/* BoardUI Avatar typography tokens */
+@utility text-caption-1-semibold {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+}
+
+@utility text-headline-semibold {
+  font-size: 1rem;
+  line-height: 1.375rem;
+  font-weight: 600;
 }

@@ -17,6 +17,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import SplitText from "@/components/SplitText";
+import { Avatar } from "@/components/base/avatar/avatar";
 import {
   formatIsoShort,
   formatPct,
@@ -311,12 +312,18 @@ export default function VeraPage() {
       <header className="hero wrap">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3 flex-wrap">
-            <div className="relative h-12 w-12 rounded-[16px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] inline-flex items-center justify-center">
+            <div className="relative inline-flex items-center justify-center">
               <span
                 aria-hidden="true"
-                className="avt-radar-ring pointer-events-none absolute inset-0 rounded-[16px] border border-[var(--ink)]/35"
+                className="avt-radar-ring pointer-events-none absolute -inset-1 rounded-full border border-blue-400/45"
               />
-              <Radar className="h-5 w-5 relative z-10" aria-hidden="true" />
+              <Avatar
+                size="lg"
+                color="blue"
+                initials="V"
+                aria-label="VERA live crypto market guide"
+                className="relative z-10"
+              />
             </div>
             <ThinkingLoader
               phases={[

@@ -37,7 +37,7 @@ import {
   MetaMaskLogo,
   PhantomLogo,
 } from "@/components/ui/brand-logos";
-import { DefaultAvatar } from "@/components/ui/default-avatar";
+import { Avatar } from "@/components/base/avatar/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TokenLogo } from "@/components/ui/token-logo";
@@ -219,6 +219,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const authUser = session?.user ?? null;
   const guest = session?.guest ?? { used: 0, limit: 3, remaining: 3 };
   const isLiveCmc = Boolean(healthQuery.data?.data?.configured?.coinmarketcap);
+  const avatarColor =
+    authUser?.walletChain === "EVM"
+      ? "blue"
+      : authUser?.walletChain === "SOLANA"
+        ? "lime"
+        : "neutral";
+  const avatarInitials = authUser
+    ? authUser.walletChain === "EVM"
+      ? "E"
+      : "S"
+    : "G";
 
   return (
     <div className="avt-shell">
@@ -364,7 +375,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-3 space-y-2">
               {authUser ? (
                 <div className="flex items-center gap-2.5">
-                  <DefaultAvatar size={28} chain={authUser.walletChain} />
+                  <Avatar
+                    size="sm"
+                    color={avatarColor}
+                    initials={avatarInitials}
+                    aria-label={`${authUser.walletChain} wallet avatar`}
+                  />
                   <div className="min-w-0">
                     <p className="font-mono-num text-[11.5px] font-medium text-[var(--ink)] truncate m-0">
                       {authUser.shortAddress}
@@ -590,7 +606,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                   aria-expanded={profileOpen}
                   className="relative h-9 w-9 rounded-full border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-elevated)] inline-flex items-center justify-center transition-colors cursor-pointer p-0"
                 >
-                  <DefaultAvatar size={32} chain={authUser?.walletChain ?? null} />
+                  <Avatar
+                    size="md"
+                    color={avatarColor}
+                    initials={avatarInitials}
+                    aria-label={
+                      authUser
+                        ? `${authUser.walletChain} wallet profile`
+                        : "Guest profile"
+                    }
+                  />
                   {authUser && (
                     <span
                       className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-[var(--bg)]"
@@ -602,7 +627,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {profileOpen && (
                   <div className="absolute right-0 mt-2 w-72 rounded-[18px] border border-[var(--border)] bg-[var(--surface)] shadow-2xl p-4 space-y-3.5 z-50">
                     <div className="flex items-center gap-3 pb-3 border-b border-[var(--border-soft)]">
-                      <DefaultAvatar size={40} chain={authUser?.walletChain ?? null} />
+                      <Avatar
+                        size="lg"
+                        color={avatarColor}
+                        initials={avatarInitials}
+                        aria-label={
+                          authUser
+                            ? `${authUser.walletChain} wallet profile`
+                            : "Guest profile"
+                        }
+                      />
                       <div className="min-w-0">
                         <p className="text-[14px] font-semibold text-[var(--ink)] truncate m-0">
                           {authUser ? `${authUser.walletChain} Wallet` : "Guest Researcher"}
