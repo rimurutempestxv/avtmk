@@ -279,14 +279,14 @@ export default function LoginPage() {
         <div className="text-center space-y-2">
           <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1 text-[12px] font-medium text-[var(--muted-dark)]">
             <Wallet className="h-3.5 w-3.5 text-[var(--accent)]" />
-            Web3 Wallet Authentication Only
+            Wallet Sign In · No Passwords Needed
           </div>
           <h1 className="font-display text-[32px] sm:text-[36px] font-bold tracking-[-0.03em] text-[var(--ink)] m-0">
             Sign in to AVT
           </h1>
           <p className="text-[14.5px] text-[var(--muted)] m-0">
-            Ask · Verify · Trust — Connect an EVM or Solana wallet so every
-            research query is accurately accounted for.
+            Connect your crypto wallet so your questions and saved watchlists
+            stay linked to you.
           </p>
         </div>
 
@@ -379,8 +379,8 @@ export default function LoginPage() {
                       />
                     </div>
                     <p className="text-[12px] text-[var(--muted)] m-0">
-                      Guests are limited to 3 free AI queries. Sign in with your
-                      wallet for accounted, uninterrupted access.
+                      Guests get 3 free questions to try AVT. Connect your
+                      wallet to keep asking without limits.
                     </p>
                   </div>
 
@@ -484,8 +484,8 @@ export default function LoginPage() {
             <CardFooter className="border-t border-[var(--border)] p-5 flex items-start gap-2.5 text-[12px] text-[var(--muted)]">
               <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--accent)] mt-0.5" />
               <span>
-                Off-chain message signature only. No private keys, no token
-                approvals, and zero gas fees.
+                Just a free quick signature to prove the wallet is yours. No
+                money moves, no gas fees, and we never touch your private keys.
               </span>
             </CardFooter>
           </MagicCard>

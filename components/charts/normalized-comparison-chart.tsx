@@ -40,12 +40,11 @@ export function NormalizedComparisonChart({
       <div className="p-6 space-y-4">
         <div className="space-y-1">
           <h3 className="font-display text-[18px] font-semibold tracking-[-0.02em] text-[var(--ink)] m-0">
-            Normalized performance index (base 100)
+            If you put $100 in each coin
           </h3>
           <p className="text-[13px] text-[var(--muted)] font-mono-num m-0">
             {report.periodStart.slice(0, 10)} to {report.periodEnd.slice(0, 10)}{" "}
-            · USD · CoinMarketCap (
-            {report.dataMode === "LIVE" ? "Live" : "Demo fixture"})
+            · Starts at $100 so you can fairly compare cheap &amp; expensive coins
           </p>
         </div>
 

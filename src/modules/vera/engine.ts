@@ -174,8 +174,8 @@ interface SectorDefinition {
 const SECTOR_DEFINITIONS: SectorDefinition[] = [
   {
     id: "defi-perps",
-    name: "DeFi & Perps",
-    narrativeTag: "On-chain Liquidity & Derivatives",
+    name: "DeFi & Trading Apps",
+    narrativeTag: "Apps for swapping, lending & trading",
     tagPatterns: [
       "defi",
       "derivatives",
@@ -214,8 +214,8 @@ const SECTOR_DEFINITIONS: SectorDefinition[] = [
   },
   {
     id: "ai-depin",
-    name: "AI & DePIN",
-    narrativeTag: "Decentralized Compute & AI Agents",
+    name: "AI & Tech Networks",
+    narrativeTag: "AI tools & shared computing power",
     tagPatterns: [
       "ai-big-data",
       "generative-ai",
@@ -248,8 +248,8 @@ const SECTOR_DEFINITIONS: SectorDefinition[] = [
   },
   {
     id: "layer-2",
-    name: "Layer 2 & Modular",
-    narrativeTag: "Rollups, ZK & Data Availability",
+    name: "Speed & Scaling",
+    narrativeTag: "Faster, cheaper networks built on top of Ethereum",
     tagPatterns: [
       "layer-2",
       "optimistic-rollups",
@@ -277,8 +277,8 @@ const SECTOR_DEFINITIONS: SectorDefinition[] = [
   },
   {
     id: "rwa-oracles",
-    name: "RWA & Oracles",
-    narrativeTag: "Tokenized Assets & Data Feeds",
+    name: "Real-World Assets & Data",
+    narrativeTag: "Real-world money & live price feeds on crypto",
     tagPatterns: [
       "real-world-assets",
       "rwa",
@@ -303,8 +303,8 @@ const SECTOR_DEFINITIONS: SectorDefinition[] = [
   },
   {
     id: "memes",
-    name: "Memes & Culture",
-    narrativeTag: "High-Beta Retail Momentum",
+    name: "Meme Coins",
+    narrativeTag: "Community & internet-trend coins",
     tagPatterns: ["memes", "dog-themed", "cat-themed", "frog-themed"],
     symbols: new Set([
       "DOGE",
@@ -328,15 +328,15 @@ const SECTOR_DEFINITIONS: SectorDefinition[] = [
   },
   {
     id: "privacy",
-    name: "Privacy & Sovereign",
-    narrativeTag: "Zero-Knowledge & Private Money",
+    name: "Privacy Coins",
+    narrativeTag: "Coins built for private payments",
     tagPatterns: ["privacy"],
     symbols: new Set(["XMR", "ZEC", "DASH", "ROSE", "SCRT", "MINA", "DCR"]),
   },
   {
     id: "payments-cex",
     name: "Payments & Exchanges",
-    narrativeTag: "Settlement Rails & Exchange Utility",
+    narrativeTag: "Coins for sending money & crypto exchanges",
     tagPatterns: [
       "centralized-exchange",
       "payments",
@@ -362,8 +362,8 @@ const SECTOR_DEFINITIONS: SectorDefinition[] = [
   },
   {
     id: "layer-1",
-    name: "Layer 1 Chains",
-    narrativeTag: "Base Settlement & Smart Contracts",
+    name: "Major Blockchains",
+    narrativeTag: "The main networks like Bitcoin, Ethereum & Solana",
     tagPatterns: ["layer-1", "smart-contracts", "pos", "pow"],
     symbols: new Set([
       "BTC",
@@ -630,23 +630,23 @@ export function computeVeraIntelligenceFromQuotes(params: {
       leader24h - sectorMedian24h >= 7
     ) {
       regime = "NARROW_LEADER";
-      regimeExplanation = `Single-asset dispersion: ${leaderRaw?.symbol} (${round2(leader24h)}%) is carrying headline return while only ${round1(breadth24hPct)}% of ${def.name} trades positive.`;
+      regimeExplanation = `Just one coin jumping: ${leaderRaw?.symbol} is up +${round2(leader24h)}%, while only ${pos24hCount} out of ${assets.length} coins in ${def.name} are green. Don't confuse one hot coin with the whole group being strong.`;
     } else if (breadth24hPct >= 60 && compositeScore >= 56) {
       regime = "BROAD_STRENGTH";
-      regimeExplanation = `Broad-based capital inflow: ${pos24hCount} of ${assets.length} ${def.name} assets (${round1(breadth24hPct)}% breadth) are advancing with ${round1(avgVolChange)}% average volume expansion.`;
+      regimeExplanation = `The whole group is moving up together: ${pos24hCount} out of ${assets.length} coins in ${def.name} are up today, with trading activity growing ${round1(avgVolChange)}%.`;
     } else if (
       volumeExpansionScore >= 60 &&
       Math.abs(sectorMedian24h) <= 3.5 &&
       breadth24hPct >= 35
     ) {
       regime = "ACCUMULATING";
-      regimeExplanation = `Elevated volume expansion (${round1(avgVolChange)}%) across ${def.name} while median 24h price change stays compressed (${round2(sectorMedian24h)}%) — accumulation-like footprint.`;
+      regimeExplanation = `Quiet interest building: trading in ${def.name} jumped ${round1(avgVolChange)}% even though prices barely moved (${round2(sectorMedian24h)}%). People are actively trading here before any big breakout.`;
     } else if (breadth24hPct <= 35 && compositeScore < 46) {
       regime = "WEAKENING";
-      regimeExplanation = `Broadening weakness: only ${pos24hCount} of ${assets.length} assets positive (${round1(breadth24hPct)}% breadth) and lagging BTC by ${round2(relVsBtc24h)} pp.`;
+      regimeExplanation = `Cooling off: only ${pos24hCount} of ${assets.length} coins in ${def.name} are green today, and the group is falling ${Math.abs(round2(relVsBtc24h))}% behind Bitcoin.`;
     } else {
       regime = "ROTATING";
-      regimeExplanation = `Selective rotation inside ${def.name}: ${round1(breadth24hPct)}% 24h breadth and ${round2(relVsBtc24h)} pp median spread vs BTC.`;
+      regimeExplanation = `Mixed moves in ${def.name}: ${pos24hCount} of ${assets.length} coins are green today (${round1(breadth24hPct)}%), sitting ${relVsBtc24h >= 0 ? `${round2(relVsBtc24h)}% ahead of` : `${Math.abs(round2(relVsBtc24h))}% behind`} Bitcoin.`;
     }
 
     const sectorObj: VeraSectorScore = {
@@ -782,14 +782,14 @@ export function computeVeraIntelligenceFromQuotes(params: {
         a,
         "ACCUMULATION",
         score,
-        `${a.symbol} volume expanded ${vChg >= 0 ? "+" : ""}${round1(vChg)}% while 24h price held at ${round2(p24)}%`,
-        `Observed trading volume rose sharply relative to a muted ${round2(p24)}% price move, producing ${tz.turnoverPct}% 24h volume-to-market-cap turnover — characteristic of quiet accumulation-like absorption without runaway price breakout.`,
+        `${a.symbol} trading jumped ${vChg >= 0 ? "+" : ""}${round1(vChg)}% while its price stayed calm (${p24 >= 0 ? "+" : ""}${round2(p24)}%)`,
+        `A lot more people are buying and selling ${a.name} today (${tz.turnoverPct}% of its total value traded in 24h), yet its price hasn't shot up yet. That often happens when buyers are quietly loading up.`,
         [
-          `Vol 24h Δ: ${vChg >= 0 ? "+" : ""}${round1(vChg)}%`,
-          `Vol/MC turnover: ${tz.turnoverPct}% (${tz.z}σ)`,
-          `24h price: ${p24 >= 0 ? "+" : ""}${round2(p24)}%`,
+          `Trading activity: ${vChg >= 0 ? "+" : ""}${round1(vChg)}%`,
+          `24h price move: ${p24 >= 0 ? "+" : ""}${round2(p24)}%`,
+          `Traded today: ${tz.turnoverPct}% of size`,
         ],
-        "Volume expansion alongside flat price indicates elevated two-way order flow; it does not guarantee upward breakout or prove institutional buying."
+        "High trading with a calm price shows heavy buying and selling — it does not guarantee the price will go up."
       );
     })
     .filter((s): s is VeraAssetSignal => Boolean(s))
@@ -817,14 +817,14 @@ export function computeVeraIntelligenceFromQuotes(params: {
         a,
         "SECTOR_OUTPERFORMER",
         score,
-        `${a.symbol} outperforms ${sec.sectorName} by +${round2(vsSector)} pp`,
-        `${a.name} is leading ${sec.sectorName} with a +${round2(vsSector)} pp spread above sector median and +${round2(vsBtc)} pp relative strength versus BTC (${sec.regime === "BROAD_STRENGTH" ? "backed by broad sector strength" : "standing out against a mixed sector"}).`,
+        `${a.symbol} is beating ${sec.sectorName} by +${round2(vsSector)}%`,
+        `${a.name} is leading the ${sec.sectorName} group today — up +${round2(vsSector)}% more than the typical coin in its group and +${round2(vsBtc)}% ahead of Bitcoin${sec.regime === "BROAD_STRENGTH" ? ", while the whole group is rising together." : ", standing out even though the rest of its group is mixed."}`,
         [
-          `vs Sector: +${round2(vsSector)} pp`,
-          `vs BTC: +${round2(vsBtc)} pp`,
-          `Sector regime: ${sec.regime.replace("_", " ")}`,
+          `Ahead of group: +${round2(vsSector)}%`,
+          `Ahead of Bitcoin: +${round2(vsBtc)}%`,
+          `Group mood: ${sec.regime === "BROAD_STRENGTH" ? "Whole group strong" : sec.regime === "NARROW_LEADER" ? "1 coin leading" : "Mixed"}`,
         ],
-        "Relative outperformance measures trailing 24h return spreads and may mean-revert quickly if sector breadth narrows."
+        "This compares today's gains only — a fast leader can still cool off if the rest of its group doesn't follow."
       );
     })
     .filter((s): s is VeraAssetSignal => Boolean(s))
@@ -847,14 +847,14 @@ export function computeVeraIntelligenceFromQuotes(params: {
         a,
         "ABNORMAL_MC_VOL",
         score,
-        `${a.symbol} abnormal liquidity turnover (${tz.turnoverPct}% of MC, ${tz.z}σ)`,
-        `24h trading volume represents ${tz.turnoverPct}% of ${a.symbol}'s market cap (${tz.z}σ above the top-100 mean of ${round2(meanTurnover)}%), with ${vChg >= 0 ? "+" : ""}${round1(vChg)}% 24h volume change.`,
+        `${a.symbol} is seeing unusually heavy trading (${tz.turnoverPct}% of its value today)`,
+        `Compared to its size, ${a.name} is trading far more actively than normal — ${tz.turnoverPct}% of its total market value changed hands in 24h (vs ${round2(meanTurnover)}% for the average top coin), with trading up ${vChg >= 0 ? "+" : ""}${round1(vChg)}%.`,
         [
-          `Turnover z-score: ${tz.z}σ`,
-          `Vol/MC: ${tz.turnoverPct}%`,
-          `Vol 24h Δ: ${vChg >= 0 ? "+" : ""}${round1(vChg)}%`,
+          `Unusually busy: ${tz.z}x above avg`,
+          `Traded today: ${tz.turnoverPct}% of size`,
+          `Trading change: ${vChg >= 0 ? "+" : ""}${round1(vChg)}%`,
         ],
-        "Statistical z-scores flag unusual cross-sectional liquidity intensity relative to top-100 peers, not verified causes."
+        "Unusually heavy trading tells you attention is spiking right now, not why or which direction price will go next."
       );
     })
     .filter((s): s is VeraAssetSignal => Boolean(s))
@@ -878,14 +878,14 @@ export function computeVeraIntelligenceFromQuotes(params: {
         a,
         "WEAKENING",
         score,
-        `${a.symbol} weakening across windows (24h ${round2(p24)}%, 7d ${round2(p7d)}%)`,
-        `${a.name} is trailing BTC by ${round2(vsBtc)} pp over 24h with negative momentum extending across the 7-day window (${round2(p7d)}%), signaling deteriorating near-term market demand.`,
+        `${a.symbol} is slipping today (${round2(p24)}%) and this week (${round2(p7d)}%)`,
+        `${a.name} is falling ${Math.abs(round2(vsBtc))}% behind Bitcoin today and has stayed down over the past 7 days (${round2(p7d)}%), showing buyers are stepping back for now.`,
         [
-          `24h: ${round2(p24)}%`,
-          `7d: ${round2(p7d)}%`,
-          `vs BTC: ${round2(vsBtc)} pp`,
+          `Today: ${round2(p24)}%`,
+          `7 days: ${round2(p7d)}%`,
+          `vs Bitcoin: ${round2(vsBtc)}%`,
         ],
-        "Drawdowns reflect observed market pricing only and do not predict whether support or further decline follows."
+        "Recent drops only show what happened so far — they don't guarantee whether the price will bounce or keep falling."
       );
     })
     .filter((s): s is VeraAssetSignal => Boolean(s))
@@ -909,10 +909,10 @@ export function computeVeraIntelligenceFromQuotes(params: {
       // Sector tailwind (25 pts)
       if (sec.regime === "BROAD_STRENGTH") {
         score += 25;
-        reasons.push(`broad-based strength in ${sec.sectorName} (score ${sec.sectorScore})`);
+        reasons.push(`its whole group (${sec.sectorName}) is rising together`);
       } else if (sec.regime === "ACCUMULATING") {
         score += 22;
-        reasons.push(`accumulation regime in ${sec.sectorName}`);
+        reasons.push(`quiet trading interest is building in ${sec.sectorName}`);
       } else {
         score += sec.sectorScore * 0.22;
       }
@@ -921,21 +921,21 @@ export function computeVeraIntelligenceFromQuotes(params: {
       const vsBtc = p24 - btc24h;
       if (vsBtc > 0) {
         score += Math.min(25, 10 + vsBtc * 2.2);
-        reasons.push(`outperforming BTC by +${round2(vsBtc)} pp`);
+        reasons.push(`it is beating Bitcoin by +${round2(vsBtc)}% today`);
       }
 
       // Multi-timeframe persistence (25 pts)
       const tfPos = [p24 > 0, p7d > 0, p30d > 0].filter(Boolean).length;
       score += tfPos * 8.3;
       if (tfPos >= 2) {
-        reasons.push(`aligned positive momentum across ${tfPos}/3 timeframes`);
+        reasons.push(`it stayed green across ${tfPos} of 3 timeframes (day, week, month)`);
       }
 
       // Volume confirmation (25 pts)
       if (vChg > 10 || tz.turnoverPct > 7) {
         score += Math.min(25, 10 + Math.max(0, vChg) * 0.25 + tz.turnoverPct * 0.6);
         reasons.push(
-          `volume confirmed (${vChg >= 0 ? "+" : ""}${round1(vChg)}% 24h Δ, ${tz.turnoverPct}% MC turnover)`
+          `real trading activity backs it up (${vChg >= 0 ? "+" : ""}${round1(vChg)}% more trading today)`
         );
       }
 
@@ -945,16 +945,16 @@ export function computeVeraIntelligenceFromQuotes(params: {
         a,
         "TOP_OPPORTUNITY",
         score,
-        `${a.symbol} multi-factor convergence (${round1(score)}/100 evidence score)`,
+        `${a.symbol} has strong backing right now (score ${round1(score)}/100)`,
         reasons.length > 0
-          ? `VERA flagged ${a.name} due to ${reasons.join(", ")}.`
-          : `Supported by multi-timeframe momentum and ${sec.sectorName} sector alignment.`,
+          ? `VERA highlighted ${a.name} because ${reasons.join(", and ")}.`
+          : `Backed by steady gains and activity across ${sec.sectorName}.`,
         [
-          `Evidence score: ${round1(clamp(score, 0, 100))}/100`,
-          `Sector: ${sec.sectorName} (${sec.sectorScore})`,
-          `24h ${p24 >= 0 ? "+" : ""}${round2(p24)}% · 7d ${p7d >= 0 ? "+" : ""}${round2(p7d)}%`,
+          `Proof score: ${round1(clamp(score, 0, 100))}/100`,
+          `Group: ${sec.sectorName} (${sec.sectorScore}/100)`,
+          `Today ${p24 >= 0 ? "+" : ""}${round2(p24)}% · Week ${p7d >= 0 ? "+" : ""}${round2(p7d)}%`,
         ],
-        "Evidence score aggregates observed CoinMarketCap market structure metrics; it is analytical research, not financial advice."
+        "This score summarizes live market strength and trading data — it is for learning and research, not financial advice."
       );
     })
     .filter((s): s is VeraAssetSignal => Boolean(s))
@@ -976,24 +976,24 @@ export function computeVeraIntelligenceFromQuotes(params: {
   ).length;
 
   const topSector = sectors[0];
-  let marketLabel = "Selective Sector Rotation";
+  let marketLabel = "Money Moving Between Groups";
   if (marketBreadth24h >= 65 && broadStrengthSectors >= 3) {
-    marketLabel = "Broad Risk-On Expansion";
+    marketLabel = "Most of Crypto is Rising";
   } else if (marketBreadth24h <= 35 && weakeningSectors >= 3) {
-    marketLabel = "Defensive / Risk-Off Contraction";
+    marketLabel = "Most of Crypto is Cooling Off";
   } else if (narrowPumpSectors >= 2) {
-    marketLabel = "Narrow Dispersion (Isolated Pumps)";
+    marketLabel = "Only a Few Coins Jumping";
   }
 
   const marketSummary = topSector
-    ? `${marketBreadth24h}% of top-${universe.length} non-stablecoin assets are positive over 24h (BTC ${btc24h >= 0 ? "+" : ""}${round2(btc24h)}%). Capital rotation currently favors ${topSector.name} (VERA score ${topSector.compositeScore}/100, ${topSector.metrics.breadth24hPct}% breadth).`
-    : `Monitoring ${universe.length} liquid CoinMarketCap assets across ${sectors.length} sectors.`;
+    ? `${marketBreadth24h}% of the top ${universe.length} coins are green today, with Bitcoin at ${btc24h >= 0 ? "+" : ""}${round2(btc24h)}%. Right now, ${topSector.name} has the strongest overall activity (score ${topSector.compositeScore}/100, with ${topSector.metrics.breadth24hPct}% of its coins rising).`
+    : `Watching ${universe.length} top crypto coins across ${sectors.length} market groups.`;
 
   return {
     engineName: "VERA",
     engineFullName: "Verity Engine for Regime & Anomaly Analytics",
     personaSummary:
-      "VERA continuously monitors top-100 CoinMarketCap market structure, scores sector capital rotation across 7 deterministic factors, distinguishes broad sector strength from isolated coin pumps, and flags quiet accumulation or weakening regimes.",
+      "VERA watches the top 100 crypto coins around the clock. She tracks where money is moving, tells you if a whole group is rising or just one coin is jumping, and explains why coins are getting attention in plain English.",
     generatedAt,
     dataMode: params.meta.listings.dataMode,
     universeCount: universe.length,
@@ -1019,11 +1019,11 @@ export function computeVeraIntelligenceFromQuotes(params: {
     weakeningSignals,
     topOpportunities,
     methodology:
-      "VERA evaluates the top-100 non-stablecoin CoinMarketCap listings using deterministic decimal.js scoring across 7 weighted sector dimensions: Aggregate MC Movement (18%), Volume Expansion (18%), Relative Performance vs BTC (16%), Multi-Timeframe Momentum (14%), Sector Outperformer Ratio (12%), Market Breadth (12%), and Activity Persistence (10%).",
+      "VERA scores each crypto group from 0 to 100 using 7 simple checks on live CoinMarketCap data: total value moving up (18%), more people trading (18%), beating Bitcoin (16%), steady trend across day/week/month (14%), standout winners (12%), how many coins in the group are rising together (12%), and whether the interest is lasting (10%).",
     limitations: [
-      "Derived from CoinMarketCap spot listings, tags, volume, and multi-timeframe returns; on-chain orderbook depth and wallet attribution are not inferred.",
-      "Accumulation-like signals describe observed high-volume / muted-price divergence only and cannot prove institutional accumulation or guarantee future price movement.",
-      "Single-snapshot cross-sectional turnover z-scores compare assets against top-100 peers rather than each token's multi-year baseline.",
+      "VERA uses live CoinMarketCap prices, trading volume, and market size — she cannot see private wallets or hidden exchange order books.",
+      "Quiet buying signals only show heavy trading while price stays calm; they cannot prove who is buying or guarantee prices will rise.",
+      "All scores and notes are for learning and research only — never financial advice.",
     ],
     meta: params.meta,
   };

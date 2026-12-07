@@ -88,10 +88,10 @@ export default function ComparePage() {
           </div>
           {report && <DataModeBadge mode={report.dataMode} />}
         </div>
-        <h1>Asset comparison</h1>
+        <h1>Compare Coins Side by Side</h1>
         <p className="intro">
-          Compare two to five CoinMarketCap IDs over aligned UTC daily windows
-          with normalized performance charts and reproducible spreads.
+          Pick 2 to 5 coins to see which one actually grew more over the same
+          week, month, or year — all lined up on the exact same dates.
         </p>
       </header>
 
@@ -213,7 +213,7 @@ export default function ComparePage() {
             <MagicCard>
               <div className="px-6 py-4 border-b border-[var(--border-soft)] flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-display text-[17px] font-semibold text-[var(--ink)] m-0">
-                  Reproducible metrics ({report.periodDays}d aligned window)
+                  Side-by-Side Results ({report.periodDays} days)
                 </h2>
                 <span className="font-mono-num text-[12px] text-[var(--muted)]">
                   {formatIsoShort(report.periodStart)} →{" "}
@@ -225,14 +225,14 @@ export default function ComparePage() {
                 <table className="w-full text-left border-collapse text-[14px]">
                   <thead>
                     <tr className="border-b border-[var(--border-soft)] bg-[var(--surface-muted)]/60 text-[12px] text-[var(--muted)] font-medium">
-                      <th className="py-3 px-6">Asset</th>
-                      <th className="py-3 px-4 text-right">Start price</th>
-                      <th className="py-3 px-4 text-right">End price</th>
-                      <th className="py-3 px-4 text-right">Return</th>
-                      <th className="py-3 px-4 text-right">Market cap Δ</th>
-                      <th className="py-3 px-4 text-right">Volume ratio</th>
-                      <th className="py-3 px-4 text-right">Volume z-score</th>
-                      <th className="py-3 px-6 text-right">Obs / gaps</th>
+                      <th className="py-3 px-6">Coin</th>
+                      <th className="py-3 px-4 text-right">Start Price</th>
+                      <th className="py-3 px-4 text-right">End Price</th>
+                      <th className="py-3 px-4 text-right">Total Gain</th>
+                      <th className="py-3 px-4 text-right">Size Change</th>
+                      <th className="py-3 px-4 text-right">Trading Activity</th>
+                      <th className="py-3 px-4 text-right">Unusual Trading</th>
+                      <th className="py-3 px-6 text-right">Days Checked</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-soft)] font-mono-num">
@@ -304,7 +304,7 @@ export default function ComparePage() {
               <MagicCard>
                 <div className="p-6 space-y-4">
                   <h3 className="font-display text-[17px] font-semibold text-[var(--ink)] m-0">
-                    Relative performance spreads (Return A − Return B)
+                    Head-to-Head Difference (Who Won &amp; By How Much)
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {report.relativePerformance.map((rel, idx) => (

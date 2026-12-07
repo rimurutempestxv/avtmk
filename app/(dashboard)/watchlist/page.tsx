@@ -115,10 +115,10 @@ export default function WatchlistPage() {
         <div className="avatar">
           <VerityGlyph size={26} />
         </div>
-        <h1>Watchlist &amp; alerts</h1>
+        <h1>Watchlist &amp; Price Alerts</h1>
         <p className="intro">
-          Save CoinMarketCap IDs under your wallet profile in PostgreSQL and
-          evaluate USD price-threshold alerts with cooldown controls.
+          Save the coins you follow and set simple alerts so you know when a
+          price goes above or below your target.
         </p>
       </header>
 

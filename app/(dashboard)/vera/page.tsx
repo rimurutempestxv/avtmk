@@ -46,51 +46,51 @@ const VERA_QUESTIONS: Array<{
   targetTab: SignalTab;
 }> = [
   {
-    label: "Unusual accumulation-like behaviour?",
+    label: "Where is quiet buying happening?",
     question:
-      "Which coins are showing unusual accumulation-like market behaviour right now according to VERA?",
+      "In simple plain English, which coins are showing quiet buying right now (lots of trading while price stays calm)?",
     targetTab: "accumulation",
   },
   {
-    label: "Which sectors are gaining capital?",
+    label: "Which coin groups are getting money?",
     question:
-      "Which crypto sectors are gaining broad-based capital right now versus single-coin pumps?",
+      "In simple plain English, which crypto groups have the whole group rising together vs just one coin pumping?",
     targetTab: "opportunities",
   },
   {
-    label: "Coins outperforming their sector?",
+    label: "Which coins are beating their group?",
     question:
-      "Which coins are outperforming their sector and BTC with the strongest spread?",
+      "In simple plain English, which coins are doing much better than other coins in their group and Bitcoin today?",
     targetTab: "outperformers",
   },
   {
-    label: "Rising volume, muted price?",
+    label: "Busy trading, price still calm?",
     question:
-      "Which assets have rising trading volume without significant price appreciation yet?",
+      "In simple plain English, which coins have a big jump in trading activity even though their price hasn't jumped yet?",
     targetTab: "accumulation",
   },
   {
-    label: "Abnormal MC & volume changes?",
+    label: "Unusually busy coins right now?",
     question:
-      "Which coins are experiencing statistically abnormal market-cap and volume turnover?",
+      "In simple plain English, which coins are being traded much more heavily than normal for their size today?",
     targetTab: "abnormal",
   },
   {
-    label: "Which narratives are gaining momentum?",
+    label: "Which trends are actually lasting?",
     question:
-      "Which crypto narratives are gaining persistent multi-timeframe momentum according to VERA?",
+      "In simple plain English, which crypto themes are actually staying strong over the day, week, and month?",
     targetTab: "opportunities",
   },
   {
-    label: "Weakening market conditions?",
+    label: "Which coins are cooling off?",
     question:
-      "Which crypto assets are showing weakening market conditions across 24h and 7d windows?",
+      "In simple plain English, which coins are losing steam and dropping over both today and the past week?",
     targetTab: "weakening",
   },
   {
-    label: "Strongest supporting evidence?",
+    label: "Best-backed coins right now?",
     question:
-      "Which emerging crypto market opportunities have the strongest supporting evidence right now?",
+      "In simple plain English, which coins have the strongest real numbers backing them up right now, and why?",
     targetTab: "opportunities",
   },
 ];
@@ -100,27 +100,27 @@ const REGIME_STYLES: Record<
   { label: string; badgeClass: string }
 > = {
   BROAD_STRENGTH: {
-    label: "Broad Strength",
+    label: "Whole Group Rising",
     badgeClass:
       "border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
   },
   NARROW_LEADER: {
-    label: "Single-Coin Pump",
+    label: "Just 1 Coin Pumping",
     badgeClass:
       "border-amber-500/35 bg-amber-500/12 text-amber-700 dark:text-amber-300",
   },
   ACCUMULATING: {
-    label: "Accumulating",
+    label: "Quiet Buying",
     badgeClass:
       "border-sky-500/35 bg-sky-500/12 text-sky-700 dark:text-sky-300",
   },
   ROTATING: {
-    label: "Rotating",
+    label: "Mixed",
     badgeClass:
       "border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--muted-dark)]",
   },
   WEAKENING: {
-    label: "Weakening",
+    label: "Cooling Off",
     badgeClass:
       "border-rose-500/35 bg-rose-500/12 text-rose-700 dark:text-rose-300",
   },
@@ -151,7 +151,7 @@ function FactorBar({
           </span>
         </span>
         <span className="font-mono-num font-semibold text-[var(--ink)]">
-          {score.toFixed(1)}
+          {score.toFixed(0)}/100
         </span>
       </div>
       <div className="h-1.5 w-full rounded-full bg-[var(--surface)] overflow-hidden border border-[var(--border-soft)]">
@@ -172,7 +172,6 @@ function SignalCard({ signal }: { signal: VeraAssetSignal }) {
     <MagicCard className="rounded-[22px]">
       <div className="p-5 flex flex-col justify-between h-full space-y-4">
         <div className="space-y-3">
-          {/* Header Row */}
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <TokenLogo cmcId={signal.cmcId} symbol={signal.symbol} size={32} />
@@ -185,12 +184,12 @@ function SignalCard({ signal }: { signal: VeraAssetSignal }) {
                     {signal.name}
                   </Link>
                   <span className="font-mono-num text-[12px] text-[var(--muted)]">
-                    {signal.symbol} #{signal.cmcId}
+                    {signal.symbol}
                   </span>
                 </div>
                 <p className="text-[12px] text-[var(--muted)] m-0 mt-0.5">
-                  {signal.sectorName} · Price {formatUsdCompact(signal.priceUsd)} · MC{" "}
-                  {formatUsdCompact(signal.marketCapUsd)}
+                  {signal.sectorName} · Price {formatUsdCompact(signal.priceUsd)}{" "}
+                  · Size {formatUsdCompact(signal.marketCapUsd)}
                 </p>
               </div>
             </div>
@@ -203,18 +202,17 @@ function SignalCard({ signal }: { signal: VeraAssetSignal }) {
                     : "border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
                 }`}
               >
-                {signal.evidenceScore}/100
+                Score {Math.round(signal.evidenceScore)}/100
               </span>
               <span
                 className="font-mono-num text-[12px] font-semibold"
                 style={{ color: isPos24 ? "var(--pos)" : "var(--neg)" }}
               >
-                24h {formatPct(signal.percentChange24h)}
+                Today {formatPct(signal.percentChange24h)}
               </span>
             </div>
           </div>
 
-          {/* Headline + Explanation */}
           <div className="rounded-[14px] border border-[var(--border)] bg-[var(--surface-elevated)]/70 p-3.5 space-y-1.5">
             <p className="text-[13.5px] font-semibold text-[var(--ink)] m-0">
               {signal.headline}
@@ -224,7 +222,6 @@ function SignalCard({ signal }: { signal: VeraAssetSignal }) {
             </p>
           </div>
 
-          {/* Supporting Metrics Chips */}
           <div className="flex flex-wrap gap-1.5">
             {signal.supportingMetrics.map((m) => (
               <span
@@ -237,25 +234,24 @@ function SignalCard({ signal }: { signal: VeraAssetSignal }) {
           </div>
         </div>
 
-        {/* Footer Actions + Explicit Caveat */}
         <div className="space-y-2.5 pt-2 border-t border-[var(--border-soft)]">
           <p className="text-[11.5px] text-[var(--muted)] m-0">
-            {signal.caveat}
+            Note: {signal.caveat}
           </p>
           <div className="flex items-center justify-between gap-2">
             <Link
               href={`/assets/${signal.cmcId}`}
               className="text-[12.5px] font-medium text-[var(--muted-dark)] hover:text-[var(--ink)]"
             >
-              Inspect chart
+              See price chart
             </Link>
             <Link
               href={`/research?q=${encodeURIComponent(
-                `Explain why ${signal.name} (${signal.symbol}) is attracting attention right now using VERA sector intelligence and 30-day volume/return metrics.`
+                `Explain in simple plain English why ${signal.name} (${signal.symbol}) is getting attention right now using its latest price, trading activity, and 30-day trend.`
               )}`}
               className="btn-3d-primary px-3.5 py-1.5 text-[12px]"
             >
-              Deep audit with AVT
+              Ask AVT to explain
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -279,7 +275,7 @@ export default function VeraPage() {
       const json = await res.json();
       if (!res.ok || !json.success) {
         throw new Error(
-          json.error?.message ?? "Failed to load VERA intelligence"
+          json.error?.message ?? "Could not load VERA right now"
         );
       }
       return json;
@@ -324,9 +320,9 @@ export default function VeraPage() {
             </div>
             <ThinkingLoader
               phases={[
-                "VERA scanning top 100",
-                "Scoring 7 sector factors",
-                "Tracking volume divergences",
+                "VERA watching top 100 coins",
+                "Checking where money is flowing",
+                "Spotting unusual trading",
               ]}
               interval={2600}
               loop
@@ -338,14 +334,14 @@ export default function VeraPage() {
           <button
             type="button"
             onClick={() => veraQuery.refetch()}
-            className="button !min-h-[36px] !py-1.5 !px-3.5 text-[13px]"
+            className="btn-3d-secondary !min-h-[36px] px-4 py-1.5 text-[13px]"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-            Refresh scan
+            Refresh
           </button>
         </div>
 
-        <div className="mt-5 space-y-1.5">
+        <div className="mt-5 space-y-2">
           <div className="flex items-baseline gap-3 flex-wrap">
             <SplitText
               text="VERA"
@@ -357,22 +353,22 @@ export default function VeraPage() {
               textAlign="left"
               className="font-display text-[40px] sm:text-[52px] font-bold tracking-[-0.04em] leading-[1.05] text-[var(--ink)] m-0"
             />
-            <span className="text-[13px] font-mono-num uppercase tracking-[0.16em] text-[var(--muted)]">
-              Verity Engine for Regime &amp; Anomaly Analytics
+            <span className="text-[13px] font-medium text-[var(--muted)]">
+              Your Live Crypto Market Guide
             </span>
           </div>
           <p className="intro max-w-2xl">
-            She continuously monitors the crypto market, scores sector capital
-            rotation across 7 deterministic dimensions, separates broad-based
-            sector strength from isolated coin pumps, and explains why an asset
-            is attracting attention.
+            She watches the top 100 crypto coins around the clock, tracks where
+            money is moving, tells you when a whole group is rising versus just
+            one coin jumping, and explains why in plain English.
           </p>
         </div>
 
-        {/* 8 Interactive Intelligence Questions */}
+        {/* 8 Simple Clickable Questions */}
         <div className="mt-6 space-y-2">
-          <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-[var(--muted)] m-0">
-            Ask VERA directly
+          <p className="text-[12px] font-medium text-[var(--muted)] m-0">
+            Tap any question to jump straight to the answer (or tap{" "}
+            <Sparkles className="inline h-3 w-3" /> for a full AI breakdown)
           </p>
           <div className="flex flex-wrap gap-2">
             {VERA_QUESTIONS.map((item) => (
@@ -394,7 +390,7 @@ export default function VeraPage() {
                 </button>
                 <Link
                   href={`/research?q=${encodeURIComponent(item.question)}`}
-                  title={`Ask AI Research: ${item.question}`}
+                  title={`Ask AVT: ${item.question}`}
                   className="px-2.5 py-1.5 border-l border-[var(--border-soft)] text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-elevated)] inline-flex items-center transition-colors"
                 >
                   <Sparkles className="h-3 w-3" />
@@ -425,19 +421,20 @@ export default function VeraPage() {
 
         {vera && (
           <>
-            {/* 4 Live Regime Summary Cards */}
+            {/* 4 Plain-English Market Summary Cards */}
             <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <MagicCard>
                 <div className="p-5 space-y-1.5">
                   <div className="flex items-center justify-between text-[12px] text-[var(--muted)]">
-                    <span>Market regime</span>
+                    <span>Market mood</span>
                     <Activity className="h-3.5 w-3.5" />
                   </div>
                   <p className="font-display text-[17px] font-semibold text-[var(--ink)] m-0">
                     {vera.marketRegime.label}
                   </p>
                   <p className="font-mono-num text-[12px] text-[var(--muted)] m-0">
-                    24h Breadth: {vera.marketRegime.breadth24hPct}% positive
+                    {vera.marketRegime.breadth24hPct}% of top coins are green
+                    today
                   </p>
                 </div>
               </MagicCard>
@@ -445,21 +442,21 @@ export default function VeraPage() {
               <MagicCard>
                 <div className="p-5 space-y-1.5">
                   <div className="flex items-center justify-between text-[12px] text-[var(--muted)]">
-                    <span>Broad vs Narrow sectors</span>
+                    <span>Healthy vs. hype groups</span>
                     <Layers className="h-3.5 w-3.5" />
                   </div>
                   <p className="font-mono-num text-[24px] font-semibold text-[var(--ink)] m-0">
                     {vera.marketRegime.broadStrengthSectors}{" "}
-                    <span className="text-[13px] font-normal text-emerald-500">
-                      broad
+                    <span className="text-[12.5px] font-normal text-emerald-500">
+                      strong
                     </span>{" "}
                     · {vera.marketRegime.narrowPumpSectors}{" "}
-                    <span className="text-[13px] font-normal text-amber-500">
-                      narrow
+                    <span className="text-[12.5px] font-normal text-amber-500">
+                      1-coin pump
                     </span>
                   </p>
                   <p className="text-[12px] text-[var(--muted)] m-0">
-                    {vera.sectors.length} tracked sectors
+                    Across {vera.sectors.length} crypto groups
                   </p>
                 </div>
               </MagicCard>
@@ -467,7 +464,7 @@ export default function VeraPage() {
               <MagicCard>
                 <div className="p-5 space-y-1.5">
                   <div className="flex items-center justify-between text-[12px] text-[var(--muted)]">
-                    <span>BTC benchmark</span>
+                    <span>Bitcoin today</span>
                     <BarChart3 className="h-3.5 w-3.5" />
                   </div>
                   <p className="font-mono-num text-[22px] font-semibold text-[var(--ink)] m-0">
@@ -482,10 +479,10 @@ export default function VeraPage() {
                             : "var(--neg)",
                       }}
                     >
-                      24h {formatPct(vera.btcBenchmark.percentChange24h)}
+                      Today {formatPct(vera.btcBenchmark.percentChange24h)}
                     </span>{" "}
                     <span className="text-[var(--muted)]">
-                      · 7d {formatPct(vera.btcBenchmark.percentChange7d)}
+                      · Week {formatPct(vera.btcBenchmark.percentChange7d)}
                     </span>
                   </p>
                 </div>
@@ -494,7 +491,7 @@ export default function VeraPage() {
               <MagicCard>
                 <div className="p-5 space-y-1.5">
                   <div className="flex items-center justify-between text-[12px] text-[var(--muted)]">
-                    <span>VERA signals detected</span>
+                    <span>VERA highlights</span>
                     <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
                   </div>
                   <p className="font-mono-num text-[24px] font-semibold text-[var(--ink)] m-0">
@@ -503,18 +500,17 @@ export default function VeraPage() {
                       vera.abnormalMcVol.length}
                   </p>
                   <p className="font-mono-num text-[12px] text-[var(--muted)] m-0">
-                    Top-{vera.universeCount} scan ·{" "}
-                    {formatIsoShort(vera.generatedAt)}
+                    Coins flagged · {formatIsoShort(vera.generatedAt)}
                   </p>
                 </div>
               </MagicCard>
             </section>
 
-            {/* Executive Regime Diagnosis Bar */}
+            {/* Plain-English Summary Bar */}
             <div className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <p className="text-[11.5px] font-mono-num uppercase tracking-[0.12em] text-[var(--muted)] m-0">
-                  VERA Live Market Diagnosis
+                <p className="text-[12px] font-semibold text-[var(--muted)] m-0">
+                  VERA&apos;s Quick Summary
                 </p>
                 <p className="text-[14.5px] leading-relaxed text-[var(--ink)] m-0">
                   {vera.marketRegime.summary}
@@ -522,31 +518,30 @@ export default function VeraPage() {
               </div>
               <Link
                 href={`/research?q=${encodeURIComponent(
-                  "Give me a full VERA market regime report: which sectors are gaining broad capital, which coins show accumulation-like behaviour, and which opportunities have the strongest evidence?"
+                  "Give me a simple, beginner-friendly VERA market summary: which crypto groups are rising together, where is quiet buying happening, and which coins have the best backing right now?"
                 )}`}
-                className="button primary shrink-0"
+                className="btn-3d-primary px-5 py-2.5 text-[13.5px] shrink-0"
               >
                 <Sparkles className="h-4 w-4" />
-                Generate AI report
+                Explain it to me
               </Link>
             </div>
 
-            {/* 7-Factor Dynamic Sector Rotation Matrix */}
-            <section className="space-y-4" aria-label="Sector rotation scoreboard">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div>
-                  <h2 className="font-display text-[22px] font-semibold tracking-[-0.02em] text-[var(--ink)] m-0">
-                    7-Factor Sector Rotation Engine
-                  </h2>
-                  <p className="text-[13.5px] text-[var(--muted)] m-0 mt-0.5">
-                    Select any sector to inspect its 7 dynamic weights and see
-                    whether strength is broad-based or driven by a single coin.
-                  </p>
-                </div>
+            {/* Where Money Is Moving (7 Simple Checks) */}
+            <section className="space-y-4" aria-label="Crypto group scores">
+              <div>
+                <h2 className="font-display text-[22px] font-semibold tracking-[-0.02em] text-[var(--ink)] m-0">
+                  Where Money Is Moving (7 Simple Checks)
+                </h2>
+                <p className="text-[13.5px] text-[var(--muted)] m-0 mt-0.5">
+                  Instead of just listing whoever pumped most today, VERA scores
+                  each whole group from 0–100 so you can tell real strength
+                  apart from one random coin pumping.
+                </p>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                {/* Left: Ranked Sector Cards */}
+                {/* Left: Ranked Crypto Groups */}
                 <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   {vera.sectors.map((sec) => {
                     const isSelected = activeSector?.id === sec.id;
@@ -583,8 +578,8 @@ export default function VeraPage() {
                             {reg.label}
                           </span>
                           <span className="font-mono-num text-[11.5px] text-[var(--muted)]">
-                            Breadth {sec.metrics.breadth24hPct}% ·{" "}
-                            {sec.assetCount} assets
+                            {sec.metrics.breadth24hPct}% green · {sec.assetCount}{" "}
+                            coins
                           </span>
                         </div>
 
@@ -598,10 +593,10 @@ export default function VeraPage() {
                             }}
                           >
                             vs BTC {sec.metrics.relativeVsBtc24hPp >= 0 ? "+" : ""}
-                            {sec.metrics.relativeVsBtc24hPp} pp
+                            {sec.metrics.relativeVsBtc24hPp}%
                           </span>
                           <span className="text-[var(--muted-dark)]">
-                            Vol Δ {sec.metrics.avgVolumeChange24hPct >= 0 ? "+" : ""}
+                            Trading {sec.metrics.avgVolumeChange24hPct >= 0 ? "+" : ""}
                             {sec.metrics.avgVolumeChange24hPct}%
                           </span>
                         </div>
@@ -610,7 +605,7 @@ export default function VeraPage() {
                   })}
                 </div>
 
-                {/* Right: Selected Sector 7-Factor Inspector */}
+                {/* Right: Selected Group Breakdown */}
                 {activeSector && (
                   <div className="lg:col-span-5">
                     <MagicCard className="rounded-[24px]">
@@ -643,49 +638,49 @@ export default function VeraPage() {
                           </div>
                         </div>
 
-                        {/* All 7 Dynamic Score Bars */}
+                        {/* 7 Plain-English Checks */}
                         <div className="space-y-2.5">
                           <FactorBar
-                            label="Aggregate MC movement"
+                            label="Total group value rising"
                             weight="18%"
                             score={activeSector.factors.mcMovementScore}
                           />
                           <FactorBar
-                            label="Trading-volume expansion"
+                            label="More people trading"
                             weight="18%"
                             score={activeSector.factors.volumeExpansionScore}
                           />
                           <FactorBar
-                            label="Relative vs BTC"
+                            label="Beating Bitcoin"
                             weight="16%"
                             score={activeSector.factors.vsBtcScore}
                           />
                           <FactorBar
-                            label="Multi-timeframe momentum"
+                            label="Steady trend (day · week · month)"
                             weight="14%"
                             score={activeSector.factors.momentumScore}
                           />
                           <FactorBar
-                            label="Sector outperformers"
+                            label="Standout winners in group"
                             weight="12%"
                             score={activeSector.factors.outperformerScore}
                           />
                           <FactorBar
-                            label="Market breadth"
+                            label="Whole group green together"
                             weight="12%"
                             score={activeSector.factors.breadthScore}
                           />
                           <FactorBar
-                            label="Activity persistence"
+                            label="Lasting interest"
                             weight="10%"
                             score={activeSector.factors.persistenceScore}
                           />
                         </div>
 
-                        {/* Top Sector Constituents */}
+                        {/* Coins in this Group */}
                         <div className="pt-3 border-t border-[var(--border-soft)] space-y-2">
-                          <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)] m-0">
-                            Constituents ({activeSector.constituents.length})
+                          <p className="text-[12px] font-semibold text-[var(--muted)] m-0">
+                            Top coins in {activeSector.name}
                           </p>
                           <div className="divide-y divide-[var(--border-soft)]">
                             {activeSector.constituents.slice(0, 5).map((c) => (
@@ -695,7 +690,11 @@ export default function VeraPage() {
                                 className="flex items-center justify-between py-2 text-[12.5px] hover:bg-[var(--surface-elevated)] px-1.5 rounded-[8px] transition-colors"
                               >
                                 <span className="flex items-center gap-2 font-medium text-[var(--ink)]">
-                                  <TokenLogo cmcId={c.cmcId} symbol={c.symbol} size={20} />
+                                  <TokenLogo
+                                    cmcId={c.cmcId}
+                                    symbol={c.symbol}
+                                    size={20}
+                                  />
                                   <span>
                                     {c.symbol}{" "}
                                     <span className="text-[var(--muted)] font-normal">
@@ -705,8 +704,8 @@ export default function VeraPage() {
                                 </span>
                                 <span className="font-mono-num flex items-center gap-2.5">
                                   <span className="text-[11.5px] text-[var(--muted)]">
-                                    vs sec {c.vsSector24hPp >= 0 ? "+" : ""}
-                                    {c.vsSector24hPp}pp
+                                    vs group {c.vsSector24hPp >= 0 ? "+" : ""}
+                                    {c.vsSector24hPp}%
                                   </span>
                                   <span
                                     className="font-semibold"
@@ -731,51 +730,48 @@ export default function VeraPage() {
               </div>
             </section>
 
-            {/* VERA Live Anomaly & Opportunity Signal Feeds */}
+            {/* VERA Live Coins Watch */}
             <section
               id="vera-signals-section"
               className="space-y-4 scroll-mt-24"
-              aria-label="VERA live market signals"
+              aria-label="Coins attracting attention"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="font-display text-[22px] font-semibold tracking-[-0.02em] text-[var(--ink)] m-0">
-                    VERA Anomaly &amp; Opportunity Radar
-                  </h2>
-                  <p className="text-[13.5px] text-[var(--muted)] m-0 mt-0.5">
-                    Every signal explains why an asset is attracting attention,
-                    backed by deterministic metrics and explicit caveats.
-                  </p>
-                </div>
+              <div>
+                <h2 className="font-display text-[22px] font-semibold tracking-[-0.02em] text-[var(--ink)] m-0">
+                  Coins Attracting Attention Right Now
+                </h2>
+                <p className="text-[13.5px] text-[var(--muted)] m-0 mt-0.5">
+                  VERA explains in plain English why each coin stood out — plus
+                  an honest note on what the numbers do and don&apos;t prove.
+                </p>
               </div>
 
-              {/* Signal Feed Tabs */}
               <div className="flex flex-wrap gap-2">
                 {(
                   [
                     {
                       id: "opportunities",
-                      label: `Strongest Evidence (${vera.topOpportunities.length})`,
+                      label: `Best Backed (${vera.topOpportunities.length})`,
                       icon: ShieldCheck,
                     },
                     {
                       id: "accumulation",
-                      label: `Accumulation / Vol vs Price (${vera.accumulationSignals.length})`,
+                      label: `Quiet Buying (${vera.accumulationSignals.length})`,
                       icon: Layers,
                     },
                     {
                       id: "outperformers",
-                      label: `Sector Outperformers (${vera.sectorOutperformers.length})`,
+                      label: `Group Leaders (${vera.sectorOutperformers.length})`,
                       icon: TrendingUp,
                     },
                     {
                       id: "abnormal",
-                      label: `Abnormal MC/Vol (${vera.abnormalMcVol.length})`,
+                      label: `Unusually Busy (${vera.abnormalMcVol.length})`,
                       icon: AlertTriangle,
                     },
                     {
                       id: "weakening",
-                      label: `Weakening (${vera.weakeningSignals.length})`,
+                      label: `Cooling Off (${vera.weakeningSignals.length})`,
                       icon: TrendingDown,
                     },
                   ] as const
@@ -803,11 +799,11 @@ export default function VeraPage() {
                 <MagicCard>
                   <div className="p-10 text-center space-y-2">
                     <p className="text-[15px] font-medium text-[var(--ink)] m-0">
-                      No anomalies triggered in this category right now
+                      Nothing unusual spotted in this category right now
                     </p>
                     <p className="text-[13.5px] text-[var(--muted)] m-0">
-                      VERA only surfaces assets that cross deterministic volume,
-                      breadth, or relative-strength thresholds.
+                      VERA only flags coins when real trading or price numbers
+                      clearly stand out.
                     </p>
                   </div>
                 </MagicCard>
@@ -823,12 +819,12 @@ export default function VeraPage() {
               )}
             </section>
 
-            {/* Methodology & Limitations */}
+            {/* How VERA Works & Honest Notes */}
             <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <MagicCard>
                 <div className="p-5 space-y-2">
                   <h3 className="font-display text-[15px] font-semibold text-[var(--ink)] m-0">
-                    VERA Scoring Methodology
+                    How VERA Scores Each Group
                   </h3>
                   <p className="text-[13.5px] leading-relaxed text-[var(--muted-dark)] m-0">
                     {vera.methodology}
@@ -839,7 +835,7 @@ export default function VeraPage() {
               <MagicCard>
                 <div className="p-5 space-y-2">
                   <h3 className="font-display text-[15px] font-semibold text-[var(--warn)] m-0">
-                    Disclosed Limitations
+                    Good to Keep in Mind
                   </h3>
                   <ul className="list-disc pl-5 space-y-1 text-[13px] text-[var(--muted-dark)] m-0">
                     {vera.limitations.map((lim, i) => (

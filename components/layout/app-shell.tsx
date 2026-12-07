@@ -618,7 +618,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     {authUser ? (
                       <div className="space-y-2.5">
                         <div className="rounded-[12px] bg-[var(--surface-elevated)] px-3 py-2 flex items-center justify-between text-[12.5px]">
-                          <span className="text-[var(--muted)]">Accounted queries</span>
+                          <span className="text-[var(--muted)]">Questions asked</span>
                           <span className="font-mono-num font-semibold text-[var(--ink)]">
                             {authUser.queryCount}
                           </span>
@@ -645,15 +645,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                     ) : (
                       <div className="space-y-3">
                         <p className="text-[12.5px] leading-relaxed text-[var(--muted)] m-0">
-                          Guests receive 3 free trial queries. Connect an EVM or
-                          Solana wallet for accounted research history.
+                          Guests get 3 free questions to try AVT. Connect your
+                          EVM or Solana wallet to save your watchlist and keep
+                          asking.
                         </p>
                         <Link
                           href="/login"
                           className="button primary w-full !min-h-[36px] !py-1.5 text-[13px]"
                         >
                           <LogIn className="h-3.5 w-3.5" />
-                          Connect Web3 Wallet
+                          Connect Wallet
                         </Link>
                       </div>
                     )}
@@ -691,13 +692,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </span>
               </Link>
               <p className="intro">
-                Ask market questions, verify every figure against timestamped
-                sources, and trust deterministic backend math.
+                Understand crypto without the guesswork. Ask in plain English,
+                check real live prices, and see the exact math behind every
+                answer.
               </p>
               <span className="copyright">
                 AVT · Ask · Verify · Trust · 2026 ·{" "}
-                {isLiveCmc ? "Connected to live CoinMarketCap API" : "Demo fixture mode"}
-                {" · "}Not investment advice.
+                {isLiveCmc ? "Live CoinMarketCap prices" : "Demo mode"}
+                {" · "}For learning &amp; research, not financial advice.
               </span>
             </div>
 
@@ -716,12 +718,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
 
             <div>
-              <h2>Verification</h2>
+              <h2>How AVT Works</h2>
               <div className="footer-links">
-                <span>CoinMarketCap IDs</span>
-                <span>EVM &amp; Solana Auth</span>
-                <span>Deterministic Math</span>
-                <span>PostgreSQL Ledger</span>
+                <span>Live CoinMarketCap Data</span>
+                <span>VERA Market Watch</span>
+                <span>EVM &amp; Solana Wallets</span>
+                <span>Saved Source Checks</span>
               </div>
             </div>
           </div>
@@ -747,7 +749,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 ref={searchInputRef}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search BTC, Ethereum, HYPE, SOL, or CoinMarketCap ID…"
+                placeholder="Search Bitcoin, ETH, HYPE, SOL, or any coin…"
                 className="border-0 bg-transparent shadow-none focus-visible:ring-0 px-0 min-h-[36px]"
               />
               <Button

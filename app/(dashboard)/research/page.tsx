@@ -32,18 +32,18 @@ import type {
 } from "@/src/shared/types";
 
 const EXAMPLE_QUESTIONS = [
-  "Which sectors are gaining broad-based capital right now according to VERA?",
-  "Which coins are showing unusual accumulation-like market behaviour with rising volume?",
-  "Compare BTC and ETH over the last 30 days. Which performed better?",
-  "Which emerging opportunities have the strongest supporting evidence right now?",
+  "Which crypto groups are rising together right now, and which are just one coin pumping?",
+  "Which coins have heavy trading today even though their price hasn't jumped yet?",
+  "Compare Bitcoin and Ethereum over the last 30 days. Which one did better?",
+  "Which coins have the strongest real numbers backing them up right now?",
 ];
 
 const RESEARCH_PHASES = [
-  "Resolving CoinMarketCap IDs",
-  "Fetching live quotes & history",
-  "Computing decimal.js metrics",
-  "Validating evidence lineage",
-  "Synthesising verified report",
+  "Finding the right coins",
+  "Checking live prices",
+  "Doing the exact math",
+  "Double-checking sources",
+  "Writing your plain-English answer",
 ];
 
 class ResearchApiError extends Error {
@@ -173,7 +173,7 @@ function ResearchWorkbench() {
         </div>
         <div className="mt-4">
           <SplitText
-            text="Ask · Verify · Trust Research"
+            text="Ask AVT Anything"
             tag="h1"
             trigger="load"
             effect="rise"
@@ -184,9 +184,9 @@ function ResearchWorkbench() {
           />
         </div>
         <p className="intro mt-2">
-          Ask a market question in plain language. AVT resolves CoinMarketCap
-          IDs, computes backend decimal.js metrics, and links every finding to
-          verifiable evidence IDs.
+          Ask any crypto question in plain English. AVT pulls live
+          CoinMarketCap prices, checks the math for you, and shows the exact
+          source behind every fact.
         </p>
       </header>
 
@@ -219,14 +219,14 @@ function ResearchWorkbench() {
                       htmlFor="research-question"
                       className="block text-[13px] font-medium text-[var(--muted-dark)]"
                     >
-                      Market question
+                      What would you like to know?
                     </label>
                     <textarea
                       id="research-question"
                       rows={3}
                       value={question}
                       onChange={(e) => setQuestion(e.target.value)}
-                      placeholder="Compare BTC and ETH over the last 30 days. Which performed better?"
+                      placeholder="Example: Compare Bitcoin and Ethereum over the last 30 days. Which one did better?"
                       className="tpl-input !min-h-[100px] resize-y"
                     />
                   </div>
@@ -251,11 +251,11 @@ function ResearchWorkbench() {
                     <button
                       type="submit"
                       disabled={researchMutation.isPending || !question.trim()}
-                      className="button primary w-full sm:w-auto"
+                      className="btn-3d-primary px-6 py-2.5 text-[13.5px] w-full sm:w-auto"
                     >
                       {researchMutation.isPending
-                        ? "Verifying…"
-                        : "Run research"}
+                        ? "Checking…"
+                        : "Ask AVT"}
                     </button>
                   </div>
                 </form>
@@ -318,7 +318,7 @@ function ResearchWorkbench() {
 
                   <div className="space-y-1.5">
                     <p className="text-[12px] font-medium text-[var(--muted)] m-0">
-                      Executive summary
+                      Quick summary
                     </p>
                     <p className="text-[15px] leading-[1.65] text-[var(--ink)] m-0">
                       {activeReport.executiveSummary}
@@ -358,11 +358,10 @@ function ResearchWorkbench() {
                 <div className="p-6 space-y-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="font-display text-[18px] font-semibold tracking-[-0.02em] text-[var(--ink)] m-0">
-                      Validated findings ({activeReport.findings.length})
+                      Key Verified Facts ({activeReport.findings.length})
                     </h3>
                     <span className="text-[13px] text-[var(--muted)]">
-                      Click any finding to inspect endpoints, timestamps, and
-                      formulas
+                      Tap any fact to check its live source and exact math
                     </span>
                   </div>
 
@@ -408,7 +407,7 @@ function ResearchWorkbench() {
                             className="h-4 w-4"
                             aria-hidden="true"
                           />
-                          Inspect evidence
+                          Check source
                         </button>
                       </div>
                     ))}
@@ -420,7 +419,7 @@ function ResearchWorkbench() {
                 <MagicCard>
                   <div className="px-6 py-4 border-b border-[var(--border-soft)]">
                     <h3 className="font-display text-[16px] font-semibold text-[var(--ink)] m-0">
-                      Backend calculations (decimal.js)
+                      Exact Math Behind This Answer
                     </h3>
                   </div>
                   <div className="overflow-x-auto">
@@ -468,7 +467,7 @@ function ResearchWorkbench() {
                 <MagicCard>
                   <div className="p-6 space-y-2.5">
                     <h3 className="font-display text-[15px] font-semibold text-[var(--ink)] m-0">
-                      Methodology
+                      How We Checked This
                     </h3>
                     <p className="text-[14px] leading-relaxed text-[var(--muted-dark)] m-0">
                       {activeReport.methodology}
@@ -476,7 +475,7 @@ function ResearchWorkbench() {
                     {activeReport.nextQuestion && !isGuestLocked && (
                       <div className="pt-3 border-t border-[var(--border-soft)] space-y-1">
                         <p className="text-[12px] text-[var(--muted)] m-0">
-                          Suggested follow-up:
+                          Good next question to ask:
                         </p>
                         <button
                           type="button"
@@ -496,11 +495,11 @@ function ResearchWorkbench() {
                 <MagicCard>
                   <div className="p-6 space-y-2.5">
                     <h3 className="font-display text-[15px] font-semibold text-[var(--warn)] m-0">
-                      Limitations and uncertainty
+                      Good to Keep in Mind
                     </h3>
                     {activeReport.limitations.length === 0 ? (
                       <p className="text-[14px] text-[var(--muted)] m-0">
-                        No missing observations or staleness flags reported.
+                        All price points were fresh and complete for this window.
                       </p>
                     ) : (
                       <ul className="list-disc pl-5 space-y-1 text-[14px] text-[var(--ink)] m-0">
@@ -522,13 +521,13 @@ function ResearchWorkbench() {
             <div className="p-5 space-y-4">
               <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--ink)]">
                 <Clock className="h-4 w-4 text-[var(--muted)]" aria-hidden="true" />
-                Persisted research reports
+                Saved Past Answers
               </div>
 
               {!historyQuery.data?.data?.reports?.length ? (
                 <p className="text-[14px] text-[var(--muted)] m-0">
-                  Submit a market question to save a report and its evidence
-                  records to PostgreSQL.
+                  Ask your first question on the left and AVT will save the
+                  answer and all its sources here.
                 </p>
               ) : (
                 <div className="space-y-2.5">

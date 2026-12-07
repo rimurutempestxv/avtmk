@@ -43,80 +43,80 @@ type FilterKind = "all" | "gainers" | "decliners";
 const SITE_SUBSECTIONS = [
   {
     label: "Overview",
-    desc: "Live Top 20 bubbles, movers & market snapshot",
+    desc: "Live Top 20 coin bubbles, biggest movers & market mood",
     href: "/",
     icon: LayoutDashboard,
   },
   {
-    label: "VERA Intelligence",
-    desc: "7-factor sector rotation, breadth & anomaly radar",
+    label: "VERA Market Guide",
+    desc: "See where money is moving & why coins stand out",
     href: "/vera",
     icon: Radar,
   },
   {
-    label: "AI Research Workbench",
-    desc: "Ask market questions verified with decimal.js",
+    label: "Ask AVT AI",
+    desc: "Ask any crypto question in plain everyday English",
     href: "/research",
     icon: Sparkles,
   },
   {
-    label: "Asset Comparison",
-    desc: "Compare 2–5 CMC IDs across aligned UTC windows",
+    label: "Compare Coins",
+    desc: "Put 2 to 5 coins side by side on the same dates",
     href: "/compare",
     icon: GitCompareArrows,
   },
   {
-    label: "Evidence Ledger",
-    desc: "Audit saved reports, formulas & CMC snapshots",
+    label: "Sources & Proof",
+    desc: "Double-check every live price and calculation AVT saved",
     href: "/evidence",
     icon: ShieldCheck,
   },
   {
     label: "Watchlist & Alerts",
-    desc: "Saved tokens & USD price-threshold alerts",
+    desc: "Save favorite coins & set simple price alerts",
     href: "/watchlist",
     icon: Bell,
   },
   {
-    label: "Web3 Wallet Auth",
-    desc: "Sign in with EVM (MetaMask) or Solana (Phantom)",
+    label: "Connect Wallet",
+    desc: "Sign in free with MetaMask (EVM) or Phantom (Solana)",
     href: "/login",
     icon: Wallet,
   },
 ] as const;
 
 const LIVE_WORKBENCH_PROMPTS = [
-  "Compare BTC, ETH, and HYPE over the last 30 days.",
-  "Which sectors are gaining broad-based capital according to VERA?",
-  "Flag 24h statistical volume anomalies across top layer-1s.",
-  "Which coins show rising volume without significant price appreciation?",
+  "Compare Bitcoin, Ethereum, and HYPE over the last 30 days.",
+  "Which crypto groups are rising together right now?",
+  "Which coins have heavy trading even though price is still calm?",
+  "Which coins are beating Bitcoin over the past month?",
 ];
 
 const WORKBENCH_PHASES = [
-  "Ask any market question",
-  "Verify CoinMarketCap IDs",
-  "Trust backend decimal.js",
+  "Ask any crypto question",
+  "Check live prices",
+  "Trust clear math",
 ];
 
 const REGIME_BADGE: Record<SectorRegime, { label: string; cls: string }> = {
   BROAD_STRENGTH: {
-    label: "Broad Strength",
+    label: "Whole Group Rising",
     cls: "border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
   },
   NARROW_LEADER: {
-    label: "Single-Coin Pump",
+    label: "Just 1 Coin Pumping",
     cls: "border-amber-500/35 bg-amber-500/12 text-amber-700 dark:text-amber-300",
   },
   ACCUMULATING: {
-    label: "Accumulating",
+    label: "Quiet Buying",
     cls: "border-sky-500/35 bg-sky-500/12 text-sky-700 dark:text-sky-300",
   },
   ROTATING: {
-    label: "Rotating",
+    label: "Mixed",
     cls: "border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--muted-dark)]",
   },
   WEAKENING: {
-    label: "Weakening",
+    label: "Cooling Off",
     cls: "border-rose-500/35 bg-rose-500/12 text-rose-700 dark:text-rose-300",
   },
 };
@@ -227,12 +227,12 @@ export default function OverviewPage() {
 
           <p className="mx-auto max-w-xl text-[15px] sm:text-[16px] leading-[1.65] text-[var(--muted)] m-0">
             <span className="text-[var(--ink)] font-medium">
-              Live CoinMarketCap market intelligence,
+              Understand crypto without the guesswork.
             </span>{" "}
-            verified and reproducible.
-            <br className="hidden sm:inline" /> Ask any market question and{" "}
+            Ask any question in plain English,
+            <br className="hidden sm:inline" /> check live prices, and{" "}
             <span className="text-[var(--ink)] font-medium">
-              inspect every source formula.
+              see the exact proof behind every answer.
             </span>
           </p>
 
@@ -429,11 +429,11 @@ export default function OverviewPage() {
 
                   <div className="flex items-center justify-between gap-2 pt-1">
                     <span className="text-[11.5px] text-[var(--muted)] font-mono-num">
-                      Green (+) · Red (−) · Official CMC logos
+                      Green = up today · Red = down · Tap any bubble
                     </span>
                     <Link
                       href="/compare"
-                      aria-label="Compare major market-cap tokens"
+                      aria-label="Compare coins side by side"
                       className="btn-3d-secondary h-8 w-8 !p-0 !gap-0"
                     >
                       <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -480,10 +480,10 @@ export default function OverviewPage() {
 
                     <div className="mt-6 space-y-1">
                       <p className="font-display text-[18px] font-semibold text-[var(--ink)] m-0">
-                        AI Research Workbench
+                        Ask AVT Anything
                       </p>
                       <p className="text-[12.5px] text-[var(--muted)] m-0">
-                        Click a live prompt or ask VERA + Gemini directly
+                        Tap a question below or type your own in plain English
                       </p>
                     </div>
                   </div>
@@ -567,12 +567,12 @@ export default function OverviewPage() {
                       )}
                       <div>
                         <h2 className="font-display text-[16px] font-semibold text-[var(--ink)] m-0">
-                          Top 5 Movers · 24h
+                          Top 5 Movers Today
                         </h2>
                         <p className="text-[11.5px] text-[var(--muted)] m-0">
                           {moverMode === "gainers"
-                            ? "Top 5 pumped most across top 100 assets"
-                            : "Top 5 dumped most across top 100 assets"}
+                            ? "The 5 coins that jumped the most in 24 hours"
+                            : "The 5 coins that dropped the most in 24 hours"}
                         </p>
                       </div>
                     </div>
@@ -587,7 +587,7 @@ export default function OverviewPage() {
                             : "bg-transparent text-[var(--muted)] hover:text-[var(--ink)]"
                         }`}
                       >
-                        Top 5 Pumps
+                        Top 5 Up
                       </button>
                       <button
                         type="button"
@@ -598,7 +598,7 @@ export default function OverviewPage() {
                             : "bg-transparent text-[var(--muted)] hover:text-[var(--ink)]"
                         }`}
                       >
-                        Top 5 Dumps
+                        Top 5 Down
                       </button>
                     </div>
                   </div>
@@ -668,17 +668,17 @@ export default function OverviewPage() {
                       </span>
                       <div>
                         <h2 className="font-display text-[16px] font-semibold text-[var(--ink)] m-0">
-                          VERA Sector Rotation Pulse
+                          VERA Market Watch
                         </h2>
                         <p className="text-[11.5px] text-[var(--muted)] m-0">
                           {vera
-                            ? `${vera.marketRegime.label} · ${vera.marketRegime.breadth24hPct}% 24h breadth`
-                            : "7-factor capital flow & anomaly engine"}
+                            ? `${vera.marketRegime.label} · ${vera.marketRegime.breadth24hPct}% green today`
+                            : "Where money is flowing across crypto groups"}
                         </p>
                       </div>
                     </div>
                     <span className="rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono-num text-[11px] font-semibold text-[var(--ink)]">
-                      7-Factor
+                      Live
                     </span>
                   </div>
 
@@ -745,11 +745,11 @@ export default function OverviewPage() {
 
                   <div className="flex items-center justify-between gap-3 pt-0.5 text-[13px] font-medium">
                     <Link002 href="/vera" className="w-fit text-[var(--ink)]">
-                      Open VERA Intelligence
+                      Open VERA Market Guide
                     </Link002>
                     <Link
                       href="/vera"
-                      aria-label="Open VERA Intelligence Console"
+                      aria-label="Open VERA Market Guide"
                       className="btn-3d-primary h-8 w-8 !p-0"
                     >
                       <ArrowUpRight className="h-4 w-4" />
@@ -764,7 +764,7 @@ export default function OverviewPage() {
               <div className="px-6 py-4 border-b border-[var(--border-soft)] flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-display text-[16px] font-semibold text-[var(--ink)] m-0 flex items-center gap-2">
                   <CoinMarketCapLogo size={16} />
-                  Live market highlights — Top {filteredHighlights.length} (USD)
+                  Top {filteredHighlights.length} Coins Right Now (USD)
                 </h2>
                 <span className="font-mono-num text-[12px] text-[var(--muted)]">
                   {overview.meta.listings.endpoint} ·{" "}
@@ -776,13 +776,13 @@ export default function OverviewPage() {
                 <table className="w-full text-left border-collapse text-[14px]">
                   <thead>
                     <tr className="border-b border-[var(--border-soft)] bg-[var(--surface-elevated)]/50 text-[12px] text-[var(--muted)] font-medium">
-                      <th className="py-3 px-6">Asset (CMC ID)</th>
-                      <th className="py-3 px-4 text-right">Price (USD)</th>
-                      <th className="py-3 px-4 text-right">24h</th>
-                      <th className="py-3 px-4 text-right">7d</th>
-                      <th className="py-3 px-4 text-right">Market cap</th>
-                      <th className="py-3 px-4 text-right">24h volume</th>
-                      <th className="py-3 px-6 text-right">Research</th>
+                      <th className="py-3 px-6">Coin</th>
+                      <th className="py-3 px-4 text-right">Price</th>
+                      <th className="py-3 px-4 text-right">Today</th>
+                      <th className="py-3 px-4 text-right">7 Days</th>
+                      <th className="py-3 px-4 text-right">Total Size</th>
+                      <th className="py-3 px-4 text-right">24h Trading</th>
+                      <th className="py-3 px-6 text-right">Ask AI</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-soft)] font-mono-num">

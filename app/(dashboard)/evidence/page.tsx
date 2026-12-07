@@ -94,7 +94,7 @@ export default function EvidencePage() {
         </div>
         <div className="mt-4">
           <SplitText
-            text="Evidence Ledger"
+            text="Sources & Math Check"
             tag="h1"
             trigger="load"
             effect="rise"
@@ -105,12 +105,12 @@ export default function EvidencePage() {
           />
         </div>
         <p className="intro mt-2">
-          Audit every persisted finding alongside its CoinMarketCap endpoint,
-          source timestamps, and deterministic decimal.js calculation inputs.
+          Every answer AVT gives is saved here so you can double-check the exact
+          live price, timestamp, and math behind it.
         </p>
         <div className="actions">
-          <Link href="/research" className="button primary">
-            Run new research
+          <Link href="/research" className="btn-3d-primary px-6 py-2.5 text-[13.5px]">
+            Ask a new question
           </Link>
         </div>
       </header>
@@ -124,7 +124,7 @@ export default function EvidencePage() {
           <MagicCard>
             <div className="p-5 space-y-1.5">
               <div className="flex items-center justify-between text-[12px] text-[var(--muted)]">
-                <span>Audited findings</span>
+                <span>Saved facts</span>
                 <FileSearch className="h-3.5 w-3.5" />
               </div>
               <p className="font-mono-num text-[26px] font-semibold text-[var(--ink)] m-0">
@@ -136,7 +136,7 @@ export default function EvidencePage() {
           <MagicCard>
             <div className="p-5 space-y-1.5">
               <div className="flex items-center justify-between text-[12px] text-[var(--muted)]">
-                <span>Verified claims</span>
+                <span>Verified facts</span>
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
               </div>
               <p className="font-mono-num text-[26px] font-semibold text-emerald-600 dark:text-emerald-400 m-0">
@@ -148,7 +148,7 @@ export default function EvidencePage() {
           <MagicCard>
             <div className="p-5 space-y-1.5">
               <div className="flex items-center justify-between text-[12px] text-[var(--muted)]">
-                <span>Risk signals</span>
+                <span>Warning flags</span>
                 <AlertTriangle className="h-3.5 w-3.5 text-rose-500" />
               </div>
               <p className="font-mono-num text-[26px] font-semibold text-rose-600 dark:text-rose-400 m-0">
@@ -160,7 +160,7 @@ export default function EvidencePage() {
           <MagicCard>
             <div className="p-5 space-y-1.5">
               <div className="flex items-center justify-between text-[12px] text-[var(--muted)]">
-                <span>CMC evidence snapshots</span>
+                <span>Saved price snapshots</span>
                 <Database className="h-3.5 w-3.5" />
               </div>
               <p className="font-mono-num text-[26px] font-semibold text-[var(--ink)] m-0">
