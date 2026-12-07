@@ -18,6 +18,12 @@ import {
   Wallet,
 } from "lucide-react";
 import type { SessionApiResponse } from "@/components/layout/app-shell";
+import {
+  EthereumLogo,
+  MetaMaskLogo,
+  PhantomLogo,
+  SolanaLogo,
+} from "@/components/ui/brand-logos";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -378,17 +384,16 @@ export default function LoginPage() {
                     </p>
                   </div>
 
-                  {/* EVM Wallet Button */}
-                  <Button
+                  {/* EVM Wallet 3D Button with Official MetaMask + Ethereum Logos */}
+                  <button
                     type="button"
-                    size="lg"
                     onClick={handleEvmLogin}
                     disabled={connectingChain !== null}
-                    className="w-full justify-between px-5"
+                    className="btn-3d-primary w-full justify-between px-5 py-3 text-[14px]"
                   >
                     <span className="flex items-center gap-3">
-                      <span className="h-7 w-7 rounded-full bg-[#627EEA]/20 text-[#627EEA] inline-flex items-center justify-center font-mono-num text-[12px] font-bold">
-                        Ξ
+                      <span className="h-7 w-7 rounded-full bg-black/10 dark:bg-black/15 inline-flex items-center justify-center">
+                        <MetaMaskLogo size={18} />
                       </span>
                       <span>
                         {connectingChain === "EVM"
@@ -399,24 +404,23 @@ export default function LoginPage() {
                     {connectingChain === "EVM" ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                      <span className="text-[11px] opacity-75 font-mono-num">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] opacity-80 font-mono-num">
+                        <EthereumLogo size={14} />
                         MetaMask · Rabby
                       </span>
                     )}
-                  </Button>
+                  </button>
 
-                  {/* Solana Wallet Button */}
-                  <Button
+                  {/* Solana Wallet 3D Button with Official Phantom + Solana Logos */}
+                  <button
                     type="button"
-                    variant="secondary"
-                    size="lg"
                     onClick={handleSolanaLogin}
                     disabled={connectingChain !== null}
-                    className="w-full justify-between px-5"
+                    className="btn-3d-secondary w-full justify-between px-5 py-3 text-[14px]"
                   >
                     <span className="flex items-center gap-3">
-                      <span className="h-7 w-7 rounded-full bg-[#14F195]/20 text-[#0f8a5f] dark:text-[#14F195] inline-flex items-center justify-center font-mono-num text-[12px] font-bold">
-                        ◎
+                      <span className="h-7 w-7 rounded-full inline-flex items-center justify-center">
+                        <PhantomLogo size={20} />
                       </span>
                       <span>
                         {connectingChain === "SOLANA"
@@ -427,11 +431,12 @@ export default function LoginPage() {
                     {connectingChain === "SOLANA" ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                      <span className="text-[11px] opacity-75 font-mono-num">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] opacity-80 font-mono-num">
+                        <SolanaLogo size={14} />
                         Phantom · Solflare
                       </span>
                     )}
-                  </Button>
+                  </button>
 
                   {statusMessage && (
                     <div

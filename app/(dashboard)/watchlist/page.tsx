@@ -7,6 +7,7 @@ import { Bell, Bookmark, Play, Plus, Trash2 } from "lucide-react";
 import { VerityGlyph } from "@/components/layout/app-shell";
 import { formatIsoShort } from "@/components/ui/format";
 import { MagicCard } from "@/components/ui/magic-card";
+import { TokenLogo } from "@/components/ui/token-logo";
 import type {
   AlertEvaluationHit,
   PriceAlertDTO,
@@ -182,11 +183,18 @@ export default function WatchlistPage() {
                   >
                     <Link
                       href={`/assets/${item.asset.cmcId}`}
-                      className="font-medium text-[var(--ink)] hover:text-[var(--accent)]"
+                      className="inline-flex items-center gap-2.5 font-medium text-[var(--ink)] hover:text-[var(--accent)]"
                     >
-                      {item.asset.name}{" "}
-                      <span className="font-mono-num text-[12px] text-[var(--muted)]">
-                        {item.asset.symbol} #{item.asset.cmcId}
+                      <TokenLogo
+                        cmcId={item.asset.cmcId}
+                        symbol={item.asset.symbol}
+                        size={22}
+                      />
+                      <span>
+                        {item.asset.name}{" "}
+                        <span className="font-mono-num text-[12px] text-[var(--muted)]">
+                          {item.asset.symbol} #{item.asset.cmcId}
+                        </span>
                       </span>
                     </Link>
                     <button

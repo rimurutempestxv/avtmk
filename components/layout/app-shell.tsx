@@ -32,9 +32,15 @@ import {
   X,
 } from "lucide-react";
 import { Link000 } from "@/src/components/ui/skiper-ui/skiper40";
+import {
+  CoinMarketCapLogo,
+  MetaMaskLogo,
+  PhantomLogo,
+} from "@/components/ui/brand-logos";
 import { DefaultAvatar } from "@/components/ui/default-avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { TokenLogo } from "@/components/ui/token-logo";
 import type { AssetSearchResult } from "@/src/modules/assets/resolver";
 
 const NAVIGATION = [
@@ -415,7 +421,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="wrap h-9 flex items-center justify-center gap-2.5 text-[12px] text-[var(--muted)]">
             <span className="font-semibold text-[var(--ink)]">AVT</span>
             <span>Ask · Verify · Trust</span>
-            <span className="rounded-[6px] border border-[var(--border)] bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono-num text-[10.5px] text-[var(--ink)]">
+            <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono-num text-[10.5px] text-[var(--ink)]">
+              <CoinMarketCapLogo size={13} />
               {isLiveCmc ? "LIVE CMC" : "DEMO"}
             </span>
             <Link
@@ -526,9 +533,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                       href="/login?chain=evm"
                       className="flex items-center justify-between rounded-[12px] px-2.5 py-2 text-[13px] font-medium text-[var(--ink)] hover:bg-[var(--surface-elevated)] transition-colors"
                     >
-                      <span className="flex items-center gap-2">
-                        <span className="h-6 w-6 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] inline-flex items-center justify-center font-mono-num text-[11px] font-semibold">
-                          Ξ
+                      <span className="flex items-center gap-2.5">
+                        <span className="h-6 w-6 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] inline-flex items-center justify-center">
+                          <MetaMaskLogo size={15} />
                         </span>
                         EVM Wallet
                       </span>
@@ -541,9 +548,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                       href="/login?chain=solana"
                       className="flex items-center justify-between rounded-[12px] px-2.5 py-2 text-[13px] font-medium text-[var(--ink)] hover:bg-[var(--surface-elevated)] transition-colors"
                     >
-                      <span className="flex items-center gap-2">
-                        <span className="h-6 w-6 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] inline-flex items-center justify-center font-mono-num text-[11px] font-semibold">
-                          ◎
+                      <span className="flex items-center gap-2.5">
+                        <span className="h-6 w-6 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] inline-flex items-center justify-center">
+                          <PhantomLogo size={15} />
                         </span>
                         Solana Wallet
                       </span>
@@ -654,13 +661,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                 )}
               </div>
 
-              {/* Primary Pill CTA */}
+              {/* Primary 3D Pill CTA (visible razor-sharp contrast in light & dark) */}
               <Link
                 href="/research"
-                className="hidden sm:inline-flex items-center h-9 rounded-full bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] text-[13px] font-semibold overflow-hidden hover:opacity-90 transition-opacity"
+                className="btn-3d-primary hidden sm:inline-flex items-center h-9 text-[13px] overflow-hidden !gap-0"
               >
                 <span className="px-3.5">Ask AVT</span>
-                <span className="h-full px-2 border-l border-current/15 inline-flex items-center justify-center">
+                <span className="h-full px-2 border-l border-current/20 inline-flex items-center justify-center">
                   <ChevronDown className="h-3.5 w-3.5 opacity-80" aria-hidden="true" />
                 </span>
               </Link>
@@ -763,19 +770,19 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {[
-                      { label: "Bitcoin (BTC)", href: "/assets/1" },
-                      { label: "Ethereum (ETH)", href: "/assets/1027" },
-                      { label: "Hyperliquid (HYPE)", href: "/assets/32196" },
-                      { label: "Solana (SOL)", href: "/assets/5426" },
-                      { label: "AI Research", href: "/research" },
+                      { label: "Bitcoin", symbol: "BTC", cmcId: 1, href: "/assets/1" },
+                      { label: "Ethereum", symbol: "ETH", cmcId: 1027, href: "/assets/1027" },
+                      { label: "Hyperliquid", symbol: "HYPE", cmcId: 32196, href: "/assets/32196" },
+                      { label: "Solana", symbol: "SOL", cmcId: 5426, href: "/assets/5426" },
                     ].map((item) => (
                       <Link
                         key={item.href}
                         href={item.href}
                         onClick={() => setSearchOpen(false)}
-                        className="rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--ink)] hover:bg-[var(--surface-hover)]"
+                        className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--ink)] hover:bg-[var(--surface-hover)]"
                       >
-                        {item.label}
+                        <TokenLogo cmcId={item.cmcId} symbol={item.symbol} size={18} />
+                        {item.label} ({item.symbol})
                       </Link>
                     ))}
                   </div>
@@ -813,12 +820,15 @@ export function AppShell({ children }: { children: ReactNode }) {
                           }}
                           className="flex items-center justify-between py-2.5 px-3 hover:bg-[var(--surface-elevated)] rounded-[12px] text-[14px]"
                         >
-                          <span>
-                            <span className="font-medium text-[var(--ink)]">
-                              {c.name}
-                            </span>{" "}
-                            <span className="font-mono-num text-[12.5px] text-[var(--muted)]">
-                              {c.symbol}
+                          <span className="flex items-center gap-2.5">
+                            <TokenLogo cmcId={c.cmcId} symbol={c.symbol} size={22} />
+                            <span>
+                              <span className="font-medium text-[var(--ink)]">
+                                {c.name}
+                              </span>{" "}
+                              <span className="font-mono-num text-[12.5px] text-[var(--muted)]">
+                                {c.symbol}
+                              </span>
                             </span>
                           </span>
                           <span className="font-mono-num text-[12px] text-[var(--muted-dark)]">

@@ -106,7 +106,7 @@ export async function getMarketOverview(
   if (hypeQuote) bubbleMap.set(hypeQuote.cmcId, hypeQuote);
 
   for (const token of sortedByMc) {
-    if (bubbleMap.size >= 9) break;
+    if (bubbleMap.size >= 20) break;
     if (!bubbleMap.has(token.cmcId)) {
       bubbleMap.set(token.cmcId, token);
     }
@@ -119,7 +119,7 @@ export async function getMarketOverview(
 
   return {
     global: globalRes.data,
-    highlights: listingsRes.data.slice(0, 12),
+    highlights: listingsRes.data.slice(0, 20),
     bubbleTokens,
     topGainers,
     topLosers,

@@ -25,6 +25,7 @@ import {
 import { MagicCard } from "@/components/ui/magic-card";
 import { DataModeBadge } from "@/components/ui/status-badges";
 import { ThinkingLoader } from "@/components/ui/thinking-loader";
+import { TokenLogo } from "@/components/ui/token-logo";
 import type {
   SectorRegime,
   VeraAssetSignal,
@@ -173,22 +174,25 @@ function SignalCard({ signal }: { signal: VeraAssetSignal }) {
         <div className="space-y-3">
           {/* Header Row */}
           <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <Link
-                  href={`/assets/${signal.cmcId}`}
-                  className="font-display text-[17px] font-semibold text-[var(--ink)] hover:underline"
-                >
-                  {signal.name}
-                </Link>
-                <span className="font-mono-num text-[12px] text-[var(--muted)]">
-                  {signal.symbol} #{signal.cmcId}
-                </span>
+            <div className="flex items-center gap-3 min-w-0">
+              <TokenLogo cmcId={signal.cmcId} symbol={signal.symbol} size={32} />
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Link
+                    href={`/assets/${signal.cmcId}`}
+                    className="font-display text-[17px] font-semibold text-[var(--ink)] hover:underline"
+                  >
+                    {signal.name}
+                  </Link>
+                  <span className="font-mono-num text-[12px] text-[var(--muted)]">
+                    {signal.symbol} #{signal.cmcId}
+                  </span>
+                </div>
+                <p className="text-[12px] text-[var(--muted)] m-0 mt-0.5">
+                  {signal.sectorName} · Price {formatUsdCompact(signal.priceUsd)} · MC{" "}
+                  {formatUsdCompact(signal.marketCapUsd)}
+                </p>
               </div>
-              <p className="text-[12px] text-[var(--muted)] m-0 mt-0.5">
-                {signal.sectorName} · Price {formatUsdCompact(signal.priceUsd)} · MC{" "}
-                {formatUsdCompact(signal.marketCapUsd)}
-              </p>
             </div>
 
             <div className="flex flex-col items-end gap-1 shrink-0">
@@ -249,7 +253,7 @@ function SignalCard({ signal }: { signal: VeraAssetSignal }) {
               href={`/research?q=${encodeURIComponent(
                 `Explain why ${signal.name} (${signal.symbol}) is attracting attention right now using VERA sector intelligence and 30-day volume/return metrics.`
               )}`}
-              className="inline-flex items-center gap-1 rounded-full bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] px-3 py-1 text-[12px] font-semibold hover:opacity-90"
+              className="btn-3d-primary px-3.5 py-1.5 text-[12px]"
             >
               Deep audit with AVT
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -690,10 +694,13 @@ export default function VeraPage() {
                                 href={`/assets/${c.cmcId}`}
                                 className="flex items-center justify-between py-2 text-[12.5px] hover:bg-[var(--surface-elevated)] px-1.5 rounded-[8px] transition-colors"
                               >
-                                <span className="font-medium text-[var(--ink)]">
-                                  {c.symbol}{" "}
-                                  <span className="text-[var(--muted)] font-normal">
-                                    {c.name}
+                                <span className="flex items-center gap-2 font-medium text-[var(--ink)]">
+                                  <TokenLogo cmcId={c.cmcId} symbol={c.symbol} size={20} />
+                                  <span>
+                                    {c.symbol}{" "}
+                                    <span className="text-[var(--muted)] font-normal">
+                                      {c.name}
+                                    </span>
                                   </span>
                                 </span>
                                 <span className="font-mono-num flex items-center gap-2.5">

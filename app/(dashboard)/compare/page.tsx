@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/format";
 import { MagicCard } from "@/components/ui/magic-card";
 import { DataModeBadge } from "@/components/ui/status-badges";
+import { TokenLogo } from "@/components/ui/token-logo";
 import type { AssetSearchResult } from "@/src/modules/assets/resolver";
 import type { AssetIdentity, ComparisonReport } from "@/src/shared/types";
 
@@ -102,8 +103,9 @@ export default function ComparePage() {
                 {selected.map((asset) => (
                   <span
                     key={asset.cmcId}
-                    className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 py-1.5 text-[13px] font-mono-num text-[var(--ink)]"
+                    className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1.5 text-[13px] font-mono-num text-[var(--ink)]"
                   >
+                    <TokenLogo cmcId={asset.cmcId} symbol={asset.symbol} size={18} />
                     {asset.symbol} #{asset.cmcId}
                     {selected.length > 2 && (
                       <button
@@ -240,11 +242,16 @@ export default function ComparePage() {
                         className="hover:bg-[var(--surface-muted)]/50"
                       >
                         <td className="py-3.5 px-6 font-sans">
-                          <span className="font-medium text-[var(--ink)]">
-                            {m.name}
-                          </span>{" "}
-                          <span className="font-mono-num text-[12px] text-[var(--muted)]">
-                            {m.symbol} #{m.cmcId}
+                          <span className="inline-flex items-center gap-2">
+                            <TokenLogo cmcId={m.cmcId} symbol={m.symbol} size={22} />
+                            <span>
+                              <span className="font-medium text-[var(--ink)]">
+                                {m.name}
+                              </span>{" "}
+                              <span className="font-mono-num text-[12px] text-[var(--muted)]">
+                                {m.symbol} #{m.cmcId}
+                              </span>
+                            </span>
                           </span>
                         </td>
                         <td className="py-3.5 px-4 text-right text-[var(--muted-dark)]">

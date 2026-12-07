@@ -6,7 +6,6 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { ArrowLeft, BookmarkPlus, Check } from "lucide-react";
 import { AssetPriceChart } from "@/components/charts/asset-price-chart";
-import { VerityGlyph } from "@/components/layout/app-shell";
 import {
   formatIsoShort,
   formatPct,
@@ -14,6 +13,7 @@ import {
 } from "@/components/ui/format";
 import { MagicCard } from "@/components/ui/magic-card";
 import { DataModeBadge } from "@/components/ui/status-badges";
+import { TokenLogo } from "@/components/ui/token-logo";
 import type {
   AssetIdentity,
   AssetQuote,
@@ -91,8 +91,12 @@ export default function AssetDetailPage() {
         {detail ? (
           <>
             <div className="flex items-center gap-3 flex-wrap">
-              <div className="avatar">
-                <VerityGlyph size={26} />
+              <div className="h-14 w-14 rounded-[18px] border border-[var(--border)] bg-[var(--surface)] inline-flex items-center justify-center p-2">
+                <TokenLogo
+                  cmcId={detail.asset.cmcId}
+                  symbol={detail.asset.symbol}
+                  size={38}
+                />
               </div>
               <DataModeBadge mode={detail.quote.dataMode} />
               <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono-num text-[12px] text-[var(--muted-dark)]">
