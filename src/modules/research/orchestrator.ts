@@ -477,7 +477,7 @@ export async function runResearchJob(
 
   pushStage("NORMALIZING", "Aligned decimal strings and preserved timestamps.");
 
-  // 3. CALCULATING (Backend decimal.js arithmetic — authoritative!)
+  // 3. CALCULATING (Backend decimal.js arithmetic, authoritative!)
   pushStage("CALCULATING", "Computing deterministic returns and statistical checks.");
 
   const baselineFindings: ResearchFindingOutput[] = [];
@@ -963,18 +963,32 @@ export async function runResearchJob(
     return "Research completed with limited market data. Review the Limitations section for unavailable inputs.";
   })();
 
-  const executiveSummary =
-    geminiResult.output?.executiveSummary || fallbackExecutiveSummary;
+  const stripEmDash = (text: string) =>
+    text.replace(/\s*—\s*/g, ", ").replace(/—/g, ",");
 
-  const methodology =
+  const executiveSummary = stripEmDash(
+    geminiResult.output?.executiveSummary || fallbackExecutiveSummary
+  );
+
+  const methodology = stripEmDash(
     geminiResult.output?.methodology ||
-    `Assets were resolved to stable CoinMarketCap IDs. Daily USD observations were aligned across UTC timestamps (${periodStart?.slice(0, 10) ?? "latest"} to ${periodEnd?.slice(0, 10) ?? "latest"}). Returns, relative spreads, volume ratios, and z-scores were computed deterministically using decimal.js.`;
+      `AVT matched each coin to its official CoinMarketCap record, lined up daily USD prices from ${periodStart?.slice(0, 10) ?? "latest"} to ${periodEnd?.slice(0, 10) ?? "latest"}, and calculated every price change and volume check on the backend.`
+  );
 
-  const nextQuestion =
+  const nextQuestion = stripEmDash(
     geminiResult.output?.nextQuestion ||
-    (resolvedAssets.length >= 2
-      ? `Would you like to extend this comparison to 90 days or add SOL to compare relative volatility and volume ratios?`
-      : `Would you like to compare ${resolvedAssets[0]?.symbol ?? "BTC"} against ETH over the last 30 days?`);
+      (resolvedAssets.length >= 2
+        ? `Would you like to compare these coins over 90 days or add SOL to see how it stacks up?`
+        : `Would you like to compare ${resolvedAssets[0]?.symbol ?? "BTC"} against ETH over the last 30 days?`)
+  );
+
+  const cleanFindings = finalFindings.map((f) => ({
+    ...f,
+    statement: stripEmDash(f.statement),
+    limitations: f.limitations ? stripEmDash(f.limitations) : undefined,
+  }));
+
+  const cleanLimitations = limitations.map((l) => stripEmDash(l));
 
   const hasUnavailableFindings = finalFindings.some(
     (f) => f.classification === "UNAVAILABLE"
@@ -1011,12 +1025,12 @@ export async function runResearchJob(
       })),
     },
     executiveSummary,
-    findings: finalFindings,
+    findings: cleanFindings,
     calculations,
     evidence,
     comparison,
     methodology,
-    limitations,
+    limitations: cleanLimitations,
     nextQuestion,
     stageHistory,
     usage: {

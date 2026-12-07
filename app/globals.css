@@ -137,11 +137,17 @@
 
 a:focus-visible,
 button:focus-visible,
-input:focus-visible,
+input:not([data-smooth-input]):focus-visible,
 select:focus-visible,
 textarea:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+input[data-smooth-input]:focus,
+input[data-smooth-input]:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 .font-display {

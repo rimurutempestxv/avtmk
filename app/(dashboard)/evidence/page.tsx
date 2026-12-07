@@ -212,7 +212,7 @@ export default function EvidencePage() {
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Filter statement, report, or ev ID…"
+              placeholder="Search facts or questions…"
               wrapperClassName="rounded-full pl-10 pr-4 py-2"
               className="text-[13.5px]"
             />
@@ -241,12 +241,12 @@ export default function EvidencePage() {
               <table className="w-full text-left border-collapse text-[14px]">
                 <thead>
                   <tr className="border-b border-[var(--border-soft)] bg-[var(--surface-elevated)]/50 text-[12px] text-[var(--muted)] font-medium">
-                    <th className="py-3.5 px-6">Classification</th>
-                    <th className="py-3.5 px-4">Audited Statement</th>
-                    <th className="py-3.5 px-4">Evidence Proofs</th>
-                    <th className="py-3.5 px-4">Source</th>
-                    <th className="py-3.5 px-4">Timestamp</th>
-                    <th className="py-3.5 px-6 text-right">Audit</th>
+                    <th className="py-3.5 px-6">Status</th>
+                    <th className="py-3.5 px-4">Verified Fact</th>
+                    <th className="py-3.5 px-4">Sources</th>
+                    <th className="py-3.5 px-4">Data</th>
+                    <th className="py-3.5 px-4">Checked</th>
+                    <th className="py-3.5 px-6 text-right">Details</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-soft)]">
@@ -267,9 +267,9 @@ export default function EvidencePage() {
                         <div className="flex items-center gap-2 mt-2">
                           <Link
                             href={`/research?id=${encodeURIComponent(report.researchId)}`}
-                            className="inline-flex items-center gap-1 font-mono-num text-[11.5px] text-[var(--muted)] hover:text-[var(--ink)]"
+                            className="inline-flex items-center gap-1 text-[12px] text-[var(--muted)] hover:text-[var(--ink)]"
                           >
-                            {report.researchId}
+                            Open full answer
                             <ArrowUpRight className="h-3 w-3" />
                           </Link>
                         </div>
@@ -277,21 +277,21 @@ export default function EvidencePage() {
                       <td className="py-4 px-4 align-top">
                         <div className="flex flex-wrap gap-1.5">
                           {finding.evidenceIds.length > 0 ? (
-                            finding.evidenceIds.map((evId) => (
+                            finding.evidenceIds.map((evId, idx) => (
                               <button
                                 key={evId}
                                 type="button"
                                 onClick={() =>
                                   setDrawerContext({ report, finding })
                                 }
-                                className="font-mono-num text-[11.5px] rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-2.5 py-0.5 text-[var(--ink)] hover:border-[var(--muted)] cursor-pointer"
+                                className="text-[11.5px] rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-2.5 py-0.5 text-[var(--ink)] hover:border-[var(--muted)] cursor-pointer"
                               >
-                                {evId}
+                                Source {idx + 1}
                               </button>
                             ))
                           ) : (
                             <span className="font-mono-num text-[12px] text-[var(--muted)]">
-                              —
+                              None
                             </span>
                           )}
                         </div>

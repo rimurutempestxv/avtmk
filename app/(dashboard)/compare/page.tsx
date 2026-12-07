@@ -97,7 +97,7 @@ export default function ComparePage() {
         <h1>Compare Coins Side by Side</h1>
         <p className="intro">
           Pick 2 to 5 coins to see which one actually grew more over the same
-          week, month, or year — all lined up on the exact same dates.
+          week, month, or year, all lined up on the exact same dates.
         </p>
         <div className="actions">
           <ResearchButton
@@ -179,7 +179,7 @@ export default function ComparePage() {
                     {searchQuery.data.data.ambiguous && (
                       <p className="text-[12px] text-[var(--warn)] flex items-center gap-1.5 m-0 px-2 py-1">
                         <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                        Multiple assets share this ticker — verify the CMC ID.
+                        Multiple assets share this ticker. Verify the CMC ID.
                       </p>
                     )}
                     {searchQuery.data.data.candidates.map((c) => (
@@ -294,7 +294,7 @@ export default function ComparePage() {
                           {formatPct(m.marketCapChangePct.value)}
                         </td>
                         <td className="py-3.5 px-4 text-right text-[var(--ink)]">
-                          {m.volumeRatio.value ? `${m.volumeRatio.value}x` : "—"}
+                          {m.volumeRatio.value ? `${m.volumeRatio.value}x` : "N/A"}
                         </td>
                         <td
                           className="py-3.5 px-4 text-right"
@@ -307,7 +307,7 @@ export default function ComparePage() {
                         >
                           {m.volumeZScore.value
                             ? `${m.volumeZScore.value}σ`
-                            : "—"}
+                            : "N/A"}
                         </td>
                         <td className="py-3.5 px-6 text-right text-[var(--muted)]">
                           {m.observationCount} / {m.missingCount}

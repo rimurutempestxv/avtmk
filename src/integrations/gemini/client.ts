@@ -371,7 +371,7 @@ export async function runGeminiToolLoop(params: {
 
 /**
  * Generates a structured, evidence-grounded explanation using Gemini Interactions API.
- * Gemini ONLY receives validated backend calculations and evidence IDs — never invents numbers.
+ * Gemini ONLY receives validated backend calculations and evidence IDs, and never invents numbers.
  */
 export async function synthesizeGroundedReportWithGemini(params: {
   question: string;

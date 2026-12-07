@@ -218,7 +218,7 @@ export default function OverviewPage() {
 
   return (
     <div className="pb-12">
-      {/* Centered Editorial Hero — AVT centered with Ask · Verify · Trust, animated vertical dots & crisp 3D buttons */}
+      {/* Centered Editorial Hero: AVT centered with Ask · Verify · Trust, animated vertical dots & crisp 3D buttons */}
       <section className="wrap relative pt-14 sm:pt-18 pb-12 text-center">
         <div className="mx-auto max-w-2xl space-y-5">
           <div className="flex flex-col items-center justify-center gap-2">

@@ -1,7 +1,7 @@
 export function formatUsdCompact(value: string | number | null | undefined): string {
-  if (value === null || value === undefined || value === "") return "—";
+  if (value === null || value === undefined || value === "") return "N/A";
   const num = Number(value);
-  if (!Number.isFinite(num)) return "—";
+  if (!Number.isFinite(num)) return "N/A";
 
   if (Math.abs(num) >= 1_000_000_000_000) {
     return `$${(num / 1_000_000_000_000).toFixed(2)}T`;
@@ -25,15 +25,15 @@ export function formatUsdCompact(value: string | number | null | undefined): str
 }
 
 export function formatPct(value: string | number | null | undefined): string {
-  if (value === null || value === undefined || value === "") return "—";
+  if (value === null || value === undefined || value === "") return "N/A";
   const num = Number(value);
-  if (!Number.isFinite(num)) return "—";
+  if (!Number.isFinite(num)) return "N/A";
   const sign = num > 0 ? "+" : "";
   return `${sign}${num.toFixed(2)}%`;
 }
 
 export function formatIsoShort(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "N/A";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toISOString().replace("T", " ").slice(0, 16) + " UTC";

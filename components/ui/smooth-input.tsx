@@ -19,12 +19,12 @@ import React, {
 import { cn } from "@/lib/utils";
 
 const inputWrapperClassName = cn(
-  "relative w-full rounded-2xl border border-[var(--border)] bg-[var(--input-bg)] px-4 py-3 transition-colors",
-  "has-[:focus-visible]:border-[var(--focus)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--focus)]/20",
+  "relative w-full rounded-2xl border border-[var(--border)] bg-[var(--input-bg)] px-4 py-3 transition-all",
+  "focus-within:border-[var(--ink)]/55 focus-within:ring-2 focus-within:ring-[var(--ink)]/10",
 );
 
 const inputClassName =
-  "w-full bg-transparent text-[var(--ink)] outline-none placeholder:text-[var(--muted)] disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full border-0 bg-transparent text-[var(--ink)] outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 placeholder:text-[var(--muted)] disabled:cursor-not-allowed disabled:opacity-50";
 
 export type InputFieldProps = ComponentPropsWithoutRef<"input"> & {
   wrapperClassName?: string;
@@ -289,6 +289,7 @@ const SmoothInput = forwardRef<HTMLInputElement, SmoothInputProps>(
         >
           <input
             {...props}
+            data-smooth-input="true"
             ref={inputRef}
             type={type}
             placeholder={placeholder}

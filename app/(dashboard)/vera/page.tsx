@@ -748,7 +748,7 @@ export default function VeraPage() {
                   Coins Attracting Attention Right Now
                 </h2>
                 <p className="text-[13.5px] text-[var(--muted)] m-0 mt-0.5">
-                  VERA explains in plain English why each coin stood out — plus
+                  VERA explains in plain English why each coin stood out, plus
                   an honest note on what the numbers do and don&apos;t prove.
                 </p>
               </div>

@@ -40,7 +40,7 @@ const EVIDENCE_FACE_SIZE: Record<ActionSize, string> = {
 };
 
 /**
- * ResearchButton — powered by Animate UI LiquidButton + animated Compass icon.
+ * ResearchButton: powered by Animate UI LiquidButton + animated Compass icon.
  * Liquid fill rises smoothly on hover with spring tap feedback and matte light/dark contrast.
  */
 export function ResearchButton({
@@ -141,7 +141,7 @@ export function ResearchButton({
 }
 
 /**
- * CompareButton — powered by Animate UI RippleButton + animated ChartColumn icon.
+ * CompareButton: powered by Animate UI RippleButton + animated ChartColumn icon.
  * Emits a click-origin ripple with tactile spring press.
  */
 export function CompareButton({
@@ -230,7 +230,7 @@ export function CompareButton({
 }
 
 /**
- * EvidenceButton — powered by Animate UI FlipButton + animated BadgeCheck icon.
+ * EvidenceButton: powered by Animate UI FlipButton + animated BadgeCheck icon.
  * Performs a 3D vertical flip on hover to reveal its verification back face.
  */
 export function EvidenceButton({
@@ -290,7 +290,7 @@ export function EvidenceButton({
           from="top"
           className={cn("cursor-pointer rounded-full", className)}
         >
-          <Link href={href} aria-label={ariaLabel ?? `${label} — ${backLabel}`}>
+          <Link href={href} aria-label={ariaLabel ?? `${label}: ${backLabel}`}>
             {faces}
           </Link>
         </FlipButton>
@@ -305,7 +305,7 @@ export function EvidenceButton({
         onClick={onClick}
         disabled={disabled}
         from="top"
-        aria-label={ariaLabel ?? `${label} — ${backLabel}`}
+        aria-label={ariaLabel ?? `${label}: ${backLabel}`}
         className={cn(
           "cursor-pointer rounded-full disabled:pointer-events-none disabled:opacity-50",
           className,

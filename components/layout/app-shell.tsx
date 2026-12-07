@@ -726,52 +726,36 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main className="flex-1">{children}</main>
 
         {/* Minimal Footer */}
-        <footer className="footer">
-          <div className="wrap footer-grid">
-            <div className="footer-about">
-              <Link className="identity" href="/">
-                <span className="identity-mark">
-                  <VerityGlyph size={15} />
-                </span>
-                <span>
-                  AVT <span className="text-[var(--muted)] font-normal text-[14px] ml-1.5">Ask · Verify · Trust</span>
-                </span>
-              </Link>
-              <p className="intro">
-                Understand crypto without the guesswork. Ask in plain English,
-                check real live prices, and see the exact math behind every
-                answer.
-              </p>
-              <span className="copyright">
-                AVT · Ask · Verify · Trust · 2026 ·{" "}
-                {isLiveCmc ? "Live CoinMarketCap prices" : "Demo mode"}
-                {" · "}For learning &amp; research, not financial advice.
+        <footer className="border-t border-[var(--border-soft)] py-7 mt-12">
+          <div className="wrap flex flex-col sm:flex-row items-center justify-between gap-4 text-[12.5px] text-[var(--muted)]">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 font-display font-semibold text-[var(--ink)]"
+            >
+              <span className="h-6 w-6 rounded-[7px] bg-[var(--surface-elevated)] border border-[var(--border)] inline-flex items-center justify-center">
+                <VerityGlyph size={13} />
               </span>
-            </div>
+              <span>AVT</span>
+              <span className="font-sans font-normal text-[var(--muted)]">
+                Ask · Verify · Trust
+              </span>
+            </Link>
 
-            <div>
-              <h2>Workspace</h2>
-              <div className="footer-links">
-                {NAVIGATION.map(({ label, href }) => (
-                  <Link000 key={href} href={href} className="w-fit">
-                    {label}
-                  </Link000>
-                ))}
-                <Link000 href="/login" className="w-fit">
-                  Web3 Wallet Sign In
+            <nav aria-label="Footer navigation" className="flex flex-wrap items-center justify-center gap-5">
+              {NAVIGATION.map(({ label, href }) => (
+                <Link000
+                  key={href}
+                  href={href}
+                  className="text-[12.5px] text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
+                >
+                  {label}
                 </Link000>
-              </div>
-            </div>
+              ))}
+            </nav>
 
-            <div>
-              <h2>How AVT Works</h2>
-              <div className="footer-links">
-                <span>Live CoinMarketCap Data</span>
-                <span>VERA Market Watch</span>
-                <span>EVM &amp; Solana Wallets</span>
-                <span>Saved Source Checks</span>
-              </div>
-            </div>
+            <span className="text-[12px] text-[var(--muted)]">
+              © 2026 AVT · Research only, not financial advice.
+            </span>
           </div>
         </footer>
       </div>
@@ -881,7 +865,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                             </span>
                           </span>
                           <span className="font-mono-num text-[12px] text-[var(--muted-dark)]">
-                            Rank #{c.rank ?? "—"} · CMC #{c.cmcId}
+                            Rank #{c.rank ?? "N/A"} · CMC #{c.cmcId}
                           </span>
                         </Link>
                       ))}

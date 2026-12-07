@@ -118,17 +118,17 @@ export async function handleTelegramUpdate(
       case "/start":
       case "/help": {
         reply = [
-          "<b>Verity Markets</b> — Know the market. Verify the signal.",
+          "<b>Verity Markets</b>: Know the market. Verify the signal.",
           "",
           "Every figure is resolved via CoinMarketCap IDs and computed deterministically on the backend.",
           "",
           "<b>Commands:</b>",
-          "• <code>/market</code> — Global crypto market snapshot",
-          "• <code>/price BTC</code> — Latest USD quote &amp; timestamps",
-          "• <code>/analyze BTC</code> — Evidence-backed 30-day asset report",
-          "• <code>/compare BTC ETH</code> — Aligned 30-day comparison",
-          "• <code>/watch BTC</code> / <code>/watchlist</code> — Manage watchlist",
-          "• <code>/alert BTC above 100000</code> / <code>/alerts</code> — Threshold alerts",
+          "• <code>/market</code>: Global crypto market snapshot",
+          "• <code>/price BTC</code>: Latest USD quote &amp; timestamps",
+          "• <code>/analyze BTC</code>: Evidence-backed 30-day asset report",
+          "• <code>/compare BTC ETH</code>: Aligned 30-day comparison",
+          "• <code>/watch BTC</code> / <code>/watchlist</code>: Manage watchlist",
+          "• <code>/alert BTC above 100000</code> / <code>/alerts</code>: Threshold alerts",
         ].join("\n");
         break;
       }
@@ -244,7 +244,7 @@ export async function handleTelegramUpdate(
             "<b>Your Watchlist:</b>",
             ...wl.items.map(
               (i) =>
-                `• ${escapeTelegramHtml(i.asset.name)} (${escapeTelegramHtml(i.asset.symbol)}) — CMC #${i.asset.cmcId}`
+                `• ${escapeTelegramHtml(i.asset.name)} (${escapeTelegramHtml(i.asset.symbol)}) · CMC #${i.asset.cmcId}`
             ),
           ].join("\n");
         }

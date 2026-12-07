@@ -340,7 +340,7 @@ export default function WatchlistPage() {
               >
                 {evalHits.length === 0 ? (
                   <span>
-                    Evaluation complete — no active alerts crossed threshold
+                    Evaluation complete: no active alerts crossed threshold
                     outside cooldown.
                   </span>
                 ) : (

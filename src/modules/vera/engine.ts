@@ -789,7 +789,7 @@ export function computeVeraIntelligenceFromQuotes(params: {
           `24h price move: ${p24 >= 0 ? "+" : ""}${round2(p24)}%`,
           `Traded today: ${tz.turnoverPct}% of size`,
         ],
-        "High trading with a calm price shows heavy buying and selling — it does not guarantee the price will go up."
+        "High trading with a calm price shows heavy buying and selling, but it does not guarantee the price will go up."
       );
     })
     .filter((s): s is VeraAssetSignal => Boolean(s))
@@ -818,13 +818,13 @@ export function computeVeraIntelligenceFromQuotes(params: {
         "SECTOR_OUTPERFORMER",
         score,
         `${a.symbol} is beating ${sec.sectorName} by +${round2(vsSector)}%`,
-        `${a.name} is leading the ${sec.sectorName} group today — up +${round2(vsSector)}% more than the typical coin in its group and +${round2(vsBtc)}% ahead of Bitcoin${sec.regime === "BROAD_STRENGTH" ? ", while the whole group is rising together." : ", standing out even though the rest of its group is mixed."}`,
+        `${a.name} is leading the ${sec.sectorName} group today, up +${round2(vsSector)}% more than the typical coin in its group and +${round2(vsBtc)}% ahead of Bitcoin${sec.regime === "BROAD_STRENGTH" ? ", while the whole group is rising together." : ", standing out even though the rest of its group is mixed."}`,
         [
           `Ahead of group: +${round2(vsSector)}%`,
           `Ahead of Bitcoin: +${round2(vsBtc)}%`,
           `Group mood: ${sec.regime === "BROAD_STRENGTH" ? "Whole group strong" : sec.regime === "NARROW_LEADER" ? "1 coin leading" : "Mixed"}`,
         ],
-        "This compares today's gains only — a fast leader can still cool off if the rest of its group doesn't follow."
+        "This compares today's gains only, and a fast leader can still cool off if the rest of its group doesn't follow."
       );
     })
     .filter((s): s is VeraAssetSignal => Boolean(s))
@@ -848,7 +848,7 @@ export function computeVeraIntelligenceFromQuotes(params: {
         "ABNORMAL_MC_VOL",
         score,
         `${a.symbol} is seeing unusually heavy trading (${tz.turnoverPct}% of its value today)`,
-        `Compared to its size, ${a.name} is trading far more actively than normal — ${tz.turnoverPct}% of its total market value changed hands in 24h (vs ${round2(meanTurnover)}% for the average top coin), with trading up ${vChg >= 0 ? "+" : ""}${round1(vChg)}%.`,
+        `Compared to its size, ${a.name} is trading far more actively than normal: ${tz.turnoverPct}% of its total market value changed hands in 24h (vs ${round2(meanTurnover)}% for the average top coin), with trading up ${vChg >= 0 ? "+" : ""}${round1(vChg)}%.`,
         [
           `Unusually busy: ${tz.z}x above avg`,
           `Traded today: ${tz.turnoverPct}% of size`,
@@ -885,7 +885,7 @@ export function computeVeraIntelligenceFromQuotes(params: {
           `7 days: ${round2(p7d)}%`,
           `vs Bitcoin: ${round2(vsBtc)}%`,
         ],
-        "Recent drops only show what happened so far — they don't guarantee whether the price will bounce or keep falling."
+        "Recent drops only show what happened so far, and they don't guarantee whether the price will bounce or keep falling."
       );
     })
     .filter((s): s is VeraAssetSignal => Boolean(s))
@@ -954,7 +954,7 @@ export function computeVeraIntelligenceFromQuotes(params: {
           `Group: ${sec.sectorName} (${sec.sectorScore}/100)`,
           `Today ${p24 >= 0 ? "+" : ""}${round2(p24)}% · Week ${p7d >= 0 ? "+" : ""}${round2(p7d)}%`,
         ],
-        "This score summarizes live market strength and trading data — it is for learning and research, not financial advice."
+        "This score summarizes live market strength and trading data, and it is for learning and research, not financial advice."
       );
     })
     .filter((s): s is VeraAssetSignal => Boolean(s))
@@ -1021,9 +1021,9 @@ export function computeVeraIntelligenceFromQuotes(params: {
     methodology:
       "VERA scores each crypto group from 0 to 100 using 7 simple checks on live CoinMarketCap data: total value moving up (18%), more people trading (18%), beating Bitcoin (16%), steady trend across day/week/month (14%), standout winners (12%), how many coins in the group are rising together (12%), and whether the interest is lasting (10%).",
     limitations: [
-      "VERA uses live CoinMarketCap prices, trading volume, and market size — she cannot see private wallets or hidden exchange order books.",
+      "VERA uses live CoinMarketCap prices, trading volume, and market size. She cannot see private wallets or hidden exchange order books.",
       "Quiet buying signals only show heavy trading while price stays calm; they cannot prove who is buying or guarantee prices will rise.",
-      "All scores and notes are for learning and research only — never financial advice.",
+      "All scores and notes are for learning and research only, never financial advice.",
     ],
     meta: params.meta,
   };

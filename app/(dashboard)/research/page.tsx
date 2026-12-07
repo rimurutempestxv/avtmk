@@ -22,6 +22,7 @@ import {
   ResearchButton,
 } from "@/components/ui/avt-action-buttons";
 import { SmoothInput } from "@/components/ui/smooth-input";
+import { TokenLogo } from "@/components/ui/token-logo";
 import { formatIsoShort } from "@/components/ui/format";
 import { MagicCard } from "@/components/ui/magic-card";
 import {
@@ -41,6 +42,90 @@ const EXAMPLE_QUESTIONS = [
   "Compare Bitcoin and Ethereum over the last 30 days. Which one did better?",
   "Which coins have the strongest real numbers backing them up right now?",
 ];
+
+function describeCalculationSimple(metric: string, assetSymbol?: string | null): {
+  title: string;
+  plainNote: string;
+} {
+  const key = metric.toLowerCase();
+  const coin = assetSymbol && assetSymbol !== "Pair" ? assetSymbol : "These coins";
+
+  if (key.includes("outperform") || key.includes("spread")) {
+    return {
+      title: "Winner's lead",
+      plainNote: "How far ahead the top performer finished compared to the runner up.",
+    };
+  }
+  if (key.includes("return") || key.includes("price_change")) {
+    return {
+      title: "Total price change",
+      plainNote: `How much ${coin} went up or down from the start to the end of this period.`,
+    };
+  }
+  if (key.includes("market_cap")) {
+    return {
+      title: "Total market value change",
+      plainNote: `How much the total size of ${coin} grew or shrank over this period.`,
+    };
+  }
+  if (key.includes("zscore") || key.includes("anomaly") || key.includes("spike")) {
+    return {
+      title: "Trading activity spike",
+      plainNote: `How much busier ${coin} trading was compared to its usual daily pace.`,
+    };
+  }
+  if (key.includes("volume")) {
+    return {
+      title: "Trading volume change",
+      plainNote: `Change in how much money was actively buying and selling ${coin}.`,
+    };
+  }
+  if (key.includes("drawdown")) {
+    return {
+      title: "Biggest temporary dip",
+      plainNote: `The largest drop ${coin} had from a peak during this time window.`,
+    };
+  }
+  if (key.includes("volatil")) {
+    return {
+      title: "Price swing size",
+      plainNote: `How bumpy or calm ${coin}'s daily price moves have been.`,
+    };
+  }
+  if (key.includes("dominance")) {
+    return {
+      title: "Market share",
+      plainNote: `Share of the entire crypto market held by ${coin}.`,
+    };
+  }
+
+  const readable = metric
+    .replaceAll("_", " ")
+    .replace(/\bpct\b/gi, "%")
+    .replace(/\busd\b/gi, "USD")
+    .trim();
+  return {
+    title: readable.charAt(0).toUpperCase() + readable.slice(1),
+    plainNote: "Calculated directly from live CoinMarketCap snapshots.",
+  };
+}
+
+function formatSimpleCalcValue(value: string | number | null | undefined, unit?: string | null): string {
+  if (value === null || value === undefined || value === "") return "N/A";
+  const num = Number(value);
+  const cleanUnit = (unit ?? "").trim();
+  if (!Number.isFinite(num)) return `${value}${cleanUnit ? ` ${cleanUnit}` : ""}`;
+  if (cleanUnit === "%") {
+    return `${num > 0 ? "+" : ""}${num.toFixed(2)}%`;
+  }
+  if (cleanUnit.toUpperCase() === "USD" || cleanUnit === "$") {
+    return `$${num.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+  }
+  if (cleanUnit.toLowerCase() === "z-score" || cleanUnit.toLowerCase() === "sigma") {
+    return `${num.toFixed(2)}x usual`;
+  }
+  return `${num.toLocaleString("en-US", { maximumFractionDigits: 2 })}${cleanUnit ? ` ${cleanUnit}` : ""}`;
+}
 
 const RESEARCH_PHASES = [
   "Finding the right coins",
@@ -296,9 +381,6 @@ function ResearchWorkbench() {
                   <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[var(--border-soft)]">
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono-num text-[13px] font-medium text-[var(--ink)]">
-                          {activeReport.researchId}
-                        </span>
                         <DataModeBadge mode={activeReport.dataMode} />
                         <ThinkingLoader
                           done
@@ -310,11 +392,10 @@ function ResearchWorkbench() {
                         {activeReport.question}
                       </h2>
                       <p className="font-mono-num text-[12px] text-[var(--muted)] m-0">
-                        {formatIsoShort(activeReport.generatedAt)} · Model:{" "}
-                        {activeReport.model} · Currency:{" "}
+                        Checked {formatIsoShort(activeReport.generatedAt)} ·{" "}
                         {activeReport.scope.currency}
                         {activeReport.scope.periodDays
-                          ? ` · ${activeReport.scope.periodDays}d window`
+                          ? ` · Last ${activeReport.scope.periodDays} days`
                           : ""}
                       </p>
                     </div>
@@ -332,14 +413,15 @@ function ResearchWorkbench() {
                   {activeReport.scope.assets.length > 0 && (
                     <div className="flex flex-wrap items-center gap-2 text-[12px]">
                       <span className="text-[var(--muted)]">
-                        Resolved scope:
+                        Coins checked:
                       </span>
                       {activeReport.scope.assets.map((a) => (
                         <span
                           key={a.cmcId}
-                          className="rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-1 font-mono-num text-[var(--ink)]"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-1 font-medium text-[var(--ink)]"
                         >
-                          {a.name} ({a.symbol}) · CMC #{a.cmcId}
+                          <TokenLogo cmcId={a.cmcId} symbol={a.symbol} size={16} />
+                          {a.name} ({a.symbol})
                         </span>
                       ))}
                     </div>
@@ -380,17 +462,14 @@ function ResearchWorkbench() {
                             <ClassificationBadge
                               classification={finding.classification}
                             />
-                            <span className="font-mono-num text-[12px] text-[var(--muted)]">
-                              {finding.id}
-                            </span>
-                            {finding.evidenceIds.map((evId) => (
-                              <span
-                                key={evId}
-                                className="font-mono-num text-[12px] rounded-full bg-[var(--surface)] border border-[var(--border)] px-2.5 py-0.5 text-[var(--ink)]"
-                              >
-                                {evId}
+                            {finding.evidenceIds.length > 0 && (
+                              <span className="text-[12px] text-[var(--muted)]">
+                                Backed by {finding.evidenceIds.length}{" "}
+                                {finding.evidenceIds.length === 1
+                                  ? "live source"
+                                  : "live sources"}
                               </span>
-                            ))}
+                            )}
                           </div>
                           <p className="text-[15px] leading-relaxed text-[var(--ink)] m-0">
                             {finding.statement}
@@ -417,48 +496,60 @@ function ResearchWorkbench() {
 
               {activeReport.calculations.length > 0 && (
                 <MagicCard>
-                  <div className="px-6 py-4 border-b border-[var(--border-soft)]">
-                    <h3 className="font-display text-[16px] font-semibold text-[var(--ink)] m-0">
-                      Exact Math Behind This Answer
-                    </h3>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse text-[13px]">
-                      <thead>
-                        <tr className="border-b border-[var(--border-soft)] bg-[var(--surface-elevated)]/50 text-[12px] text-[var(--muted)] font-medium">
-                          <th className="py-3 px-5">ID</th>
-                          <th className="py-3 px-4">Asset</th>
-                          <th className="py-3 px-4">Metric</th>
-                          <th className="py-3 px-4">Value</th>
-                          <th className="py-3 px-4">Formula</th>
-                          <th className="py-3 px-5">Status</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[var(--border-soft)] font-mono-num">
-                        {activeReport.calculations.map((calc) => (
-                          <tr key={calc.id ?? calc.metric}>
-                            <td className="py-3 px-5 text-[var(--ink)]">
-                              {calc.id}
-                            </td>
-                            <td className="py-3 px-4 text-[var(--ink)]">
-                              {calc.assetSymbol ?? "Pair"}
-                            </td>
-                            <td className="py-3 px-4 text-[var(--muted-dark)]">
-                              {calc.metric}
-                            </td>
-                            <td className="py-3 px-4 text-[var(--ink)] font-medium">
-                              {calc.value ?? "N/A"} {calc.unit}
-                            </td>
-                            <td className="py-3 px-4 text-[12px] text-[var(--muted)]">
-                              {calc.formula}
-                            </td>
-                            <td className="py-3 px-5 font-sans">
+                  <div className="p-6 space-y-4">
+                    <div>
+                      <h3 className="font-display text-[17px] font-semibold text-[var(--ink)] m-0">
+                        Key Numbers at a Glance
+                      </h3>
+                      <p className="text-[13px] text-[var(--muted)] m-0 mt-0.5">
+                        Simple breakdown of the real numbers behind this answer.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {activeReport.calculations.map((calc, idx) => {
+                        const info = describeCalculationSimple(
+                          calc.metric,
+                          calc.assetSymbol,
+                        );
+                        const formatted = formatSimpleCalcValue(
+                          calc.value,
+                          calc.unit,
+                        );
+                        const isNeg = formatted.startsWith("-");
+                        const isPos = formatted.startsWith("+");
+                        return (
+                          <div
+                            key={`${calc.id ?? calc.metric}-${idx}`}
+                            className="rounded-[16px] border border-[var(--border-soft)] bg-[var(--surface-elevated)]/60 p-4 space-y-1.5"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[12px] font-semibold text-[var(--muted-dark)]">
+                                {calc.assetSymbol && calc.assetSymbol !== "Pair"
+                                  ? `${calc.assetSymbol} · ${info.title}`
+                                  : info.title}
+                              </span>
                               <ClassificationBadge classification={calc.status} />
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                            </div>
+                            <p
+                              className="font-mono-num text-[21px] font-semibold m-0"
+                              style={{
+                                color: isPos
+                                  ? "var(--pos)"
+                                  : isNeg
+                                    ? "var(--neg)"
+                                    : "var(--ink)",
+                              }}
+                            >
+                              {formatted}
+                            </p>
+                            <p className="text-[12.5px] leading-snug text-[var(--muted)] m-0">
+                              {info.plainNote}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 </MagicCard>
               )}
@@ -548,13 +639,12 @@ function ResearchWorkbench() {
                             : "border-[var(--border-soft)] bg-[var(--surface-elevated)]/40 hover:bg-[var(--surface-elevated)]"
                         }`}
                       >
-                        <p className="font-mono-num text-[12px] text-[var(--muted-dark)] m-0">
-                          {rpt.researchId} · {rpt.findings.length} findings
-                        </p>
-                        <p className="text-[14px] text-[var(--ink)] line-clamp-2 mt-1 m-0">
+                        <p className="text-[14px] font-medium text-[var(--ink)] line-clamp-2 m-0">
                           {rpt.question}
                         </p>
-                        <p className="font-mono-num text-[12px] text-[var(--muted)] mt-1.5 m-0">
+                        <p className="font-mono-num text-[11.5px] text-[var(--muted)] mt-1.5 m-0">
+                          {rpt.findings.length}{" "}
+                          {rpt.findings.length === 1 ? "fact" : "facts"} ·{" "}
                           {formatIsoShort(rpt.generatedAt)}
                         </p>
                       </button>
