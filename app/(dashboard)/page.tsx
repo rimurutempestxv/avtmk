@@ -7,22 +7,26 @@ import {
   ArrowUpRight,
   Bell,
   ChevronDown,
-  GitCompareArrows,
   LayoutDashboard,
   Play,
   Radar,
   RefreshCw,
-  ShieldCheck,
-  SlidersHorizontal,
-  Sparkles,
   TrendingDown,
   TrendingUp,
   Wallet,
 } from "lucide-react";
+import { AnimateIcon } from "@animate-ui/react/icons";
 import SplitText from "@/components/SplitText";
+import { BadgeCheck } from "@/components/animate-ui/icons/badge-check";
+import { ChartColumn } from "@/components/animate-ui/icons/chart-column";
+import { Compass } from "@/components/animate-ui/icons/compass";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { MarketBubbles } from "@/components/charts/market-bubbles";
 import { AnimatedDotField } from "@/components/ui/animated-dot-field";
+import {
+  CompareButton,
+  ResearchButton,
+} from "@/components/ui/avt-action-buttons";
 import { CoinMarketCapLogo } from "@/components/ui/brand-logos";
 import {
   formatIsoShort,
@@ -47,42 +51,49 @@ const SITE_SUBSECTIONS = [
     desc: "Live Top 20 coin bubbles, biggest movers & market mood",
     href: "/",
     icon: LayoutDashboard,
+    animated: false,
   },
   {
     label: "VERA Market Guide",
     desc: "See where money is moving & why coins stand out",
     href: "/vera",
     icon: Radar,
+    animated: false,
   },
   {
     label: "Ask AVT AI",
     desc: "Ask any crypto question in plain everyday English",
     href: "/research",
-    icon: Sparkles,
+    icon: Compass,
+    animated: true,
   },
   {
     label: "Compare Coins",
     desc: "Put 2 to 5 coins side by side on the same dates",
     href: "/compare",
-    icon: GitCompareArrows,
+    icon: ChartColumn,
+    animated: true,
   },
   {
     label: "Sources & Proof",
     desc: "Double-check every live price and calculation AVT saved",
     href: "/evidence",
-    icon: ShieldCheck,
+    icon: BadgeCheck,
+    animated: true,
   },
   {
     label: "Watchlist & Alerts",
     desc: "Save favorite coins & set simple price alerts",
     href: "/watchlist",
     icon: Bell,
+    animated: false,
   },
   {
     label: "Connect Wallet",
     desc: "Sign in free with MetaMask (EVM) or Phantom (Solana)",
     href: "/login",
     icon: Wallet,
+    animated: false,
   },
 ] as const;
 
@@ -237,16 +248,14 @@ export default function OverviewPage() {
             </span>
           </p>
 
-          {/* Animated Vertical-Moving White Dots + Razor-Sharp 3D Buttons */}
+          {/* Animated Vertical-Moving White Dots + Animate UI Research & VERA Buttons */}
           <div className="relative pt-7 pb-9 flex flex-wrap items-center justify-center gap-3.5">
             <AnimatedDotField />
-            <Link
-              href="/research"
-              className="btn-3d-primary relative z-10 px-7 py-3 text-[14px]"
-            >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              Ask AVT
-            </Link>
+            <div className="relative z-10">
+              <ResearchButton href="/research" size="lg" className="px-7">
+                Ask AVT
+              </ResearchButton>
+            </div>
             <Link
               href="/vera"
               className="btn-3d-secondary relative z-10 px-6 py-3 text-[14px]"
@@ -288,30 +297,43 @@ export default function OverviewPage() {
                   <p className="px-2.5 pt-1.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)] m-0">
                     AVT Workspace Sections
                   </p>
-                  {SITE_SUBSECTIONS.map(({ label, desc, href, icon: Icon }) => (
-                    <Link
-                      key={href}
-                      href={href}
-                      role="menuitem"
-                      onClick={() => {
-                        setSectionsOpen(false);
-                        if (href === "/") setFilter("all");
-                      }}
-                      className="flex items-start gap-3 rounded-[12px] px-2.5 py-2 hover:bg-[var(--surface-elevated)] transition-colors"
-                    >
-                      <span className="h-8 w-8 rounded-[10px] border border-[var(--border)] bg-[var(--surface-elevated)] inline-flex items-center justify-center text-[var(--ink)] shrink-0 mt-0.5">
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-[13px] font-semibold text-[var(--ink)]">
-                          {label}
+                  {SITE_SUBSECTIONS.map(({ label, desc, href, icon: Icon, animated }) => {
+                    const item = (
+                      <Link
+                        href={href}
+                        role="menuitem"
+                        onClick={() => {
+                          setSectionsOpen(false);
+                          if (href === "/") setFilter("all");
+                        }}
+                        className="flex items-start gap-3 rounded-[12px] px-2.5 py-2 hover:bg-[var(--surface-elevated)] transition-colors"
+                      >
+                        <span className="h-8 w-8 rounded-[10px] border border-[var(--border)] bg-[var(--surface-elevated)] inline-flex items-center justify-center text-[var(--ink)] shrink-0 mt-0.5">
+                          {animated ? (
+                            <Icon size={16} aria-hidden="true" />
+                          ) : (
+                            <Icon className="h-4 w-4" aria-hidden="true" />
+                          )}
                         </span>
-                        <span className="block text-[11.5px] text-[var(--muted)] leading-snug">
-                          {desc}
+                        <span className="min-w-0">
+                          <span className="block text-[13px] font-semibold text-[var(--ink)]">
+                            {label}
+                          </span>
+                          <span className="block text-[11.5px] text-[var(--muted)] leading-snug">
+                            {desc}
+                          </span>
                         </span>
-                      </span>
-                    </Link>
-                  ))}
+                      </Link>
+                    );
+
+                    return animated ? (
+                      <AnimateIcon key={href} animateOnHover className="block">
+                        {item}
+                      </AnimateIcon>
+                    ) : (
+                      <div key={href}>{item}</div>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -432,13 +454,13 @@ export default function OverviewPage() {
                     <span className="text-[11.5px] text-[var(--muted)] font-mono-num">
                       Green = up today · Red = down · Tap any bubble
                     </span>
-                    <Link
+                    <CompareButton
                       href="/compare"
-                      aria-label="Compare coins side by side"
-                      className="btn-3d-secondary h-8 w-8 !p-0 !gap-0"
+                      size="sm"
+                      ariaLabel="Compare coins side by side"
                     >
-                      <SlidersHorizontal className="h-3.5 w-3.5" />
-                    </Link>
+                      Compare
+                    </CompareButton>
                   </div>
                 </div>
               </MagicCard>
@@ -491,23 +513,25 @@ export default function OverviewPage() {
 
                   {/* Animated Live Cycling Prompt Bar + Token-Logo Quick Chips */}
                   <div className="w-full space-y-2.5">
-                    <Link
-                      href={`/research?q=${encodeURIComponent(activePrompt)}`}
-                      className="group/prompt flex items-center justify-between gap-3 w-full rounded-[16px] border border-[var(--border)] bg-[var(--surface-elevated)]/90 hover:border-[var(--muted)] px-3.5 py-2.5 text-left transition-all"
-                    >
-                      <span className="flex items-center gap-2.5 min-w-0">
-                        <Sparkles className="h-3.5 w-3.5 text-[var(--ink)] shrink-0" />
-                        <span
-                          key={promptIndex}
-                          className="text-[12.5px] text-[var(--ink)] truncate animate-in fade-in slide-in-from-bottom-1 duration-300"
-                        >
-                          {activePrompt}
+                    <AnimateIcon animateOnHover className="block w-full">
+                      <Link
+                        href={`/research?q=${encodeURIComponent(activePrompt)}`}
+                        className="group/prompt flex items-center justify-between gap-3 w-full rounded-[16px] border border-[var(--border)] bg-[var(--surface-elevated)]/90 hover:border-[var(--muted)] px-3.5 py-2.5 text-left transition-all"
+                      >
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <Compass size={15} className="text-[var(--ink)] shrink-0" aria-hidden="true" />
+                          <span
+                            key={promptIndex}
+                            className="text-[12.5px] text-[var(--ink)] truncate animate-in fade-in slide-in-from-bottom-1 duration-300"
+                          >
+                            {activePrompt}
+                          </span>
                         </span>
-                      </span>
-                      <span className="btn-3d-primary h-7 w-7 !p-0 shrink-0">
-                        <Play className="h-3 w-3 fill-current" />
-                      </span>
-                    </Link>
+                        <span className="btn-3d-primary h-7 w-7 !p-0 shrink-0">
+                          <Play className="h-3 w-3 fill-current" />
+                        </span>
+                      </Link>
+                    </AnimateIcon>
 
                     <div className="flex flex-wrap items-center justify-center gap-1.5">
                       {[
@@ -847,12 +871,13 @@ export default function OverviewPage() {
                           {formatUsdCompact(a.volume24hUsd)}
                         </td>
                         <td className="py-3.5 px-6 text-right font-sans">
-                          <Link000
+                          <ResearchButton
                             href={`/research?q=${encodeURIComponent(`Analyze ${a.symbol} over the last 30 days including returns and volume.`)}`}
-                            className="inline-flex text-[13px] font-medium text-[var(--ink)]"
+                            size="sm"
+                            iconSize={13}
                           >
-                            Analyze
-                          </Link000>
+                            Ask AVT
+                          </ResearchButton>
                         </td>
                       </tr>
                     ))}

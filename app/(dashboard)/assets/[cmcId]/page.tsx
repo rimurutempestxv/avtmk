@@ -7,6 +7,10 @@ import { useState } from "react";
 import { ArrowLeft, BookmarkPlus, Check } from "lucide-react";
 import { AssetPriceChart } from "@/components/charts/asset-price-chart";
 import {
+  CompareButton,
+  ResearchButton,
+} from "@/components/ui/avt-action-buttons";
+import {
   formatIsoShort,
   formatPct,
   formatUsdCompact,
@@ -117,12 +121,15 @@ export default function AssetDetailPage() {
             </p>
 
             <div className="actions">
-              <Link
+              <ResearchButton
                 href={`/research?q=${encodeURIComponent(`Analyze ${detail.asset.name} (${detail.asset.symbol}) over the last 30 days including returns and volume.`)}`}
-                className="button primary"
+                size="md"
               >
                 Analyze with AVT
-              </Link>
+              </ResearchButton>
+              <CompareButton href="/compare" size="md">
+                Compare Coins
+              </CompareButton>
               <button
                 type="button"
                 onClick={() => watchMutation.mutate()}

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import SplitText from "@/components/SplitText";
 import { Avatar } from "@/components/base/avatar/avatar";
+import { ResearchButton } from "@/components/ui/avt-action-buttons";
 import {
   formatIsoShort,
   formatPct,
@@ -246,15 +247,14 @@ function SignalCard({ signal }: { signal: VeraAssetSignal }) {
             >
               See price chart
             </Link>
-            <Link
+            <ResearchButton
               href={`/research?q=${encodeURIComponent(
                 `Explain in simple plain English why ${signal.name} (${signal.symbol}) is getting attention right now using its latest price, trading activity, and 30-day trend.`
               )}`}
-              className="btn-3d-primary px-3.5 py-1.5 text-[12px]"
+              size="sm"
             >
               Ask AVT to explain
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
+            </ResearchButton>
           </div>
         </div>
       </div>
@@ -523,15 +523,15 @@ export default function VeraPage() {
                   {vera.marketRegime.summary}
                 </p>
               </div>
-              <Link
+              <ResearchButton
                 href={`/research?q=${encodeURIComponent(
                   "Give me a simple, beginner-friendly VERA market summary: which crypto groups are rising together, where is quiet buying happening, and which coins have the best backing right now?"
                 )}`}
-                className="btn-3d-primary px-5 py-2.5 text-[13.5px] shrink-0"
+                size="md"
+                className="shrink-0"
               >
-                <Sparkles className="h-4 w-4" />
                 Explain it to me
-              </Link>
+              </ResearchButton>
             </div>
 
             {/* Where Money Is Moving (7 Simple Checks) */}

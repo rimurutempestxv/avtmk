@@ -8,7 +8,6 @@ import {
   AlertCircle,
   Clock,
   Lock,
-  ShieldCheck,
   Wallet,
 } from "lucide-react";
 import SplitText from "@/components/SplitText";
@@ -18,6 +17,10 @@ import {
   type SessionApiResponse,
   VerityGlyph,
 } from "@/components/layout/app-shell";
+import {
+  EvidenceButton,
+  ResearchButton,
+} from "@/components/ui/avt-action-buttons";
 import { formatIsoShort } from "@/components/ui/format";
 import { MagicCard } from "@/components/ui/magic-card";
 import {
@@ -248,15 +251,15 @@ function ResearchWorkbench() {
                       ))}
                     </div>
 
-                    <button
+                    <ResearchButton
                       type="submit"
-                      disabled={researchMutation.isPending || !question.trim()}
-                      className="btn-3d-primary px-6 py-2.5 text-[13.5px] w-full sm:w-auto"
+                      loading={researchMutation.isPending}
+                      disabled={!question.trim()}
+                      size="md"
+                      className="px-6 w-full sm:w-auto"
                     >
-                      {researchMutation.isPending
-                        ? "Checking…"
-                        : "Ask AVT"}
-                    </button>
+                      {researchMutation.isPending ? "Checking…" : "Ask AVT"}
+                    </ResearchButton>
                   </div>
                 </form>
               )}
@@ -398,17 +401,13 @@ function ResearchWorkbench() {
                           )}
                         </div>
 
-                        <button
-                          type="button"
+                        <EvidenceButton
                           onClick={() => setSelectedFinding(finding)}
-                          className="button shrink-0 !py-2 !px-3.5"
-                        >
-                          <ShieldCheck
-                            className="h-4 w-4"
-                            aria-hidden="true"
-                          />
-                          Check source
-                        </button>
+                          size="sm"
+                          label="Check source"
+                          backLabel="Verify proof"
+                          className="shrink-0"
+                        />
                       </div>
                     ))}
                   </div>

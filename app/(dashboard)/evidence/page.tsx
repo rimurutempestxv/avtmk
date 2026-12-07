@@ -10,11 +10,20 @@ import {
   Database,
   FileSearch,
   Search,
-  ShieldCheck,
 } from "lucide-react";
+import {
+  RippleButton,
+  RippleButtonRipples,
+} from "@animate-ui/react/primitives/buttons/ripple";
 import SplitText from "@/components/SplitText";
+import { BadgeCheck } from "@/components/animate-ui/icons/badge-check";
 import { EvidenceDrawer } from "@/components/evidence/evidence-drawer";
 import { VerityGlyph } from "@/components/layout/app-shell";
+import {
+  CompareButton,
+  EvidenceButton,
+  ResearchButton,
+} from "@/components/ui/avt-action-buttons";
 import { formatIsoShort } from "@/components/ui/format";
 import { Input } from "@/components/ui/input";
 import { MagicCard } from "@/components/ui/magic-card";
@@ -109,9 +118,12 @@ export default function EvidencePage() {
           live price, timestamp, and math behind it.
         </p>
         <div className="actions">
-          <Link href="/research" className="btn-3d-primary px-6 py-2.5 text-[13.5px]">
+          <ResearchButton href="/research" size="md">
             Ask a new question
-          </Link>
+          </ResearchButton>
+          <CompareButton href="/compare" size="md">
+            Compare Coins
+          </CompareButton>
         </div>
       </header>
 
@@ -174,18 +186,21 @@ export default function EvidencePage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex flex-wrap gap-2">
             {FILTERS.map((f) => (
-              <button
+              <RippleButton
                 key={f.id}
                 type="button"
                 onClick={() => setFilter(f.id)}
-                className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors cursor-pointer border ${
+                hoverScale={1}
+                tapScale={0.97}
+                className={`relative overflow-hidden rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors cursor-pointer border ${
                   filter === f.id
                     ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] border-[var(--btn-primary-bg)]"
-                    : "bg-[var(--surface)] text-[var(--muted-dark)] border-[var(--border)] hover:bg-[var(--surface-elevated)]"
+                    : "bg-[var(--surface)] text-[var(--muted-dark)] border-[var(--border)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"
                 }`}
               >
-                {f.label}
-              </button>
+                <span className="relative z-10">{f.label}</span>
+                <RippleButtonRipples color="rgba(128, 128, 128, 0.25)" scale={6} />
+              </RippleButton>
             ))}
           </div>
 
@@ -206,10 +221,9 @@ export default function EvidencePage() {
         {rows.length === 0 ? (
           <MagicCard>
             <div className="p-12 text-center space-y-2.5">
-              <ShieldCheck
-                className="h-7 w-7 text-[var(--muted)] mx-auto"
-                aria-hidden="true"
-              />
+              <div className="inline-flex justify-center text-[var(--muted)]">
+                <BadgeCheck size={28} animateOnView aria-hidden="true" />
+              </div>
               <p className="text-[16px] font-medium text-[var(--ink)] m-0">
                 No matching findings recorded yet
               </p>
@@ -288,13 +302,12 @@ export default function EvidencePage() {
                         {formatIsoShort(report.generatedAt)}
                       </td>
                       <td className="py-4 px-6 text-right align-top">
-                        <button
-                          type="button"
+                        <EvidenceButton
                           onClick={() => setDrawerContext({ report, finding })}
-                          className="button !py-1.5 !px-3.5 !min-h-0 text-[13px]"
-                        >
-                          Inspect
-                        </button>
+                          size="sm"
+                          label="Inspect"
+                          backLabel="View math"
+                        />
                       </td>
                     </tr>
                   ))}

@@ -34,6 +34,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Avatar } from "@/components/base/avatar/avatar";
+import { ResearchButton } from "@/components/ui/avt-action-buttons";
 import { MagicCard } from "@/components/ui/magic-card";
 
 interface EthereumProvider {
@@ -359,14 +360,13 @@ export default function LoginPage() {
                   </div>
 
                   <div className="flex flex-col gap-2.5">
-                    <Link
+                    <ResearchButton
                       href="/research"
-                      className="button primary w-full text-center"
+                      size="md"
+                      className="w-full"
                     >
-                      <Sparkles className="h-4 w-4" />
                       Continue to AI Research
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
+                    </ResearchButton>
                     <Button
                       type="button"
                       variant="outline"

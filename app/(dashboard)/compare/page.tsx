@@ -6,6 +6,11 @@ import { AlertTriangle, Loader2, Plus, X } from "lucide-react";
 import { NormalizedComparisonChart } from "@/components/charts/normalized-comparison-chart";
 import { VerityGlyph } from "@/components/layout/app-shell";
 import {
+  CompareButton,
+  EvidenceButton,
+  ResearchButton,
+} from "@/components/ui/avt-action-buttons";
+import {
   formatIsoShort,
   formatPct,
   formatUsdCompact,
@@ -93,6 +98,22 @@ export default function ComparePage() {
           Pick 2 to 5 coins to see which one actually grew more over the same
           week, month, or year — all lined up on the exact same dates.
         </p>
+        <div className="actions">
+          <ResearchButton
+            href={`/research?q=${encodeURIComponent(
+              `Compare ${selected.map((a) => a.symbol).join(", ")} over the last ${periodDays} days in plain English.`
+            )}`}
+            size="md"
+          >
+            Ask AVT to Explain
+          </ResearchButton>
+          <EvidenceButton
+            href="/evidence"
+            size="md"
+            label="Evidence"
+            backLabel="View proofs"
+          />
+        </div>
       </header>
 
       <div className="wrap space-y-6">
@@ -121,20 +142,18 @@ export default function ComparePage() {
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-[18px] bg-[var(--surface-muted)]">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {PERIOD_OPTIONS.map((days) => (
-                  <button
+                  <CompareButton
                     key={days}
-                    type="button"
                     onClick={() => setPeriodDays(days)}
-                    className={`rounded-[14px] px-3.5 py-1.5 text-[13px] font-mono-num font-medium transition-colors cursor-pointer border-0 ${
-                      periodDays === days
-                        ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)]"
-                        : "bg-transparent text-[var(--muted-dark)] hover:text-[var(--ink)]"
-                    }`}
+                    active={periodDays === days}
+                    size="sm"
+                    showIcon={false}
+                    className="font-mono-num"
                   >
                     {days}d
-                  </button>
+                  </CompareButton>
                 ))}
               </div>
             </div>

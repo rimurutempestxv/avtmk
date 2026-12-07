@@ -15,22 +15,22 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bell,
-  ChevronDown,
   ChevronsLeft,
   ChevronsRight,
-  GitCompareArrows,
   LayoutDashboard,
   LogIn,
   LogOut,
   Moon,
   Radar,
   Search,
-  ShieldCheck,
-  Sparkles,
   Sun,
   Wallet,
   X,
 } from "lucide-react";
+import { AnimateIcon } from "@animate-ui/react/icons";
+import { BadgeCheck } from "@/components/animate-ui/icons/badge-check";
+import { ChartColumn } from "@/components/animate-ui/icons/chart-column";
+import { Compass } from "@/components/animate-ui/icons/compass";
 import { Link000 } from "@/src/components/ui/skiper-ui/skiper40";
 import {
   CoinMarketCapLogo,
@@ -38,18 +38,19 @@ import {
   PhantomLogo,
 } from "@/components/ui/brand-logos";
 import { Avatar } from "@/components/base/avatar/avatar";
+import { ResearchButton } from "@/components/ui/avt-action-buttons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TokenLogo } from "@/components/ui/token-logo";
 import type { AssetSearchResult } from "@/src/modules/assets/resolver";
 
 const NAVIGATION = [
-  { label: "Overview", href: "/", icon: LayoutDashboard, keyHint: "01" },
-  { label: "VERA", href: "/vera", icon: Radar, keyHint: "02" },
-  { label: "Research", href: "/research", icon: Sparkles, keyHint: "03" },
-  { label: "Compare", href: "/compare", icon: GitCompareArrows, keyHint: "04" },
-  { label: "Evidence", href: "/evidence", icon: ShieldCheck, keyHint: "05" },
-  { label: "Watchlist", href: "/watchlist", icon: Bell, keyHint: "06" },
+  { label: "Overview", href: "/", icon: LayoutDashboard, keyHint: "01", animated: false },
+  { label: "VERA", href: "/vera", icon: Radar, keyHint: "02", animated: false },
+  { label: "Research", href: "/research", icon: Compass, keyHint: "03", animated: true },
+  { label: "Compare", href: "/compare", icon: ChartColumn, keyHint: "04", animated: true },
+  { label: "Evidence", href: "/evidence", icon: BadgeCheck, keyHint: "05", animated: true },
+  { label: "Watchlist", href: "/watchlist", icon: Bell, keyHint: "06", animated: false },
 ] as const;
 
 export interface SessionApiResponse {
@@ -303,12 +304,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {/* Modern Spatial Sidebar Navigation Buttons */}
         <nav className="flex-1 overflow-visible px-2.5 py-4 space-y-1.5">
-          {NAVIGATION.map(({ label, href, icon: Icon, keyHint }) => {
+          {NAVIGATION.map(({ label, href, icon: Icon, keyHint, animated }) => {
             const isCurrent =
               href === "/" ? pathname === "/" : pathname.startsWith(href);
-            return (
+            const navLink = (
               <Link
-                key={href}
                 href={href}
                 aria-current={isCurrent ? "page" : undefined}
                 className={`group/nav relative flex items-center gap-3 rounded-[14px] px-2.5 py-2 text-[13.5px] font-medium transition-all duration-150 active:scale-[0.98] ${
@@ -333,7 +333,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                       : "bg-[var(--surface)] border border-[var(--border-soft)] text-[var(--muted-dark)] group-hover/nav:text-[var(--ink)] group-hover/nav:border-[var(--border)] group-hover/nav:scale-105"
                   }`}
                 >
-                  <Icon className="h-[15px] w-[15px]" aria-hidden="true" />
+                  {animated ? (
+                    <Icon size={16} aria-hidden="true" />
+                  ) : (
+                    <Icon className="h-[15px] w-[15px]" aria-hidden="true" />
+                  )}
                 </span>
 
                 {/* Label + subtle step index when expanded */}
@@ -365,6 +369,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </span>
                 )}
               </Link>
+            );
+
+            return animated ? (
+              <AnimateIcon key={href} animateOnHover className="block">
+                {navLink}
+              </AnimateIcon>
+            ) : (
+              <div key={href}>{navLink}</div>
             );
           })}
         </nav>
@@ -696,16 +708,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                 )}
               </div>
 
-              {/* Primary 3D Pill CTA (visible razor-sharp contrast in light & dark) */}
-              <Link
-                href="/research"
-                className="btn-3d-primary hidden sm:inline-flex items-center h-9 text-[13px] overflow-hidden !gap-0"
-              >
-                <span className="px-3.5">Ask AVT</span>
-                <span className="h-full px-2 border-l border-current/20 inline-flex items-center justify-center">
-                  <ChevronDown className="h-3.5 w-3.5 opacity-80" aria-hidden="true" />
-                </span>
-              </Link>
+              {/* Primary Animate UI Liquid Research CTA */}
+              <div className="hidden sm:inline-flex">
+                <ResearchButton
+                  href="/research"
+                  size="sm"
+                  className="h-9 px-4 text-[13px]"
+                >
+                  Ask AVT
+                </ResearchButton>
+              </div>
             </div>
           </div>
         </header>
