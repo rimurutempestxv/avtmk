@@ -142,16 +142,37 @@ export function AssetPriceChart({
 
   useEffect(() => () => window.clearTimeout(off.current), []);
 
-  // Extract valid numeric points in chronological order
+  // Extract valid numeric points in chronological order (preserving real CMC OHLCV when present)
   const validPoints = useMemo(() => {
     return points
-      .map((p) => ({
-        timestamp: p.timestamp,
-        price: p.priceUsd ? Number(p.priceUsd) : NaN,
-        volume: p.volume24hUsd ? Number(p.volume24hUsd) : 0,
-      }))
+      .map((p) => {
+        const close = p.closeUsd
+          ? Number(p.closeUsd)
+          : p.priceUsd
+            ? Number(p.priceUsd)
+            : NaN;
+        const open = p.openUsd ? Number(p.openUsd) : NaN;
+        const high = p.highUsd ? Number(p.highUsd) : NaN;
+        const low = p.lowUsd ? Number(p.lowUsd) : NaN;
+        return {
+          timestamp: p.timestamp,
+          price: close,
+          open: Number.isFinite(open) && open > 0 ? open : null,
+          high: Number.isFinite(high) && high > 0 ? high : null,
+          low: Number.isFinite(low) && low > 0 ? low : null,
+          volume: p.volume24hUsd ? Number(p.volume24hUsd) : 0,
+        };
+      })
       .filter((p) => Number.isFinite(p.price) && p.price > 0);
   }, [points]);
+
+  const hasRealOhlcv = useMemo(
+    () =>
+      validPoints.some(
+        (p) => p.open !== null && p.high !== null && p.low !== null
+      ),
+    [validPoints]
+  );
 
   const series = useMemo(() => {
     const first = validPoints[0];
@@ -173,7 +194,9 @@ export function AssetPriceChart({
     const sma7 = computeSma(closes, 7);
     const sma20 = computeSma(closes, 20);
     const candles: TraderCandle[] = closes.map((close, idx) => {
-      const open = idx > 0 ? (closes[idx - 1] ?? close) : close;
+      const vp = validPoints[idx];
+      const open =
+        vp?.open ?? (idx > 0 ? (closes[idx - 1] ?? close) : close);
       const bodyMax = Math.max(open, close);
       const bodyMin = Math.min(open, close);
       const move = Math.abs(close - open);
@@ -181,10 +204,10 @@ export function AssetPriceChart({
       return {
         timestamp: timestamps[idx] ?? "",
         open,
-        high: bodyMax + wickPad,
-        low: Math.max(0, bodyMin - wickPad),
+        high: vp?.high !== null && vp?.high !== undefined ? Math.max(vp.high, bodyMax) : bodyMax + wickPad,
+        low: vp?.low !== null && vp?.low !== undefined ? Math.min(vp.low, bodyMin) : Math.max(0, bodyMin - wickPad),
         close,
-        volume: validPoints[idx]?.volume ?? 0,
+        volume: vp?.volume ?? 0,
         sma7: sma7[idx] ?? null,
         sma20: sma20[idx] ?? null,
       };
@@ -502,7 +525,11 @@ export function AssetPriceChart({
                   {name ? `${name} (${symbol})` : symbol}
                 </span>
                 <span className="font-mono-num text-[11px] rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-2 py-0.5 text-[var(--muted)]">
-                  {dataMode === "LIVE" ? "Live CMC" : "Demo"}
+                  {dataMode === "LIVE"
+                    ? hasRealOhlcv && mode === "trader"
+                      ? "Live CMC OHLCV"
+                      : "Live CMC"
+                    : "Demo"}
                 </span>
               </div>
 

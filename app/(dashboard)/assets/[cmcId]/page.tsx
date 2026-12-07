@@ -4,7 +4,17 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft, BookmarkPlus, Check } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  BookmarkPlus,
+  Check,
+  Copy,
+  ExternalLink,
+  FileText,
+  Globe,
+  ShieldCheck,
+} from "lucide-react";
 import { AssetPriceChart } from "@/components/charts/asset-price-chart";
 import {
   CompareButton,
@@ -20,6 +30,7 @@ import { DataModeBadge } from "@/components/ui/status-badges";
 import { TokenLogo } from "@/components/ui/token-logo";
 import type {
   AssetIdentity,
+  AssetProfileInfo,
   AssetQuote,
   HistoricalQuotePoint,
 } from "@/src/shared/types";
@@ -29,10 +40,15 @@ export default function AssetDetailPage() {
   const cmcId = Number(params.cmcId);
   const [days, setDays] = useState(30);
   const [addedWatchlist, setAddedWatchlist] = useState(false);
+  const [copiedAddr, setCopiedAddr] = useState<string | null>(null);
 
   const detailQuery = useQuery<{
     success: boolean;
-    data: { asset: AssetIdentity; quote: AssetQuote };
+    data: {
+      asset: AssetIdentity;
+      quote: AssetQuote;
+      info?: AssetProfileInfo | null;
+    };
   }>({
     queryKey: ["asset-detail", cmcId],
     enabled: Number.isInteger(cmcId) && cmcId > 0,
@@ -254,6 +270,188 @@ export default function AssetDetailPage() {
                 }}
                 dataMode={detail.quote.dataMode}
               />
+            )}
+
+            {/* Official Coin Profile, Safety Links & Contract Checker (/v2/cryptocurrency/info) */}
+            {detail.info && (
+              <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-2">
+                <MagicCard className="lg:col-span-7">
+                  <div className="p-6 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h2 className="font-display text-[18px] font-semibold text-[var(--ink)] m-0">
+                        What is {detail.asset.name}?
+                      </h2>
+                      {detail.info.dateLaunched && (
+                        <span className="font-mono-num text-[11.5px] rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-2.5 py-0.5 text-[var(--muted)]">
+                          Launched {detail.info.dateLaunched.slice(0, 10)}
+                        </span>
+                      )}
+                    </div>
+
+                    {detail.info.notice && (
+                      <div className="rounded-[14px] border border-amber-500/35 bg-amber-500/10 p-3.5 text-[13px] text-amber-800 dark:text-amber-200 flex items-start gap-2.5">
+                        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+                        <span>{detail.info.notice}</span>
+                      </div>
+                    )}
+
+                    <p className="text-[14.5px] leading-[1.68] text-[var(--muted-dark)] m-0">
+                      {detail.info.description ||
+                        `${detail.asset.name} (${detail.asset.symbol}) is tracked live on CoinMarketCap.`}
+                    </p>
+
+                    {detail.info.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {detail.info.tags.slice(0, 8).map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-full border border-[var(--border-soft)] bg-[var(--surface-elevated)] px-2.5 py-0.5 text-[11.5px] text-[var(--muted-dark)]"
+                          >
+                            {tag.replaceAll("-", " ")}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </MagicCard>
+
+                <MagicCard className="lg:col-span-5">
+                  <div className="p-6 space-y-4">
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck
+                        className="h-4 w-4 text-emerald-500 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <h2 className="font-display text-[17px] font-semibold text-[var(--ink)] m-0">
+                        Official Links &amp; Contracts
+                      </h2>
+                    </div>
+
+                    <p className="text-[12.5px] text-[var(--muted)] m-0">
+                      Verified directly from CoinMarketCap so you can avoid fake websites and clone tokens.
+                    </p>
+
+                    {/* Official Links */}
+                    <div className="flex flex-wrap gap-2">
+                      {detail.info.urls.website[0] && (
+                        <a
+                          href={detail.info.urls.website[0]}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--ink)] hover:border-[var(--muted)]"
+                        >
+                          <Globe className="h-3.5 w-3.5" />
+                          Website
+                          <ExternalLink className="h-3 w-3 opacity-60" />
+                        </a>
+                      )}
+                      {detail.info.urls.technicalDoc[0] && (
+                        <a
+                          href={detail.info.urls.technicalDoc[0]}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--ink)] hover:border-[var(--muted)]"
+                        >
+                          <FileText className="h-3.5 w-3.5" />
+                          Whitepaper
+                          <ExternalLink className="h-3 w-3 opacity-60" />
+                        </a>
+                      )}
+                      {detail.info.urls.twitter[0] && (
+                        <a
+                          href={detail.info.urls.twitter[0]}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--ink)] hover:border-[var(--muted)]"
+                        >
+                          X / Twitter
+                          <ExternalLink className="h-3 w-3 opacity-60" />
+                        </a>
+                      )}
+                      {detail.info.urls.explorer[0] && (
+                        <a
+                          href={detail.info.urls.explorer[0]}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--ink)] hover:border-[var(--muted)]"
+                        >
+                          Explorer
+                          <ExternalLink className="h-3 w-3 opacity-60" />
+                        </a>
+                      )}
+                      {detail.info.urls.sourceCode[0] && (
+                        <a
+                          href={detail.info.urls.sourceCode[0]}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--ink)] hover:border-[var(--muted)]"
+                        >
+                          Source Code
+                          <ExternalLink className="h-3 w-3 opacity-60" />
+                        </a>
+                      )}
+                    </div>
+
+                    {/* Official Smart Contracts */}
+                    {detail.info.contracts.length > 0 ? (
+                      <div className="space-y-2 pt-2 border-t border-[var(--border-soft)]">
+                        <p className="text-[12px] font-semibold text-[var(--muted-dark)] m-0">
+                          Verified Contract Addresses
+                        </p>
+                        <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                          {detail.info.contracts.slice(0, 4).map((c) => {
+                            const short =
+                              c.address.length > 18
+                                ? `${c.address.slice(0, 8)}...${c.address.slice(-6)}`
+                                : c.address;
+                            const isCopied = copiedAddr === c.address;
+                            return (
+                              <div
+                                key={`${c.platform}-${c.address}`}
+                                className="flex items-center justify-between gap-2 rounded-[12px] border border-[var(--border-soft)] bg-[var(--surface-elevated)]/70 px-3 py-2 text-[12px]"
+                              >
+                                <div className="min-w-0">
+                                  <span className="block text-[11px] text-[var(--muted)] truncate">
+                                    {c.platform}
+                                  </span>
+                                  <span className="font-mono-num text-[var(--ink)]">
+                                    {short}
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    void navigator.clipboard?.writeText(c.address);
+                                    setCopiedAddr(c.address);
+                                    setTimeout(() => setCopiedAddr(null), 1600);
+                                  }}
+                                  className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink)] hover:bg-[var(--surface-hover)] cursor-pointer shrink-0"
+                                >
+                                  {isCopied ? (
+                                    <>
+                                      <Check className="h-3 w-3 text-emerald-500" />
+                                      Copied
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Copy className="h-3 w-3" />
+                                      Copy
+                                    </>
+                                  )}
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-[12px] text-[var(--muted)] pt-2 border-t border-[var(--border-soft)] m-0">
+                        {detail.asset.name} runs on its own native blockchain rather than a smart contract token.
+                      </p>
+                    )}
+                  </div>
+                </MagicCard>
+              </section>
             )}
           </>
         )}

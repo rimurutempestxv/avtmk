@@ -56,11 +56,78 @@ export interface HistoricalQuotePoint {
   cmcId: number;
   timestamp: string;
   priceUsd: string | null;
+  openUsd?: string | null;
+  highUsd?: string | null;
+  lowUsd?: string | null;
+  closeUsd?: string | null;
   volume24hUsd: string | null;
   marketCapUsd: string | null;
   retrievedAt: string;
   source: "coinmarketcap";
   dataMode: DataMode;
+}
+
+export interface FearAndGreedPoint {
+  timestamp: string;
+  value: number;
+  classification: string;
+}
+
+export interface FearAndGreedSnapshot {
+  value: number;
+  classification: string;
+  updatedAt: string;
+  history: FearAndGreedPoint[];
+  dataMode: DataMode;
+}
+
+export interface AssetContractInfo {
+  address: string;
+  platform: string;
+  coinSymbol?: string;
+}
+
+export interface AssetProfileInfo {
+  cmcId: number;
+  name: string;
+  symbol: string;
+  slug: string;
+  category: string;
+  description: string;
+  logo: string | null;
+  notice: string | null;
+  tags: string[];
+  dateLaunched: string | null;
+  urls: {
+    website: string[];
+    twitter: string[];
+    technicalDoc: string[];
+    sourceCode: string[];
+    explorer: string[];
+    reddit: string[];
+  };
+  contracts: AssetContractInfo[];
+  dataMode: DataMode;
+}
+
+export interface CmcCategoryItem {
+  id: string;
+  name: string;
+  title: string;
+  description: string;
+  numTokens: number;
+  marketCapUsd: number;
+  marketCapChange24h: number;
+  volume24hUsd: number;
+  volumeChange24h: number;
+  avgPriceChange24h: number;
+}
+
+export interface TrendingRadarPayload {
+  mostVisited: AssetQuote[];
+  trendingLatest: AssetQuote[];
+  dataMode: DataMode;
+  retrievedAt: string;
 }
 
 export interface GlobalMarketSnapshot {

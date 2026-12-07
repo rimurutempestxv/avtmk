@@ -1,8 +1,10 @@
 import {
+  fetchCmcFearAndGreed,
   fetchCmcGlobalMetrics,
   fetchCmcHistoricalQuotes,
   fetchCmcLatestQuotes,
   fetchCmcMarketListings,
+  fetchCmcOhlcvHistorical,
   type CmcCallContext,
   type CmcCallMeta,
 } from "@/src/integrations/cmc/client";
@@ -10,12 +12,14 @@ import { AppError } from "@/src/shared/errors";
 import type {
   AssetQuote,
   DataMode,
+  FearAndGreedSnapshot,
   GlobalMarketSnapshot,
   HistoricalQuotePoint,
 } from "@/src/shared/types";
 
 export interface MarketOverviewPayload {
   global: GlobalMarketSnapshot;
+  fearAndGreed: FearAndGreedSnapshot | null;
   highlights: AssetQuote[];
   bubbleTokens: AssetQuote[];
   topGainers: AssetQuote[];
@@ -59,9 +63,10 @@ export async function getMarketOverview(
 ): Promise<MarketOverviewPayload> {
   // Fetch top 100 liquid assets by market cap (1 CMC credit) so Top 5 24h Gainers / Decliners
   // reflect true market-wide pumps & dumps and major MC tokens (including HYPE) are covered.
-  const [globalRes, listingsRes] = await Promise.all([
+  const [globalRes, listingsRes, fgRes] = await Promise.all([
     fetchCmcGlobalMetrics(ctx),
     fetchCmcMarketListings({ start: 1, limit: 100 }, ctx),
+    fetchCmcFearAndGreed(ctx).catch(() => null),
   ]);
 
   const nonStableListings = listingsRes.data.filter((a) => !isStablecoin(a));
@@ -119,6 +124,7 @@ export async function getMarketOverview(
 
   return {
     global: globalRes.data,
+    fearAndGreed: fgRes?.data ?? null,
     highlights: listingsRes.data.slice(0, 20),
     bubbleTokens,
     topGainers,
@@ -161,6 +167,22 @@ export async function getAssetHistoryById(
   params: { cmcId: number; days: number; interval?: "daily" | "hourly" },
   ctx?: CmcCallContext
 ): Promise<{ points: HistoricalQuotePoint[]; meta: CmcCallMeta }> {
+  if ((params.interval ?? "daily") === "daily") {
+    try {
+      const ohlcv = await fetchCmcOhlcvHistorical(
+        { cmcId: params.cmcId, days: params.days },
+        ctx
+      );
+      if (ohlcv.data.length >= 2) {
+        return {
+          points: ohlcv.data,
+          meta: ohlcv.meta,
+        };
+      }
+    } catch {
+      // Fall back to standard historical quotes below if OHLCV is unavailable for this coin
+    }
+  }
   const res = await fetchCmcHistoricalQuotes(params, ctx);
   return {
     points: res.data,

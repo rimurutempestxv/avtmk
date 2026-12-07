@@ -358,6 +358,36 @@ export async function runResearchJob(
           return {
             evidenceId: veraEvidenceId,
             marketRegime: veraSnapshot.marketRegime,
+            fearAndGreed: veraSnapshot.fearAndGreed
+              ? {
+                  value: veraSnapshot.fearAndGreed.value,
+                  classification: veraSnapshot.fearAndGreed.classification,
+                  updatedAt: veraSnapshot.fearAndGreed.updatedAt,
+                }
+              : null,
+            cmcCategories: (veraSnapshot.cmcCategories ?? []).slice(0, 8).map((c) => ({
+              title: c.title,
+              marketCapUsd: c.marketCapUsd,
+              marketCapChange24h: c.marketCapChange24h,
+              volumeChange24h: c.volumeChange24h,
+              numTokens: c.numTokens,
+            })),
+            mostVisitedCoins: (veraSnapshot.trendingRadar?.mostVisited ?? [])
+              .slice(0, 6)
+              .map((a) => ({
+                name: a.name,
+                symbol: a.symbol,
+                priceUsd: a.priceUsd,
+                percentChange24h: a.percentChange24h,
+              })),
+            trendingCoins: (veraSnapshot.trendingRadar?.trendingLatest ?? [])
+              .slice(0, 6)
+              .map((a) => ({
+                name: a.name,
+                symbol: a.symbol,
+                priceUsd: a.priceUsd,
+                percentChange24h: a.percentChange24h,
+              })),
             sectors: veraSnapshot.sectors.map((s) => ({
               name: s.name,
               score: s.compositeScore,

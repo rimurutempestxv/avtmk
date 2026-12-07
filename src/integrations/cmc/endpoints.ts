@@ -13,6 +13,13 @@ export const CMC_ENDPOINTS = {
   LISTINGS_LATEST: "/v1/cryptocurrency/listings/latest",
   OHLCV_HISTORICAL_V2: "/v2/cryptocurrency/ohlcv/historical",
   OHLCV_HISTORICAL_V5: "/v5/cryptocurrency/ohlcv/historical",
+  FEAR_AND_GREED_LATEST: "/v3/fear-and-greed/latest",
+  FEAR_AND_GREED_HISTORICAL: "/v3/fear-and-greed/historical",
+  CRYPTOCURRENCY_INFO_V2: "/v2/cryptocurrency/info",
+  CRYPTOCURRENCY_CATEGORIES: "/v1/cryptocurrency/categories",
+  TRENDING_MOST_VISITED: "/v1/cryptocurrency/trending/most-visited",
+  TRENDING_LATEST: "/v1/cryptocurrency/trending/latest",
+  TRENDING_GAINERS_LOSERS: "/v1/cryptocurrency/trending/gainers-losers",
 } as const;
 
 export type CmcEndpoint = (typeof CMC_ENDPOINTS)[keyof typeof CMC_ENDPOINTS];

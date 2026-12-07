@@ -1,15 +1,21 @@
 import Decimal from "decimal.js";
 import {
+  fetchCmcCategories,
+  fetchCmcFearAndGreed,
   fetchCmcGlobalMetrics,
   fetchCmcMarketListings,
+  fetchCmcTrendingRadar,
   type CmcCallContext,
   type CmcCallMeta,
 } from "@/src/integrations/cmc/client";
 import { appCache } from "@/src/shared/cache";
 import type {
   AssetQuote,
+  CmcCategoryItem,
   DataMode,
+  FearAndGreedSnapshot,
   GlobalMarketSnapshot,
+  TrendingRadarPayload,
 } from "@/src/shared/types";
 
 export type SectorRegime =
@@ -132,6 +138,9 @@ export interface VeraIntelligenceSnapshot {
   abnormalMcVol: VeraAssetSignal[];
   weakeningSignals: VeraAssetSignal[];
   topOpportunities: VeraAssetSignal[];
+  fearAndGreed?: FearAndGreedSnapshot | null;
+  cmcCategories?: CmcCategoryItem[];
+  trendingRadar?: TrendingRadarPayload | null;
   methodology: string;
   limitations: string[];
   meta: {
@@ -1032,13 +1041,16 @@ export function computeVeraIntelligenceFromQuotes(params: {
 export async function getVeraIntelligence(
   ctx?: CmcCallContext
 ): Promise<VeraIntelligenceSnapshot> {
-  const { value } = await appCache.getOrSet("vera:intelligence:v1", 120, async () => {
-    const [globalRes, listingsRes] = await Promise.all([
+  const { value } = await appCache.getOrSet("vera:intelligence:v2", 180, async () => {
+    const [globalRes, listingsRes, fgRes, catRes, trendRes] = await Promise.all([
       fetchCmcGlobalMetrics(ctx),
       fetchCmcMarketListings({ start: 1, limit: 100 }, ctx),
+      fetchCmcFearAndGreed(ctx).catch(() => null),
+      fetchCmcCategories(40, ctx).catch(() => null),
+      fetchCmcTrendingRadar(10, ctx).catch(() => null),
     ]);
 
-    return computeVeraIntelligenceFromQuotes({
+    const snapshot = computeVeraIntelligenceFromQuotes({
       listings: listingsRes.data,
       global: globalRes.data,
       meta: {
@@ -1046,6 +1058,13 @@ export async function getVeraIntelligence(
         listings: listingsRes.meta,
       },
     });
+
+    return {
+      ...snapshot,
+      fearAndGreed: fgRes?.data ?? null,
+      cmcCategories: (catRes?.data ?? []).slice(0, 12),
+      trendingRadar: trendRes?.data ?? null,
+    };
   });
 
   return value;

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import SplitText from "@/components/SplitText";
 import { Avatar } from "@/components/base/avatar/avatar";
+import { FearGreedGauge } from "@/components/charts/fear-greed-gauge";
 import { ResearchButton } from "@/components/ui/avt-action-buttons";
 import {
   formatIsoShort,
@@ -534,6 +535,9 @@ export default function VeraPage() {
               </ResearchButton>
             </div>
 
+            {/* Official CoinMarketCap Fear & Greed Mood Gauge */}
+            {vera.fearAndGreed && <FearGreedGauge data={vera.fearAndGreed} />}
+
             {/* Where Money Is Moving (7 Simple Checks) */}
             <section className="space-y-4" aria-label="Crypto group scores">
               <div>
@@ -825,6 +829,214 @@ export default function VeraPage() {
                 </div>
               )}
             </section>
+
+            {/* Official CoinMarketCap Narratives & Categories (/v1/cryptocurrency/categories) */}
+            {vera.cmcCategories && vera.cmcCategories.length > 0 && (
+              <section className="space-y-4" aria-label="Official CoinMarketCap categories">
+                <div className="flex flex-wrap items-end justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-[22px] font-semibold tracking-[-0.02em] text-[var(--ink)] m-0">
+                      Hottest CoinMarketCap Categories Today
+                    </h2>
+                    <p className="text-[13.5px] text-[var(--muted)] m-0 mt-0.5">
+                      Live market value and 24h trading shifts across official CoinMarketCap crypto themes.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  {vera.cmcCategories.slice(0, 9).map((cat) => {
+                    const isUp = cat.marketCapChange24h >= 0;
+                    return (
+                      <MagicCard key={cat.id} className="rounded-[20px]">
+                        <div className="p-4 space-y-2.5 h-full flex flex-col justify-between">
+                          <div className="space-y-1.5">
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="font-display text-[15px] font-semibold text-[var(--ink)] leading-snug">
+                                {cat.title}
+                              </span>
+                              <span
+                                className="rounded-full px-2 py-0.5 font-mono-num text-[11.5px] font-semibold shrink-0"
+                                style={{
+                                  color: isUp ? "var(--pos)" : "var(--neg)",
+                                  backgroundColor: isUp
+                                    ? "rgba(16, 185, 129, 0.12)"
+                                    : "rgba(244, 63, 94, 0.12)",
+                                }}
+                              >
+                                {isUp ? "+" : ""}
+                                {cat.marketCapChange24h.toFixed(2)}%
+                              </span>
+                            </div>
+                            {cat.description && (
+                              <p className="text-[12px] text-[var(--muted)] line-clamp-2 m-0 leading-relaxed">
+                                {cat.description}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-soft)] text-[11.5px] font-mono-num text-[var(--muted)]">
+                            <span>
+                              Size:{" "}
+                              <strong className="text-[var(--ink)]">
+                                {formatUsdCompact(cat.marketCapUsd)}
+                              </strong>
+                            </span>
+                            <span>
+                              Vol:{" "}
+                              <strong
+                                style={{
+                                  color:
+                                    cat.volumeChange24h >= 0
+                                      ? "var(--pos)"
+                                      : "var(--neg)",
+                                }}
+                              >
+                                {cat.volumeChange24h >= 0 ? "+" : ""}
+                                {cat.volumeChange24h.toFixed(1)}%
+                              </strong>
+                            </span>
+                            <span>{cat.numTokens} coins</span>
+                          </div>
+                        </div>
+                      </MagicCard>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
+            {/* Official CoinMarketCap Attention & Trending Radar */}
+            {vera.trendingRadar &&
+              (vera.trendingRadar.mostVisited.length > 0 ||
+                vera.trendingRadar.trendingLatest.length > 0) && (
+                <section className="space-y-4" aria-label="CoinMarketCap trending and most visited">
+                  <div>
+                    <h2 className="font-display text-[22px] font-semibold tracking-[-0.02em] text-[var(--ink)] m-0">
+                      Attention Radar: What People Are Checking Most
+                    </h2>
+                    <p className="text-[13.5px] text-[var(--muted)] m-0 mt-0.5">
+                      Live CoinMarketCap page visits and trending coins right now. Compare crowd attention against real price movement.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <MagicCard className="rounded-[22px]">
+                      <div className="p-5 space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="font-display text-[16px] font-semibold text-[var(--ink)] m-0">
+                            Most Visited on CoinMarketCap
+                          </h3>
+                          <span className="font-mono-num text-[11px] text-[var(--muted)]">
+                            Live Crowd Interest
+                          </span>
+                        </div>
+                        <div className="divide-y divide-[var(--border-soft)]">
+                          {vera.trendingRadar.mostVisited.slice(0, 6).map((coin, idx) => {
+                            const isUp = (coin.percentChange24h ?? 0) >= 0;
+                            return (
+                              <Link
+                                key={`mv-${coin.cmcId}`}
+                                href={`/assets/${coin.cmcId}`}
+                                className="flex items-center justify-between gap-3 py-2.5 hover:bg-[var(--surface-elevated)]/60 px-2 -mx-2 rounded-[10px] transition-colors"
+                              >
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <span className="font-mono-num text-[11.5px] text-[var(--muted)] w-4">
+                                    {idx + 1}
+                                  </span>
+                                  <TokenLogo
+                                    cmcId={coin.cmcId}
+                                    symbol={coin.symbol}
+                                    size={22}
+                                  />
+                                  <div className="min-w-0">
+                                    <span className="text-[13.5px] font-semibold text-[var(--ink)] truncate block">
+                                      {coin.name}
+                                    </span>
+                                    <span className="font-mono-num text-[11px] text-[var(--muted)]">
+                                      {coin.symbol}
+                                    </span>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-3 font-mono-num shrink-0">
+                                  <span className="text-[12.5px] text-[var(--muted-dark)]">
+                                    {formatUsdCompact(coin.priceUsd)}
+                                  </span>
+                                  <span
+                                    className="text-[12px] font-semibold w-16 text-right"
+                                    style={{
+                                      color: isUp ? "var(--pos)" : "var(--neg)",
+                                    }}
+                                  >
+                                    {formatPct(coin.percentChange24h)}
+                                  </span>
+                                </div>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </MagicCard>
+
+                    <MagicCard className="rounded-[22px]">
+                      <div className="p-5 space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="font-display text-[16px] font-semibold text-[var(--ink)] m-0">
+                            Trending Now on CoinMarketCap
+                          </h3>
+                          <span className="font-mono-num text-[11px] text-[var(--muted)]">
+                            Fastest Rising Buzz
+                          </span>
+                        </div>
+                        <div className="divide-y divide-[var(--border-soft)]">
+                          {vera.trendingRadar.trendingLatest.slice(0, 6).map((coin, idx) => {
+                            const isUp = (coin.percentChange24h ?? 0) >= 0;
+                            return (
+                              <Link
+                                key={`tr-${coin.cmcId}`}
+                                href={`/assets/${coin.cmcId}`}
+                                className="flex items-center justify-between gap-3 py-2.5 hover:bg-[var(--surface-elevated)]/60 px-2 -mx-2 rounded-[10px] transition-colors"
+                              >
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <span className="font-mono-num text-[11.5px] text-[var(--muted)] w-4">
+                                    {idx + 1}
+                                  </span>
+                                  <TokenLogo
+                                    cmcId={coin.cmcId}
+                                    symbol={coin.symbol}
+                                    size={22}
+                                  />
+                                  <div className="min-w-0">
+                                    <span className="text-[13.5px] font-semibold text-[var(--ink)] truncate block">
+                                      {coin.name}
+                                    </span>
+                                    <span className="font-mono-num text-[11px] text-[var(--muted)]">
+                                      {coin.symbol}
+                                    </span>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-3 font-mono-num shrink-0">
+                                  <span className="text-[12.5px] text-[var(--muted-dark)]">
+                                    {formatUsdCompact(coin.priceUsd)}
+                                  </span>
+                                  <span
+                                    className="text-[12px] font-semibold w-16 text-right"
+                                    style={{
+                                      color: isUp ? "var(--pos)" : "var(--neg)",
+                                    }}
+                                  >
+                                    {formatPct(coin.percentChange24h)}
+                                  </span>
+                                </div>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </MagicCard>
+                  </div>
+                </section>
+              )}
 
             {/* How VERA Works & Honest Notes */}
             <section className="grid grid-cols-1 md:grid-cols-2 gap-5">

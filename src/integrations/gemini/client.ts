@@ -195,7 +195,7 @@ const TOOL_DECLARATIONS = [
     type: "function" as const,
     name: "get_vera_intelligence",
     description:
-      "Run VERA (Verity Engine for Regime & Anomaly Analytics) across the top 100 CoinMarketCap assets to score sector capital rotation across 7 factors, distinguish broad sector strength from narrow single-coin pumps, and detect unusual accumulation-like volume/price divergences, sector outperformers, abnormal MC/volume turnover z-scores, weakening market conditions, and highest-evidence opportunities.",
+      "Run VERA across live CoinMarketCap data: scores sector capital rotation across 7 factors, distinguishes broad sector strength from narrow single-coin pumps, detects quiet buying / outperformers / abnormal trading / weakening coins, and also returns the live CoinMarketCap Crypto Fear & Greed Index, official CoinMarketCap Categories, and Most-Visited / Trending Attention Radar.",
     parameters: {
       type: "object",
       properties: {},

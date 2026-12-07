@@ -21,6 +21,7 @@ import { BadgeCheck } from "@/components/animate-ui/icons/badge-check";
 import { ChartColumn } from "@/components/animate-ui/icons/chart-column";
 import { Compass } from "@/components/animate-ui/icons/compass";
 import { Avatar } from "@/components/base/avatar/avatar";
+import { FearGreedGauge } from "@/components/charts/fear-greed-gauge";
 import { MarketBubbles } from "@/components/charts/market-bubbles";
 import { AnimatedDotField } from "@/components/ui/animated-dot-field";
 import {
@@ -786,6 +787,11 @@ export default function OverviewPage() {
                 </div>
               </MagicCard>
             </section>
+
+            {/* Official CoinMarketCap Crypto Fear & Greed Mood Gauge */}
+            {overview.fearAndGreed && (
+              <FearGreedGauge data={overview.fearAndGreed} compact />
+            )}
 
             {/* Live Market Highlights Table (Top 20 with Official CoinMarketCap Token Logos) */}
             <MagicCard className="rounded-[26px]">
