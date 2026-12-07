@@ -32,10 +32,10 @@ import type {
 } from "@/src/shared/types";
 
 const EXAMPLE_QUESTIONS = [
+  "Which sectors are gaining broad-based capital right now according to VERA?",
+  "Which coins are showing unusual accumulation-like market behaviour with rising volume?",
   "Compare BTC and ETH over the last 30 days. Which performed better?",
-  "Compare BTC, ETH, and SOL over the last 90 days and flag statistical volume anomalies.",
-  "Analyze Solana over the last 30 days including return and volume z-score.",
-  "What is the current global crypto market cap and BTC dominance?",
+  "Which emerging opportunities have the strongest supporting evidence right now?",
 ];
 
 const RESEARCH_PHASES = [

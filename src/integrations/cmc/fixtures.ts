@@ -16,6 +16,8 @@ interface FixtureAssetSeed extends AssetIdentity {
   basePrice: number;
   marketCap: number;
   volume24h: number;
+  volumeChange24h?: number;
+  tags?: string[];
   driftDaily: number;
   volatility: number;
   change1h: number;
@@ -309,10 +311,24 @@ export function getFixtureQuotes(cmcIds?: number[]): AssetQuote[] {
     priceUsd: new Decimal(seed.basePrice).toFixed(seed.basePrice < 5 ? 4 : 2),
     marketCapUsd: new Decimal(seed.marketCap).toFixed(2),
     volume24hUsd: new Decimal(seed.volume24h).toFixed(2),
+    volumeChange24h:
+      seed.volumeChange24h ??
+      Number(
+        (
+          (seed.change24h >= 0 ? 18 : -6) +
+          ((seed.cmcId * 17) % 45)
+        ).toFixed(2)
+      ),
+    marketCapDominance: Number(
+      ((seed.marketCap / 3_348_500_000_000) * 100).toFixed(2)
+    ),
     percentChange1h: seed.change1h,
     percentChange24h: seed.change24h,
     percentChange7d: seed.change7d,
     percentChange30d: seed.change30d,
+    percentChange60d: Number((seed.change30d * 1.35).toFixed(2)),
+    percentChange90d: Number((seed.change30d * 1.6).toFixed(2)),
+    tags: seed.tags ?? [],
     quoteTimestamp: quoteTs,
     retrievedAt: nowIso,
     source: "coinmarketcap",

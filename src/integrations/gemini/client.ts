@@ -191,6 +191,16 @@ const TOOL_DECLARATIONS = [
       required: ["cmcId", "periodDays"],
     },
   },
+  {
+    type: "function" as const,
+    name: "get_vera_intelligence",
+    description:
+      "Run VERA (Verity Engine for Regime & Anomaly Analytics) across the top 100 CoinMarketCap assets to score sector capital rotation across 7 factors, distinguish broad sector strength from narrow single-coin pumps, and detect unusual accumulation-like volume/price divergences, sector outperformers, abnormal MC/volume turnover z-scores, weakening market conditions, and highest-evidence opportunities.",
+    parameters: {
+      type: "object",
+      properties: {},
+    },
+  },
 ];
 
 /**

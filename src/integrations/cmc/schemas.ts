@@ -32,11 +32,15 @@ export const cmcMapResponseSchema = z.object({
 const cmcUsdQuoteSchema = z.object({
   price: z.number().nullable().optional(),
   volume_24h: z.number().nullable().optional(),
+  volume_change_24h: z.number().nullable().optional(),
   market_cap: z.number().nullable().optional(),
+  market_cap_dominance: z.number().nullable().optional(),
   percent_change_1h: z.number().nullable().optional(),
   percent_change_24h: z.number().nullable().optional(),
   percent_change_7d: z.number().nullable().optional(),
   percent_change_30d: z.number().nullable().optional(),
+  percent_change_60d: z.number().nullable().optional(),
+  percent_change_90d: z.number().nullable().optional(),
   last_updated: z.string().optional(),
 });
 
@@ -46,6 +50,7 @@ const cmcQuoteAssetSchema = z.object({
   symbol: z.string(),
   slug: z.string().optional(),
   cmc_rank: z.number().int().nullable().optional(),
+  tags: z.array(z.union([z.string(), z.object({ slug: z.string() })])).optional(),
   last_updated: z.string().optional(),
   quote: z.object({
     USD: cmcUsdQuoteSchema.optional(),
@@ -141,6 +146,10 @@ export function normaliseCmcQuoteAsset(
   dataMode: DataMode = "LIVE"
 ): AssetQuote {
   const usd = raw.quote.USD;
+  const tags = raw.tags
+    ?.map((t) => (typeof t === "string" ? t : t.slug))
+    .filter((t): t is string => Boolean(t));
+
   return {
     cmcId: raw.id,
     name: raw.name,
@@ -150,10 +159,15 @@ export function normaliseCmcQuoteAsset(
     priceUsd: toDecimalString(usd?.price),
     marketCapUsd: toDecimalString(usd?.market_cap),
     volume24hUsd: toDecimalString(usd?.volume_24h),
+    volumeChange24h: usd?.volume_change_24h ?? null,
+    marketCapDominance: usd?.market_cap_dominance ?? null,
     percentChange1h: usd?.percent_change_1h ?? null,
     percentChange24h: usd?.percent_change_24h ?? null,
     percentChange7d: usd?.percent_change_7d ?? null,
     percentChange30d: usd?.percent_change_30d ?? null,
+    percentChange60d: usd?.percent_change_60d ?? null,
+    percentChange90d: usd?.percent_change_90d ?? null,
+    tags: tags ?? [],
     quoteTimestamp: usd?.last_updated ?? raw.last_updated ?? statusTimestamp,
     retrievedAt,
     source: "coinmarketcap",

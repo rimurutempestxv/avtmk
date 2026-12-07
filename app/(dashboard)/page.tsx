@@ -9,6 +9,7 @@ import {
   ChevronDown,
   Database,
   Play,
+  Radar,
   RefreshCw,
   ShieldCheck,
   SlidersHorizontal,
@@ -132,7 +133,7 @@ export default function OverviewPage() {
           </p>
 
           {/* Glowing Solid Pill CTA over Subtle Monochrome Dot Field */}
-          <div className="relative pt-5 pb-7 flex items-center justify-center">
+          <div className="relative pt-5 pb-7 flex flex-wrap items-center justify-center gap-3">
             <div
               aria-hidden="true"
               className="hero-dot-field pointer-events-none absolute inset-x-0 -inset-y-3 mx-auto max-w-md"
@@ -142,6 +143,13 @@ export default function OverviewPage() {
               className="hero-pill-cta relative z-10 inline-flex items-center justify-center rounded-full bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] px-7 py-3 text-[14px] font-semibold tracking-[-0.01em] hover:opacity-92 active:scale-[0.98] transition-all"
             >
               Ask AVT
+            </Link>
+            <Link
+              href="/vera"
+              className="relative z-10 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] px-5 py-3 text-[13.5px] font-medium hover:bg-[var(--surface-elevated)] active:scale-[0.98] transition-all"
+            >
+              <Radar className="h-4 w-4" aria-hidden="true" />
+              Meet VERA
             </Link>
           </div>
         </div>

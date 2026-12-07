@@ -26,6 +26,10 @@ import {
   findResearchByIdempotencyKey,
   persistResearchReport,
 } from "@/src/modules/research/store";
+import {
+  getVeraIntelligence,
+  type VeraIntelligenceSnapshot,
+} from "@/src/modules/vera/engine";
 import { AppError } from "@/src/shared/errors";
 import { logger } from "@/src/shared/logger";
 import type {
@@ -53,6 +57,7 @@ const KNOWN_ASSET_ALIASES: Array<{ pattern: RegExp; query: string }> = [
   { pattern: /\b(avalanche|avax)\b/i, query: "Avalanche" },
   { pattern: /\b(uniswap|uni)\b/i, query: "Uniswap" },
   { pattern: /\b(sui)\b/i, query: "SUI" },
+  { pattern: /\b(hyperliquid|hype)\b/i, query: "HYPE" },
 ];
 
 function extractPeriodDays(question: string, maxDays: number): number {
@@ -161,6 +166,8 @@ export async function runResearchJob(
   const quotesByAsset = new Map<number, AssetQuote>();
   let globalSnapshot: GlobalMarketSnapshot | null = null;
   let comparison: ComparisonReport | null = null;
+  let veraSnapshot: VeraIntelligenceSnapshot | null = null;
+  let veraEvidenceId: string | null = null;
   let dataMode: DataMode = "LIVE";
 
   let evSeq = 1;
@@ -323,6 +330,49 @@ export async function runResearchJob(
           }
           return { error: "Need at least 2 valid CMC IDs to compare." };
         }
+        case "get_vera_intelligence": {
+          if (!veraSnapshot) {
+            veraSnapshot = await getVeraIntelligence(cmcCtx);
+            const ev = recordEvidence({
+              meta: veraSnapshot.meta.listings,
+              assetCmcId: null,
+              snapshot: {
+                engine: "VERA",
+                marketRegime: veraSnapshot.marketRegime,
+                topSectors: veraSnapshot.sectors.slice(0, 5).map((s) => ({
+                  name: s.name,
+                  compositeScore: s.compositeScore,
+                  regime: s.regime,
+                  breadth24hPct: s.metrics.breadth24hPct,
+                  relativeVsBtc24hPp: s.metrics.relativeVsBtc24hPp,
+                })),
+                accumulationTop3: veraSnapshot.accumulationSignals.slice(0, 3),
+                outperformersTop3: veraSnapshot.sectorOutperformers.slice(0, 3),
+                abnormalMcVolTop3: veraSnapshot.abnormalMcVol.slice(0, 3),
+                weakeningTop3: veraSnapshot.weakeningSignals.slice(0, 3),
+                topOpportunities3: veraSnapshot.topOpportunities.slice(0, 3),
+              },
+            });
+            veraEvidenceId = ev.id;
+          }
+          return {
+            evidenceId: veraEvidenceId,
+            marketRegime: veraSnapshot.marketRegime,
+            sectors: veraSnapshot.sectors.map((s) => ({
+              name: s.name,
+              score: s.compositeScore,
+              regime: s.regime,
+              regimeExplanation: s.regimeExplanation,
+              metrics: s.metrics,
+              factors: s.factors,
+            })),
+            accumulationSignals: veraSnapshot.accumulationSignals.slice(0, 4),
+            sectorOutperformers: veraSnapshot.sectorOutperformers.slice(0, 4),
+            abnormalMcVol: veraSnapshot.abnormalMcVol.slice(0, 4),
+            weakeningSignals: veraSnapshot.weakeningSignals.slice(0, 4),
+            topOpportunities: veraSnapshot.topOpportunities.slice(0, 4),
+          };
+        }
         default:
           return { error: "Unsupported tool." };
       }
@@ -366,6 +416,30 @@ export async function runResearchJob(
         }
       }
     }
+  }
+
+  const wantsVeraIntelligence =
+    /\b(vera|sector|sectors|narrative|narratives|accumulat|capital|rotation|breadth|outperform|abnormal|weakening|opportunit|rising\s+volume|market\s+behavio|attracting\s+attention)\b/i.test(
+      question
+    );
+
+  if (wantsVeraIntelligence && !veraSnapshot) {
+    veraSnapshot = await getVeraIntelligence(cmcCtx);
+    const ev = recordEvidence({
+      meta: veraSnapshot.meta.listings,
+      assetCmcId: null,
+      snapshot: {
+        engine: "VERA",
+        marketRegime: veraSnapshot.marketRegime,
+        topSectors: veraSnapshot.sectors.slice(0, 5),
+        accumulationTop3: veraSnapshot.accumulationSignals.slice(0, 3),
+        outperformersTop3: veraSnapshot.sectorOutperformers.slice(0, 3),
+        abnormalMcVolTop3: veraSnapshot.abnormalMcVol.slice(0, 3),
+        weakeningTop3: veraSnapshot.weakeningSignals.slice(0, 3),
+        topOpportunities3: veraSnapshot.topOpportunities.slice(0, 3),
+      },
+    });
+    veraEvidenceId = ev.id;
   }
 
   // Always retrieve global context if user asked about market overview or no specific assets found
@@ -656,6 +730,76 @@ export async function runResearchJob(
     }
   }
 
+  if (veraSnapshot && veraEvidenceId) {
+    const topSec = veraSnapshot.sectors[0];
+    if (topSec) {
+      baselineFindings.push({
+        id: `f_${String(baselineFindings.length + 1).padStart(3, "0")}`,
+        statement: `VERA Sector Rotation: ${topSec.name} leads with a 7-factor score of ${topSec.compositeScore}/100 (${topSec.regime.replace("_", " ")}). ${topSec.regimeExplanation}`,
+        classification: "VERIFIED",
+        evidenceIds: [veraEvidenceId],
+      });
+    }
+
+    const narrowSec = veraSnapshot.sectors.find(
+      (s) => s.regime === "NARROW_LEADER"
+    );
+    if (narrowSec) {
+      baselineFindings.push({
+        id: `f_${String(baselineFindings.length + 1).padStart(3, "0")}`,
+        statement: `VERA Breadth Warning (risk signal): ${narrowSec.regimeExplanation}`,
+        classification: "RISK_SIGNAL",
+        evidenceIds: [veraEvidenceId],
+      });
+    }
+
+    const topAccum = veraSnapshot.accumulationSignals[0];
+    if (topAccum) {
+      baselineFindings.push({
+        id: `f_${String(baselineFindings.length + 1).padStart(3, "0")}`,
+        statement: `VERA Accumulation-Like Signal: ${topAccum.headline}. ${topAccum.whyAttractingAttention}`,
+        classification: "ESTIMATED",
+        evidenceIds: [veraEvidenceId],
+        limitations: topAccum.caveat,
+      });
+    }
+
+    const topOut = veraSnapshot.sectorOutperformers[0];
+    if (topOut) {
+      baselineFindings.push({
+        id: `f_${String(baselineFindings.length + 1).padStart(3, "0")}`,
+        statement: `VERA Sector Outperformer: ${topOut.headline} (${topOut.supportingMetrics.join(" · ")}).`,
+        classification: "VERIFIED",
+        evidenceIds: [veraEvidenceId],
+      });
+    }
+
+    const topOpp = veraSnapshot.topOpportunities[0];
+    if (topOpp) {
+      baselineFindings.push({
+        id: `f_${String(baselineFindings.length + 1).padStart(3, "0")}`,
+        statement: `VERA Highest-Evidence Opportunity: ${topOpp.headline}. ${topOpp.whyAttractingAttention}`,
+        classification: "VERIFIED",
+        evidenceIds: [veraEvidenceId],
+        limitations: topOpp.caveat,
+      });
+    }
+
+    const topWeak = veraSnapshot.weakeningSignals[0];
+    if (topWeak) {
+      baselineFindings.push({
+        id: `f_${String(baselineFindings.length + 1).padStart(3, "0")}`,
+        statement: `VERA Weakening Condition: ${topWeak.headline}. ${topWeak.whyAttractingAttention}`,
+        classification: "RISK_SIGNAL",
+        evidenceIds: [veraEvidenceId],
+      });
+    }
+
+    for (const lim of veraSnapshot.limitations) {
+      if (!limitations.includes(lim)) limitations.push(lim);
+    }
+  }
+
   if (globalSnapshot) {
     const globalEv = evidence.find((e) => e.endpoint.includes("global-metrics"));
     if (globalEv) {
@@ -743,7 +887,77 @@ export async function runResearchJob(
       const ret = calculations.find((c) => c.metric === "percentage_return");
       return `${a.name} (${a.symbol}, CMC #${a.cmcId}) currently trades at ${formatUsd(q?.priceUsd ?? null)} USD${ret?.value ? ` with a verified ${periodDays}-day return of ${ret.value}%` : ""}. Inspect the Evidence Ledger below for exact source endpoints, timestamps, and calculation formulas.`;
     }
-    if (globalSnapshot) {
+    if (veraSnapshot && veraEvidenceId) {
+    const topSec = veraSnapshot.sectors[0];
+    if (topSec) {
+      baselineFindings.push({
+        id: `f_${String(baselineFindings.length + 1).padStart(3, "0")}`,
+        statement: `VERA Sector Rotation: ${topSec.name} leads with a 7-factor score of ${topSec.compositeScore}/100 (${topSec.regime.replace("_", " ")}). ${topSec.regimeExplanation}`,
+        classification: "VERIFIED",
+        evidenceIds: [veraEvidenceId],
+      });
+    }
+
+    const narrowSec = veraSnapshot.sectors.find(
+      (s) => s.regime === "NARROW_LEADER"
+    );
+    if (narrowSec) {
+      baselineFindings.push({
+        id: `f_${String(baselineFindings.length + 1).padStart(3, "0")}`,
+        statement: `VERA Breadth Warning (risk signal): ${narrowSec.regimeExplanation}`,
+        classification: "RISK_SIGNAL",
+        evidenceIds: [veraEvidenceId],
+      });
+    }
+
+    const topAccum = veraSnapshot.accumulationSignals[0];
+    if (topAccum) {
+      baselineFindings.push({
+        id: `f_${String(baselineFindings.length + 1).padStart(3, "0")}`,
+        statement: `VERA Accumulation-Like Signal: ${topAccum.headline}. ${topAccum.whyAttractingAttention}`,
+        classification: "ESTIMATED",
+        evidenceIds: [veraEvidenceId],
+        limitations: topAccum.caveat,
+      });
+    }
+
+    const topOut = veraSnapshot.sectorOutperformers[0];
+    if (topOut) {
+      baselineFindings.push({
+        id: `f_${String(baselineFindings.length + 1).padStart(3, "0")}`,
+        statement: `VERA Sector Outperformer: ${topOut.headline} (${topOut.supportingMetrics.join(" · ")}).`,
+        classification: "VERIFIED",
+        evidenceIds: [veraEvidenceId],
+      });
+    }
+
+    const topOpp = veraSnapshot.topOpportunities[0];
+    if (topOpp) {
+      baselineFindings.push({
+        id: `f_${String(baselineFindings.length + 1).padStart(3, "0")}`,
+        statement: `VERA Highest-Evidence Opportunity: ${topOpp.headline}. ${topOpp.whyAttractingAttention}`,
+        classification: "VERIFIED",
+        evidenceIds: [veraEvidenceId],
+        limitations: topOpp.caveat,
+      });
+    }
+
+    const topWeak = veraSnapshot.weakeningSignals[0];
+    if (topWeak) {
+      baselineFindings.push({
+        id: `f_${String(baselineFindings.length + 1).padStart(3, "0")}`,
+        statement: `VERA Weakening Condition: ${topWeak.headline}. ${topWeak.whyAttractingAttention}`,
+        classification: "RISK_SIGNAL",
+        evidenceIds: [veraEvidenceId],
+      });
+    }
+
+    for (const lim of veraSnapshot.limitations) {
+      if (!limitations.includes(lim)) limitations.push(lim);
+    }
+  }
+
+  if (globalSnapshot) {
       return `Global cryptocurrency market capitalization is ${formatUsd(globalSnapshot.totalMarketCapUsd)} USD with BTC dominance at ${globalSnapshot.btcDominance?.toFixed(2) ?? "N/A"}% and 24h volume at ${formatUsd(globalSnapshot.totalVolume24hUsd)} USD.`;
     }
     return "Research completed with limited market data. Review the Limitations section for unavailable inputs.";

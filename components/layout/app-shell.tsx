@@ -23,6 +23,7 @@ import {
   LogIn,
   LogOut,
   Moon,
+  Radar,
   Search,
   ShieldCheck,
   Sparkles,
@@ -38,10 +39,11 @@ import type { AssetSearchResult } from "@/src/modules/assets/resolver";
 
 const NAVIGATION = [
   { label: "Overview", href: "/", icon: LayoutDashboard, keyHint: "01" },
-  { label: "Research", href: "/research", icon: Sparkles, keyHint: "02" },
-  { label: "Compare", href: "/compare", icon: GitCompareArrows, keyHint: "03" },
-  { label: "Evidence", href: "/evidence", icon: ShieldCheck, keyHint: "04" },
-  { label: "Watchlist", href: "/watchlist", icon: Bell, keyHint: "05" },
+  { label: "VERA", href: "/vera", icon: Radar, keyHint: "02" },
+  { label: "Research", href: "/research", icon: Sparkles, keyHint: "03" },
+  { label: "Compare", href: "/compare", icon: GitCompareArrows, keyHint: "04" },
+  { label: "Evidence", href: "/evidence", icon: ShieldCheck, keyHint: "05" },
+  { label: "Watchlist", href: "/watchlist", icon: Bell, keyHint: "06" },
 ] as const;
 
 export interface SessionApiResponse {
