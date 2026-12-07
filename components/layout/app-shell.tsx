@@ -13,15 +13,16 @@ import {
 import {
   AlertTriangle,
   ArrowRight,
+  ArrowUpRight,
   Bell,
   ChevronDown,
+  ChevronsLeft,
+  ChevronsRight,
   GitCompareArrows,
   LayoutDashboard,
   LogIn,
   LogOut,
   Moon,
-  PanelLeft,
-  PanelLeftClose,
   Search,
   ShieldCheck,
   Sparkles,
@@ -36,11 +37,11 @@ import { Input } from "@/components/ui/input";
 import type { AssetSearchResult } from "@/src/modules/assets/resolver";
 
 const NAVIGATION = [
-  { label: "Overview", href: "/", icon: LayoutDashboard },
-  { label: "Research", href: "/research", icon: Sparkles },
-  { label: "Compare", href: "/compare", icon: GitCompareArrows },
-  { label: "Evidence", href: "/evidence", icon: ShieldCheck },
-  { label: "Watchlist", href: "/watchlist", icon: Bell },
+  { label: "Overview", href: "/", icon: LayoutDashboard, keyHint: "01" },
+  { label: "Research", href: "/research", icon: Sparkles, keyHint: "02" },
+  { label: "Compare", href: "/compare", icon: GitCompareArrows, keyHint: "03" },
+  { label: "Evidence", href: "/evidence", icon: ShieldCheck, keyHint: "04" },
+  { label: "Watchlist", href: "/watchlist", icon: Bell, keyHint: "05" },
 ] as const;
 
 export interface SessionApiResponse {
@@ -102,8 +103,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { resolvedTheme, setTheme } = useTheme();
 
   const [mounted, setMounted] = useState(false);
-  // Default to compact rail on desktop so the page opens with the wide Bencho centered layout,
-  // expandable anytime from the Side button inside the sidebar itself.
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -117,11 +116,21 @@ export function AppShell({ children }: { children: ReactNode }) {
     setMounted(true);
   }, []);
 
+  // Keyboard shortcuts: Cmd/Ctrl+K for Search, "[" to toggle Sidebar, Escape to close overlays
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.isContentEditable;
+
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
+      } else if (!isTyping && e.key === "[" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        setSidebarOpen((prev) => !prev);
       } else if (e.key === "Escape") {
         setSearchOpen(false);
         setProfileOpen(false);
@@ -214,14 +223,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         />
       )}
 
-      {/* Left Collapsible Sidebar (Side toggle button lives inside the sidebar itself) */}
+      {/* Modern-Era Collapsible Sidebar with Spatial Nav Controls & Internal Rail Toggle */}
       <aside
         aria-label="Workspace sidebar"
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[var(--border-soft)] bg-[var(--sidebar-bg)] transition-all duration-200 lg:sticky lg:top-0 lg:h-screen lg:z-30 ${
-          mobileMenuOpen ? "translate-x-0 w-[236px]" : "-translate-x-full w-[236px]"
-        } lg:translate-x-0 ${sidebarOpen ? "lg:w-[232px]" : "lg:w-[60px]"}`}
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[var(--border-soft)] bg-[var(--sidebar-bg)] transition-[width,transform] duration-200 ease-out lg:sticky lg:top-0 lg:h-screen lg:z-30 ${
+          mobileMenuOpen ? "translate-x-0 w-[248px]" : "-translate-x-full w-[248px]"
+        } lg:translate-x-0 ${sidebarOpen ? "lg:w-[244px]" : "lg:w-[68px]"}`}
       >
-        {/* Brand + Internal Side Toggle Button */}
+        {/* Top Rail Header: AVT Brand + Modern Dual-Chevron Rail Button inside Sidebar */}
         <div
           className={`flex h-16 items-center border-b border-[var(--border-soft)] px-3 ${
             sidebarOpen ? "justify-between" : "lg:justify-center justify-between"
@@ -230,10 +239,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           {sidebarOpen ? (
             <Link
               href="/"
-              className="flex items-center gap-2.5 min-w-0"
-              aria-label="AVT — Ask · Verify · Trust"
+              className="flex items-center gap-2.5 min-w-0 group"
+              aria-label="AVT Ask Verify Trust"
             >
-              <span className="h-8 w-8 rounded-[10px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] inline-flex items-center justify-center shrink-0">
+              <span className="h-9 w-9 rounded-[12px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105">
                 <VerityGlyph size={17} />
               </span>
               <div className="min-w-0 leading-tight">
@@ -247,18 +256,18 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           ) : null}
 
-          {/* Desktop Side Toggle Button inside the sidebar itself */}
+          {/* Modern Rail Toggle Button inside the Sidebar Itself */}
           <button
             type="button"
             onClick={() => setSidebarOpen((prev) => !prev)}
             aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-            title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-            className="hidden lg:inline-flex h-8 w-8 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] text-[var(--muted-dark)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] items-center justify-center transition-colors cursor-pointer shrink-0"
+            title={sidebarOpen ? "Collapse sidebar ([)" : "Expand sidebar ([)"}
+            className="hidden lg:inline-flex group/rail relative h-9 w-9 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] text-[var(--muted-dark)] hover:text-[var(--ink)] hover:border-[var(--muted)] hover:bg-[var(--surface-elevated)] items-center justify-center transition-all duration-150 active:scale-95 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] cursor-pointer shrink-0"
           >
             {sidebarOpen ? (
-              <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+              <ChevronsLeft className="h-4 w-4 transition-transform duration-150 group-hover/rail:-translate-x-0.5" aria-hidden="true" />
             ) : (
-              <PanelLeft className="h-4 w-4" aria-hidden="true" />
+              <ChevronsRight className="h-4 w-4 transition-transform duration-150 group-hover/rail:translate-x-0.5" aria-hidden="true" />
             )}
           </button>
 
@@ -266,16 +275,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(false)}
-            className="lg:hidden h-8 w-8 rounded-[10px] inline-flex items-center justify-center text-[var(--muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)] border-0 bg-transparent cursor-pointer"
+            className="lg:hidden h-9 w-9 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] inline-flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
             aria-label="Close sidebar"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Sidebar Navigation */}
-        <nav className="flex-1 overflow-y-auto px-2.5 py-4 space-y-1">
-          {NAVIGATION.map(({ label, href, icon: Icon }) => {
+        {/* Modern Spatial Sidebar Navigation Buttons */}
+        <nav className="flex-1 overflow-visible px-2.5 py-4 space-y-1.5">
+          {NAVIGATION.map(({ label, href, icon: Icon, keyHint }) => {
             const isCurrent =
               href === "/" ? pathname === "/" : pathname.startsWith(href);
             return (
@@ -283,27 +292,71 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={href}
                 href={href}
                 aria-current={isCurrent ? "page" : undefined}
-                title={!sidebarOpen ? label : undefined}
-                className={`flex items-center gap-3 rounded-[12px] px-2.5 py-2.5 text-[13.5px] font-medium transition-colors ${
+                className={`group/nav relative flex items-center gap-3 rounded-[14px] px-2.5 py-2 text-[13.5px] font-medium transition-all duration-150 active:scale-[0.98] ${
                   isCurrent
-                    ? "bg-[var(--surface-elevated)] text-[var(--ink)] border border-[var(--border)]"
-                    : "text-[var(--muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)] border border-transparent"
+                    ? "bg-[var(--surface-elevated)] text-[var(--ink)] border border-[var(--border)] shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_2px_10px_rgba(0,0,0,0.12)]"
+                    : "text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface)] border border-transparent hover:border-[var(--border-soft)]"
                 } ${!sidebarOpen ? "lg:justify-center lg:px-0" : ""}`}
               >
-                <Icon className="h-[17px] w-[17px] shrink-0" aria-hidden="true" />
-                <span className={!sidebarOpen ? "lg:hidden" : ""}>{label}</span>
+                {/* Left spatial indicator pill for active route */}
+                {isCurrent && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -left-[1px] top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-[var(--ink)]"
+                  />
+                )}
+
+                {/* Tactile Icon Tile */}
+                <span
+                  className={`h-8 w-8 rounded-[10px] inline-flex items-center justify-center shrink-0 transition-all duration-150 ${
+                    isCurrent
+                      ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] shadow-sm"
+                      : "bg-[var(--surface)] border border-[var(--border-soft)] text-[var(--muted-dark)] group-hover/nav:text-[var(--ink)] group-hover/nav:border-[var(--border)] group-hover/nav:scale-105"
+                  }`}
+                >
+                  <Icon className="h-[15px] w-[15px]" aria-hidden="true" />
+                </span>
+
+                {/* Label + subtle step index when expanded */}
+                <span
+                  className={`flex-1 flex items-center justify-between min-w-0 ${
+                    !sidebarOpen ? "lg:hidden" : ""
+                  }`}
+                >
+                  <span className="truncate">{label}</span>
+                  {isCurrent ? (
+                    <ArrowUpRight className="h-3.5 w-3.5 opacity-70 shrink-0" />
+                  ) : (
+                    <span className="font-mono-num text-[10.5px] text-[var(--muted)] opacity-0 group-hover/nav:opacity-100 transition-opacity">
+                      {keyHint}
+                    </span>
+                  )}
+                </span>
+
+                {/* Floating Glass Tooltip Pill when Collapsed on Desktop */}
+                {!sidebarOpen && (
+                  <span
+                    role="tooltip"
+                    className="hidden lg:inline-flex pointer-events-none opacity-0 -translate-x-1 group-hover/nav:opacity-100 group-hover/nav:translate-x-0 transition-all duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 items-center gap-2 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[12px] font-medium text-[var(--ink)] shadow-xl"
+                  >
+                    {label}
+                    <span className="font-mono-num text-[10px] text-[var(--muted)]">
+                      {keyHint}
+                    </span>
+                  </span>
+                )}
               </Link>
             );
           })}
         </nav>
 
-        {/* Compact Quota Footer */}
+        {/* Bottom Quota & Shortcut Footer */}
         <div className="p-2.5 border-t border-[var(--border-soft)]">
           {sidebarOpen ? (
-            <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3 space-y-1.5">
+            <div className="rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-3 space-y-2">
               {authUser ? (
-                <div className="flex items-center gap-2">
-                  <DefaultAvatar size={26} chain={authUser.walletChain} />
+                <div className="flex items-center gap-2.5">
+                  <DefaultAvatar size={28} chain={authUser.walletChain} />
                   <div className="min-w-0">
                     <p className="font-mono-num text-[11.5px] font-medium text-[var(--ink)] truncate m-0">
                       {authUser.shortAddress}
@@ -321,13 +374,19 @@ export function AppShell({ children }: { children: ReactNode }) {
                       {guest.remaining}/{guest.limit} left
                     </span>
                   </div>
-                  <div className="h-1 w-full rounded-full bg-[var(--border)] overflow-hidden">
+                  <div className="h-1.5 w-full rounded-full bg-[var(--surface-elevated)] overflow-hidden">
                     <div
                       className="h-full rounded-full bg-[var(--ink)] transition-all"
                       style={{
                         width: `${Math.min(100, (guest.used / Math.max(1, guest.limit)) * 100)}%`,
                       }}
                     />
+                  </div>
+                  <div className="flex items-center justify-between text-[10.5px] text-[var(--muted)] pt-0.5">
+                    <span>Toggle rail</span>
+                    <kbd className="font-mono-num rounded-[5px] border border-[var(--border)] px-1.5 py-0.5 text-[10px]">
+                      [
+                    </kbd>
                   </div>
                 </>
               )}
@@ -339,7 +398,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   ? `${authUser.walletChain}: ${authUser.shortAddress}`
                   : `Guest trial: ${guest.remaining}/${guest.limit} left`
               }
-              className="hidden lg:flex items-center justify-center py-1 font-mono-num text-[10.5px] font-medium text-[var(--muted)]"
+              className="hidden lg:flex items-center justify-center py-1.5 rounded-[10px] border border-[var(--border-soft)] bg-[var(--surface)] font-mono-num text-[10.5px] font-medium text-[var(--muted)]"
             >
               {authUser ? authUser.walletChain.slice(0, 3) : `${guest.remaining}/3`}
             </div>
@@ -349,10 +408,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Top Announcement Strip (matching Bencho reference top bar) */}
+        {/* Top Announcement Strip */}
         <div className="border-b border-[var(--border-soft)] bg-[var(--surface)]/70">
           <div className="wrap h-9 flex items-center justify-center gap-2.5 text-[12px] text-[var(--muted)]">
-            <span className="font-medium text-[var(--ink)]">AVT</span>
+            <span className="font-semibold text-[var(--ink)]">AVT</span>
             <span>Ask · Verify · Trust</span>
             <span className="rounded-[6px] border border-[var(--border)] bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono-num text-[10.5px] text-[var(--ink)]">
               {isLiveCmc ? "LIVE CMC" : "DEMO"}
@@ -367,7 +426,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        {/* Sticky Main Header (exact Bencho composition: Logo + Nav Links left · Search pill + Wallet Hover Icon + Theme + Avatar + Primary White Pill CTA right) */}
+        {/* Sticky Main Header */}
         <header className="sticky top-0 z-30 h-16 border-b border-[var(--border-soft)] bg-[var(--header-bg)] backdrop-blur-md">
           <div className="wrap h-full flex items-center justify-between gap-4">
             {/* Left: Mobile drawer trigger + Logo + Horizontal Skiper40 Nav Links */}
@@ -378,13 +437,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-label="Open sidebar"
                 className="lg:hidden h-9 w-9 rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] inline-flex items-center justify-center cursor-pointer shrink-0"
               >
-                <PanelLeft className="h-4 w-4" aria-hidden="true" />
+                <ChevronsRight className="h-4 w-4" aria-hidden="true" />
               </button>
 
               <Link
                 href="/"
                 className="flex items-center gap-2 shrink-0"
-                aria-label="AVT — Ask · Verify · Trust"
+                aria-label="AVT Ask Verify Trust"
               >
                 <span className="h-8 w-8 rounded-[10px] bg-[var(--surface-elevated)] border border-[var(--border)] text-[var(--ink)] inline-flex items-center justify-center">
                   <VerityGlyph size={17} />
@@ -415,9 +474,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               </nav>
             </div>
 
-            {/* Right Controls: Search Pill · Wallet Hover Icon · Theme Toggle · Profile Avatar · White Primary Pill CTA */}
+            {/* Right Controls: Search Pill · Wallet Hover Icon · Theme Toggle · Profile Avatar · White Pill CTA */}
             <div className="flex items-center gap-2 shrink-0">
-              {/* Pill Search Button (matching screenshot) */}
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
@@ -433,7 +491,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </kbd>
               </button>
 
-              {/* Wallet Icon Button (hover shows Connect EVM & Solana Wallets) */}
+              {/* Wallet Icon Button (hover shows Connect Both EVM & Solana Wallets) */}
               <div className="relative group">
                 <Link
                   href="/login"
@@ -449,7 +507,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                   )}
                 </Link>
 
-                {/* Hover / Focus Popover showing both EVM & Solana */}
                 <div className="pointer-events-none opacity-0 translate-y-1 group-hover:pointer-events-auto group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-150 absolute right-0 top-full pt-2 w-64 z-50">
                   <div className="rounded-[18px] border border-[var(--border)] bg-[var(--surface)] shadow-2xl p-3 space-y-1.5">
                     <div className="px-2 pb-2 border-b border-[var(--border-soft)]">
@@ -515,7 +572,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 )}
               </button>
 
-              {/* Profile Icon Dropdown with Default Avatar */}
+              {/* Profile Avatar Dropdown */}
               <div className="relative" ref={profileRef}>
                 <button
                   type="button"
@@ -595,7 +652,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 )}
               </div>
 
-              {/* Crisp Primary Pill CTA matching "Get Pro ▾" on right of screenshot */}
+              {/* Primary Pill CTA */}
               <Link
                 href="/research"
                 className="hidden sm:inline-flex items-center h-9 rounded-full bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] text-[13px] font-semibold overflow-hidden hover:opacity-90 transition-opacity"
@@ -620,7 +677,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <span className="identity-mark">
                   <VerityGlyph size={15} />
                 </span>
-                AVT — Ask · Verify · Trust
+                <span>
+                  AVT <span className="text-[var(--muted)] font-normal text-[14px] ml-1.5">Ask · Verify · Trust</span>
+                </span>
               </Link>
               <p className="intro">
                 Ask market questions, verify every figure against timestamped
@@ -679,7 +738,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 ref={searchInputRef}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search BTC, Ethereum, SOL, or CoinMarketCap ID…"
+                placeholder="Search BTC, Ethereum, HYPE, SOL, or CoinMarketCap ID…"
                 className="border-0 bg-transparent shadow-none focus-visible:ring-0 px-0 min-h-[36px]"
               />
               <Button
@@ -704,8 +763,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                     {[
                       { label: "Bitcoin (BTC)", href: "/assets/1" },
                       { label: "Ethereum (ETH)", href: "/assets/1027" },
+                      { label: "Hyperliquid (HYPE)", href: "/assets/32196" },
                       { label: "Solana (SOL)", href: "/assets/5426" },
-                      { label: "Compare Assets", href: "/compare" },
                       { label: "AI Research", href: "/research" },
                     ].map((item) => (
                       <Link

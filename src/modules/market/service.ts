@@ -17,6 +17,7 @@ import type {
 export interface MarketOverviewPayload {
   global: GlobalMarketSnapshot;
   highlights: AssetQuote[];
+  bubbleTokens: AssetQuote[];
   topGainers: AssetQuote[];
   topLosers: AssetQuote[];
   dataMode: DataMode;
@@ -26,29 +27,100 @@ export interface MarketOverviewPayload {
   };
 }
 
+const STABLECOIN_SYMBOLS = new Set([
+  "USDT",
+  "USDC",
+  "DAI",
+  "USDE",
+  "FDUSD",
+  "PYUSD",
+  "TUSD",
+  "USDD",
+  "USDS",
+  "BUSD",
+  "RLUSD",
+  "USD1",
+  "USDG",
+  "FRAX",
+  "CRVUSD",
+  "GUSD",
+  "USDP",
+  "EURC",
+]);
+
+const HYPE_CMC_ID = 32196;
+
+function isStablecoin(asset: AssetQuote): boolean {
+  return STABLECOIN_SYMBOLS.has(asset.symbol.toUpperCase());
+}
+
 export async function getMarketOverview(
   ctx?: CmcCallContext
 ): Promise<MarketOverviewPayload> {
+  // Fetch top 100 liquid assets by market cap (1 CMC credit) so Top 5 24h Gainers / Decliners
+  // reflect true market-wide pumps & dumps and major MC tokens (including HYPE) are covered.
   const [globalRes, listingsRes] = await Promise.all([
     fetchCmcGlobalMetrics(ctx),
-    fetchCmcMarketListings({ start: 1, limit: 20 }, ctx),
+    fetchCmcMarketListings({ start: 1, limit: 100 }, ctx),
   ]);
 
-  const sortedBy24h = [...listingsRes.data].sort(
-    (a, b) => (b.percentChange24h ?? -999) - (a.percentChange24h ?? -999)
+  const nonStableListings = listingsRes.data.filter((a) => !isStablecoin(a));
+
+  // Top 5 that pumped the most in the last 24h (highest positive % first)
+  const topGainers = [...nonStableListings]
+    .filter((a) => a.percentChange24h !== null && a.percentChange24h > 0)
+    .sort((a, b) => (b.percentChange24h ?? 0) - (a.percentChange24h ?? 0))
+    .slice(0, 5);
+
+  // Top 5 that dumped the most in the last 24h (steepest negative % first)
+  const topLosers = [...nonStableListings]
+    .filter((a) => a.percentChange24h !== null && a.percentChange24h < 0)
+    .sort((a, b) => (a.percentChange24h ?? 0) - (b.percentChange24h ?? 0))
+    .slice(0, 5);
+
+  // Build Market Bubbles set: BTC, ETH, HYPE + top largest non-stablecoin tokens by market cap
+  const sortedByMc = [...nonStableListings].sort(
+    (a, b) => Number(b.marketCapUsd ?? 0) - Number(a.marketCapUsd ?? 0)
   );
 
-  const topGainers = sortedBy24h
-    .filter((a) => (a.percentChange24h ?? 0) > 0)
-    .slice(0, 4);
-  const topLosers = [...sortedBy24h]
-    .reverse()
-    .filter((a) => (a.percentChange24h ?? 0) < 0)
-    .slice(0, 4);
+  let hypeQuote =
+    sortedByMc.find(
+      (a) => a.cmcId === HYPE_CMC_ID || a.symbol.toUpperCase() === "HYPE"
+    ) ?? null;
+
+  if (!hypeQuote) {
+    try {
+      const hypeRes = await fetchCmcLatestQuotes([HYPE_CMC_ID], ctx);
+      hypeQuote = hypeRes.data[0] ?? null;
+    } catch {
+      hypeQuote = null;
+    }
+  }
+
+  const bubbleMap = new Map<number, AssetQuote>();
+  // Anchor BTC, ETH, HYPE first, then fill with largest MC tokens up to 9 bubbles
+  const btc = sortedByMc.find((a) => a.cmcId === 1 || a.symbol === "BTC");
+  const eth = sortedByMc.find((a) => a.cmcId === 1027 || a.symbol === "ETH");
+  if (btc) bubbleMap.set(btc.cmcId, btc);
+  if (eth) bubbleMap.set(eth.cmcId, eth);
+  if (hypeQuote) bubbleMap.set(hypeQuote.cmcId, hypeQuote);
+
+  for (const token of sortedByMc) {
+    if (bubbleMap.size >= 9) break;
+    if (!bubbleMap.has(token.cmcId)) {
+      bubbleMap.set(token.cmcId, token);
+    }
+  }
+
+  // Sort final bubble list by market cap descending (keeps sizing proportions intuitive)
+  const bubbleTokens = Array.from(bubbleMap.values()).sort(
+    (a, b) => Number(b.marketCapUsd ?? 0) - Number(a.marketCapUsd ?? 0)
+  );
 
   return {
     global: globalRes.data,
-    highlights: listingsRes.data.slice(0, 10),
+    highlights: listingsRes.data.slice(0, 12),
+    bubbleTokens,
     topGainers,
     topLosers,
     dataMode: globalRes.meta.dataMode,

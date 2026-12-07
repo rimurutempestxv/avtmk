@@ -438,12 +438,51 @@ textarea:focus-visible {
   }
 }
 
+@keyframes avt-bubble-float {
+  0%, 100% {
+    transform: translate(-50%, -50%) translateY(0px);
+  }
+  50% {
+    transform: translate(-50%, -50%) translateY(-4px);
+  }
+}
+
+.avt-bubble-float {
+  animation-name: avt-bubble-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes avt-radar-pulse {
+  0% {
+    transform: scale(0.86);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.avt-radar-ring {
+  animation: avt-radar-pulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.avt-radar-ring-delayed {
+  animation: avt-radar-pulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) 1.4s infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   * {
     transition: none !important;
+    animation: none !important;
   }
 }
 

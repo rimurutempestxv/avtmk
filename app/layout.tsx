@@ -29,7 +29,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AVT — Ask · Verify · Trust",
+  title: "AVT | Ask · Verify · Trust",
   description:
     "AVT (Ask · Verify · Trust) — Live CoinMarketCap market intelligence with verifiable source timestamps, formulas, and Web3 wallet accounting.",
 };
