@@ -42,6 +42,7 @@ import { ResearchButton } from "@/components/ui/avt-action-buttons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TokenLogo } from "@/components/ui/token-logo";
+import { VeraVoiceDock } from "@/components/voice/vera-voice-dock";
 import type { AssetSearchResult } from "@/src/modules/assets/resolver";
 
 const NAVIGATION = [
@@ -877,6 +878,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
+      {/* Global Floating Talk to VERA Voice Studio */}
+      <VeraVoiceDock />
     </div>
   );
 }

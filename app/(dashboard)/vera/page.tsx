@@ -29,6 +29,7 @@ import { MagicCard } from "@/components/ui/magic-card";
 import { DataModeBadge } from "@/components/ui/status-badges";
 import { ThinkingLoader } from "@/components/ui/thinking-loader";
 import { TokenLogo } from "@/components/ui/token-logo";
+import { ListenButton } from "@/components/voice/listen-button";
 import type {
   SectorRegime,
   VeraAssetSignal,
@@ -524,15 +525,24 @@ export default function VeraPage() {
                   {vera.marketRegime.summary}
                 </p>
               </div>
-              <ResearchButton
-                href={`/research?q=${encodeURIComponent(
-                  "Give me a simple, beginner-friendly VERA market summary: which crypto groups are rising together, where is quiet buying happening, and which coins have the best backing right now?"
-                )}`}
-                size="md"
-                className="shrink-0"
-              >
-                Explain it to me
-              </ResearchButton>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <ListenButton
+                  text={`${vera.marketRegime.summary} ${
+                    vera.fearAndGreed
+                      ? `Crypto mood is at ${vera.fearAndGreed.value} out of 100, which is ${vera.fearAndGreed.classification}.`
+                      : ""
+                  }`}
+                  label="Hear briefing"
+                />
+                <ResearchButton
+                  href={`/research?q=${encodeURIComponent(
+                    "Give me a simple, beginner-friendly VERA market summary: which crypto groups are rising together, where is quiet buying happening, and which coins have the best backing right now?"
+                  )}`}
+                  size="md"
+                >
+                  Explain it to me
+                </ResearchButton>
+              </div>
             </div>
 
             {/* Official CoinMarketCap Fear & Greed Mood Gauge */}

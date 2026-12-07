@@ -31,6 +31,7 @@ import {
   StageTimeline,
 } from "@/components/ui/status-badges";
 import { ThinkingLoader } from "@/components/ui/thinking-loader";
+import { ListenButton } from "@/components/voice/listen-button";
 import type {
   ResearchFindingOutput,
   ResearchReportResponse,
@@ -401,10 +402,16 @@ function ResearchWorkbench() {
                     </div>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <p className="text-[12px] font-medium text-[var(--muted)] m-0">
-                      Quick summary
-                    </p>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[12px] font-medium text-[var(--muted)] m-0">
+                        Quick summary
+                      </p>
+                      <ListenButton
+                        text={activeReport.executiveSummary ?? ""}
+                        label="Listen"
+                      />
+                    </div>
                     <p className="text-[15px] leading-[1.65] text-[var(--ink)] m-0">
                       {activeReport.executiveSummary}
                     </p>
