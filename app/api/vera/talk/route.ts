@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { getSessionFromRequest } from "@/src/modules/auth/service";
 import { runVeraConversationTurn } from "@/src/modules/vera/voice";
 import { AppError, toErrorResponse } from "@/src/shared/errors";
 
@@ -23,6 +24,7 @@ const talkBodySchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    const session = getSessionFromRequest(request);
     const raw = await request.json().catch(() => null);
     const parsed = talkBodySchema.safeParse(raw);
     if (!parsed.success) {
@@ -32,7 +34,10 @@ export async function POST(request: Request) {
       });
     }
 
-    const result = await runVeraConversationTurn(parsed.data);
+    const result = await runVeraConversationTurn({
+      ...parsed.data,
+      userId: session?.userId,
+    });
     return NextResponse.json({ success: true, data: result });
   } catch (err) {
     return toErrorResponse(err);

@@ -23,6 +23,7 @@ import { Compass } from "@/components/animate-ui/icons/compass";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { FearGreedGauge } from "@/components/charts/fear-greed-gauge";
 import { MarketBubbles } from "@/components/charts/market-bubbles";
+import { DailyBriefingCard } from "@/components/voice/daily-briefing-card";
 import { AnimatedDotField } from "@/components/ui/animated-dot-field";
 import {
   CompareButton,
@@ -787,6 +788,9 @@ export default function OverviewPage() {
                 </div>
               </MagicCard>
             </section>
+
+            {/* 30-Second Daily Voice Market Briefing */}
+            <DailyBriefingCard />
 
             {/* Official CoinMarketCap Crypto Fear & Greed Mood Gauge */}
             {overview.fearAndGreed && (

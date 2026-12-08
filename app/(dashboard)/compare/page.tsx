@@ -1,7 +1,8 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { AlertTriangle, Loader2, Plus, X } from "lucide-react";
 import { NormalizedComparisonChart } from "@/components/charts/normalized-comparison-chart";
 import { VerityGlyph } from "@/components/layout/app-shell";
@@ -30,10 +31,56 @@ const DEFAULT_SELECTED: AssetIdentity[] = [
   { cmcId: 5426, name: "Solana", symbol: "SOL", slug: "solana", rank: 4, isActive: true },
 ];
 
-export default function ComparePage() {
+function CompareWorkbench() {
+  const searchParams = useSearchParams();
   const [selected, setSelected] = useState<AssetIdentity[]>(DEFAULT_SELECTED);
   const [periodDays, setPeriodDays] = useState<number>(30);
   const [searchTerm, setSearchTerm] = useState("");
+
+  // Support deep links from VERA Autopilot (e.g. /compare?ids=1,1027,32196&days=90)
+  const idsParam = searchParams.get("ids");
+  const daysParam = searchParams.get("days");
+  useEffect(() => {
+    if (daysParam) {
+      const parsedDays = Number(daysParam);
+      if (PERIOD_OPTIONS.includes(parsedDays)) {
+        setPeriodDays(parsedDays);
+      }
+    }
+    if (!idsParam) return;
+    const ids = idsParam
+      .split(",")
+      .map((s) => Number(s.trim()))
+      .filter((n) => Number.isInteger(n) && n > 0)
+      .slice(0, 5);
+    if (ids.length < 2) return;
+
+    let cancelled = false;
+    void Promise.all(
+      ids.map(async (id) => {
+        try {
+          const res = await fetch(`/api/assets/${id}`);
+          const json = await res.json();
+          if (res.ok && json?.data?.asset) {
+            return json.data.asset as AssetIdentity;
+          }
+        } catch {
+          // ignore individual lookup error
+        }
+        return null;
+      })
+    ).then((resolved) => {
+      if (cancelled) return;
+      const valid = resolved.filter((a): a is AssetIdentity => Boolean(a));
+      if (valid.length >= 2) {
+        setSelected(valid);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [idsParam, daysParam]);
 
   const searchQuery = useQuery<{ success: boolean; data: AssetSearchResult }>({
     queryKey: ["compare-asset-search", searchTerm],
@@ -368,5 +415,19 @@ export default function ComparePage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function ComparePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="wrap hero text-[15px] text-[var(--muted)]">
+          Loading comparison workbench...
+        </div>
+      }
+    >
+      <CompareWorkbench />
+    </Suspense>
   );
 }

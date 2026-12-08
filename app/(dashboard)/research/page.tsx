@@ -31,6 +31,7 @@ import {
   StageTimeline,
 } from "@/components/ui/status-badges";
 import { ThinkingLoader } from "@/components/ui/thinking-loader";
+import { ShareProofCard } from "@/components/research/share-proof-card";
 import { ListenButton } from "@/components/voice/listen-button";
 import type {
   ResearchFindingOutput,
@@ -380,14 +381,17 @@ function ResearchWorkbench() {
               <MagicCard>
                 <div className="p-6 space-y-5">
                   <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[var(--border-soft)]">
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <DataModeBadge mode={activeReport.dataMode} />
-                        <ThinkingLoader
-                          done
-                          doneLabel="Verified & saved"
-                          size="sm"
-                        />
+                    <div className="space-y-2 flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <DataModeBadge mode={activeReport.dataMode} />
+                          <ThinkingLoader
+                            done
+                            doneLabel="Verified & saved"
+                            size="sm"
+                          />
+                        </div>
+                        <ShareProofCard report={activeReport} />
                       </div>
                       <h2 className="font-display text-[22px] font-semibold tracking-[-0.02em] text-[var(--ink)] m-0">
                         {activeReport.question}

@@ -2,8 +2,8 @@
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useParams, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -15,6 +15,7 @@ import {
   Globe,
   ShieldCheck,
 } from "lucide-react";
+import { CoinRiskXrayCard } from "@/components/assets/coin-risk-xray";
 import { AssetPriceChart } from "@/components/charts/asset-price-chart";
 import {
   CompareButton,
@@ -35,9 +36,12 @@ import type {
   HistoricalQuotePoint,
 } from "@/src/shared/types";
 
-export default function AssetDetailPage() {
+function AssetDetailContent() {
   const params = useParams<{ cmcId: string }>();
+  const searchParams = useSearchParams();
   const cmcId = Number(params.cmcId);
+  const initialChartMode =
+    searchParams.get("mode") === "trader" ? "trader" : "simple";
   const [days, setDays] = useState(30);
   const [addedWatchlist, setAddedWatchlist] = useState(false);
   const [copiedAddr, setCopiedAddr] = useState<string | null>(null);
@@ -261,6 +265,7 @@ export default function AssetDetailPage() {
                 cmcId={detail.asset.cmcId}
                 points={historyQuery.data.data.points}
                 days={days}
+                initialMode={initialChartMode}
                 onDaysChange={setDays}
                 onRefresh={async () => {
                   await Promise.all([
@@ -271,6 +276,13 @@ export default function AssetDetailPage() {
                 dataMode={detail.quote.dataMode}
               />
             )}
+
+            {/* 5-Check Beginner Coin Safety & Risk X-Ray */}
+            <CoinRiskXrayCard
+              quote={detail.quote}
+              info={detail.info}
+              points={historyQuery.data?.data?.points}
+            />
 
             {/* Official Coin Profile, Safety Links & Contract Checker (/v2/cryptocurrency/info) */}
             {detail.info && (
@@ -457,5 +469,19 @@ export default function AssetDetailPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function AssetDetailPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="wrap hero text-[15px] text-[var(--muted)]">
+          Loading live coin data...
+        </div>
+      }
+    >
+      <AssetDetailContent />
+    </Suspense>
   );
 }

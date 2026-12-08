@@ -1,8 +1,11 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  ArrowUpRight,
   AudioLines,
   Loader2,
   Mic,
@@ -13,11 +16,20 @@ import {
   Volume2,
   VolumeX,
   X,
+  Zap,
 } from "lucide-react";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { SmoothInput } from "@/components/ui/smooth-input";
 
 type VoiceOption = "Kore" | "Aoede" | "Zephyr" | "Puck";
+
+interface VoiceActionChip {
+  type: string;
+  label: string;
+  href?: string;
+  executedOnServer?: boolean;
+  invalidateQueries?: string[];
+}
 
 interface VoiceMessage {
   id: string;
@@ -26,6 +38,7 @@ interface VoiceMessage {
   audioBase64?: string | null;
   audioMimeType?: string | null;
   contextSummary?: string;
+  action?: VoiceActionChip | null;
 }
 
 interface SpeechRecognitionEventLike {
@@ -54,10 +67,10 @@ const VOICE_OPTIONS: Array<{ id: VoiceOption; label: string }> = [
 ];
 
 const VOICE_STARTERS = [
+  "Open Solana's Trader chart",
+  "Compare BTC, ETH, and HYPE",
   "Explain what I am looking at on this page",
-  "Give me today's market briefing",
   "What do market cap and volume mean?",
-  "Explain SMA 7 and candlesticks simply",
 ];
 
 function base64ToBlobUrl(base64: string, mimeType: string): string {
@@ -72,6 +85,8 @@ function base64ToBlobUrl(base64: string, mimeType: string): string {
 
 export function VeraVoiceDock() {
   const pathname = usePathname();
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [voice, setVoice] = useState<VoiceOption>("Kore");
   const [autoSpeak, setAutoSpeak] = useState(true);
@@ -280,6 +295,7 @@ export function VeraVoiceDock() {
           audioBase64: string | null;
           audioMimeType: string | null;
           contextSummary?: string;
+          action?: VoiceActionChip | null;
         };
 
         const veraTurn: VoiceMessage = {
@@ -289,8 +305,24 @@ export function VeraVoiceDock() {
           audioBase64: data.audioBase64,
           audioMimeType: data.audioMimeType,
           contextSummary: data.contextSummary,
+          action: data.action ?? null,
         };
         setMessages((prev) => [...prev, veraTurn]);
+
+        // Execute VERA Autopilot actions (cache invalidations & live navigation)
+        if (data.action) {
+          for (const key of data.action.invalidateQueries ?? []) {
+            void queryClient.invalidateQueries({ queryKey: [key] });
+          }
+          if (
+            data.action.href &&
+            (data.action.type === "NAVIGATE" ||
+              data.action.type === "OPEN_COMPARE" ||
+              data.action.type === "RUN_RESEARCH")
+          ) {
+            router.push(data.action.href);
+          }
+        }
 
         if (autoSpeak) {
           playAudioPayload(data.audioBase64, data.audioMimeType, data.replyText);
@@ -303,7 +335,7 @@ export function VeraVoiceDock() {
         setIsThinking(false);
       }
     },
-    [autoSpeak, isThinking, pathname, playAudioPayload, stopAudio, voice]
+    [autoSpeak, isThinking, pathname, playAudioPayload, queryClient, router, stopAudio, voice]
   );
 
   const toggleMic = () => {
@@ -545,6 +577,25 @@ export function VeraVoiceDock() {
                   }`}
                 >
                   <p className="m-0">{msg.text}</p>
+                  {msg.action && (
+                    <div className="mt-2">
+                      {msg.action.href ? (
+                        <Link
+                          href={msg.action.href}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/12 px-2.5 py-1 text-[11.5px] font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20"
+                        >
+                          <Zap className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          <span>{msg.action.label}</span>
+                          <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        </Link>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/12 px-2.5 py-1 text-[11.5px] font-semibold text-emerald-700 dark:text-emerald-300">
+                          <Zap className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          {msg.action.label}
+                        </span>
+                      )}
+                    </div>
+                  )}
                   {msg.role === "vera" && msg.id !== "welcome" && (
                     <div className="mt-2 pt-1.5 border-t border-[var(--border-soft)] flex items-center justify-between gap-2 text-[11px] text-[var(--muted)]">
                       <span className="truncate">{msg.contextSummary ?? "Live CMC"}</span>

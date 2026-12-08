@@ -97,6 +97,7 @@ export function AssetPriceChart({
   onDaysChange,
   onRefresh,
   dataMode,
+  initialMode = "simple",
   resistance = 50,
   threshold = 58,
   spin = 50,
@@ -111,6 +112,7 @@ export function AssetPriceChart({
   onDaysChange?: (days: number) => void;
   onRefresh?: () => Promise<unknown> | void;
   dataMode: DataMode;
+  initialMode?: ChartMode;
   resistance?: number;
   threshold?: number;
   spin?: number;
@@ -126,7 +128,10 @@ export function AssetPriceChart({
   } | null>(null);
   const off = useRef(0);
 
-  const [mode, setMode] = useState<ChartMode>("simple");
+  const [mode, setMode] = useState<ChartMode>(initialMode);
+  useEffect(() => {
+    setMode(initialMode);
+  }, [initialMode]);
   const [showSma7, setShowSma7] = useState(true);
   const [showSma20, setShowSma20] = useState(true);
   const [showLevels, setShowLevels] = useState(true);
