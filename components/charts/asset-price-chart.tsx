@@ -3,7 +3,6 @@
 import type React from "react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { TokenLogo } from "@/components/ui/token-logo";
-import { formatUsdCompact } from "@/components/ui/format";
 import {
   clamp,
   curve,
@@ -17,6 +16,10 @@ import {
   useGooScale,
   zoomOf,
 } from "@/components/charts/elastic-curve";
+import {
+  TradingViewTraderChart,
+  type TraderOhlcvBar,
+} from "@/components/charts/tradingview-trader-chart";
 import type { DataMode, HistoricalQuotePoint } from "@/src/shared/types";
 
 const DOTS = 6;
@@ -36,17 +39,6 @@ const PERIOD_WINDOWS = [
 
 type ChartMode = "simple" | "trader";
 
-interface TraderCandle {
-  timestamp: string;
-  open: number;
-  high: number;
-  low: number;
-  close: number;
-  volume: number;
-  sma7: number | null;
-  sma20: number | null;
-}
-
 function computeSma(values: number[], period: number): Array<number | null> {
   return values.map((_, idx) => {
     if (idx < period - 1) return null;
@@ -56,6 +48,24 @@ function computeSma(values: number[], period: number): Array<number | null> {
     }
     return sum / period;
   });
+}
+
+function computeEma(values: number[], period: number): Array<number | null> {
+  if (values.length < period) return values.map(() => null);
+  const k = 2 / (period + 1);
+  const out: Array<number | null> = Array(values.length).fill(null);
+  let seed = 0;
+  for (let i = 0; i < period; i++) {
+    seed += values[i] ?? 0;
+  }
+  let prev = seed / period;
+  out[period - 1] = prev;
+  for (let i = period; i < values.length; i++) {
+    const curr = values[i] ?? prev;
+    prev = curr * k + prev * (1 - k);
+    out[i] = prev;
+  }
+  return out;
 }
 
 function computeMaxDrawdownPct(values: number[]): number {
@@ -132,11 +142,10 @@ export function AssetPriceChart({
   useEffect(() => {
     setMode(initialMode);
   }, [initialMode]);
-  const [showSma7, setShowSma7] = useState(true);
-  const [showSma20, setShowSma20] = useState(true);
-  const [showLevels, setShowLevels] = useState(true);
-  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
+  const [traderHoverBar, setTraderHoverBar] = useState<TraderOhlcvBar | null>(
+    null
+  );
   const [raw, setRaw] = useState(0);
   const [phase, setPhase] = useState<"idle" | "hold" | "work">("idle");
   const [scrub, setScrub] = useState<number | null>(null);
@@ -193,12 +202,13 @@ export function AssetPriceChart({
     return ["", ""];
   }, [validPoints]);
 
-  // Trader candles + technical indicators (SMA 7, SMA 20, High/Low, Drawdown, Volatility)
+  // Trader OHLCV bars + technical indicators (SMA 7, SMA 20, EMA 50, Drawdown, Volatility)
   const traderData = useMemo(() => {
     const closes = series;
     const sma7 = computeSma(closes, 7);
     const sma20 = computeSma(closes, 20);
-    const candles: TraderCandle[] = closes.map((close, idx) => {
+    const ema50 = computeEma(closes, 50);
+    const bars: TraderOhlcvBar[] = closes.map((close, idx) => {
       const vp = validPoints[idx];
       const open =
         vp?.open ?? (idx > 0 ? (closes[idx - 1] ?? close) : close);
@@ -209,25 +219,29 @@ export function AssetPriceChart({
       return {
         timestamp: timestamps[idx] ?? "",
         open,
-        high: vp?.high !== null && vp?.high !== undefined ? Math.max(vp.high, bodyMax) : bodyMax + wickPad,
-        low: vp?.low !== null && vp?.low !== undefined ? Math.min(vp.low, bodyMin) : Math.max(0, bodyMin - wickPad),
+        high:
+          vp?.high !== null && vp?.high !== undefined
+            ? Math.max(vp.high, bodyMax)
+            : bodyMax + wickPad,
+        low:
+          vp?.low !== null && vp?.low !== undefined
+            ? Math.min(vp.low, bodyMin)
+            : Math.max(0, bodyMin - wickPad),
         close,
         volume: vp?.volume ?? 0,
         sma7: sma7[idx] ?? null,
         sma20: sma20[idx] ?? null,
+        ema50: ema50[idx] ?? null,
       };
     });
 
-    const maxHigh = Math.max(...candles.map((x) => x.high), 1e-9);
-    const minLow = Math.min(...candles.map((x) => x.low));
-    const maxVol = Math.max(...candles.map((x) => x.volume), 0);
     const maxDrawdown = computeMaxDrawdownPct(closes);
     const annVol = computeAnnualizedVolPct(closes);
 
-    return { candles, maxHigh, minLow, maxVol, maxDrawdown, annVol };
+    return { bars, maxDrawdown, annVol };
   }, [series, timestamps, validPoints]);
 
-  // Pull-to-refresh rubber saturation + spring rebound
+  // Pull-to-refresh rubber saturation + spring rebound (Simple mode)
   const R = 700 - (resistance / 100) * 380;
   const drawn = (R * raw) / (R + raw);
   const target = phase === "work" ? threshold : phase === "hold" ? drawn : 0;
@@ -239,15 +253,15 @@ export function AssetPriceChart({
   const p = clamp(at / threshold, 0, 1);
   const armed = p >= 1;
 
-  // Continuous reading along the curve
+  // Continuous reading along the curve or synced from TradingView crosshair
   const last = Math.max(1, series.length - 1);
-  const shown =
-    mode === "trader" && hoverIdx !== null
-      ? clamp(hoverIdx, 0, last)
-      : (scrub ?? last);
+  const shown = scrub ?? last;
   const lo = Math.floor(shown);
   const hi = Math.min(last, Math.ceil(shown));
-  const value = mix(series[lo] ?? 0, series[hi] ?? 0, shown - lo);
+  const value =
+    mode === "trader" && traderHoverBar
+      ? traderHoverBar.close
+      : mix(series[lo] ?? 0, series[hi] ?? 0, shown - lo);
   const startPrice = series[0] ?? 0;
   const change = value - startPrice;
   const up = change >= 0;
@@ -258,13 +272,13 @@ export function AssetPriceChart({
   const goal = useMemo(
     () => ({
       pts: Array.from({ length: MORPH }, (_, i) =>
-        c.at((i / (MORPH - 1)) * last),
+        c.at((i / (MORPH - 1)) * last)
       ),
       value,
       change,
       pct,
     }),
-    [c, last, value, change, pct],
+    [c, last, value, change, pct]
   );
 
   const seriesKey = `${days}:${series.length}:${series[0]?.toFixed(4)}:${series[last]?.toFixed(4)}:${refreshTick}`;
@@ -315,11 +329,11 @@ export function AssetPriceChart({
 
   const [whole, cents] = splitCryptoMoney(show.value);
 
-  // Pull-to-refresh pointer handlers
+  // Pull-to-refresh pointer handlers (Simple mode only so TradingView pan works smoothly)
   const triggerRefresh = () => {
     setPhase("work");
     setScrub(null);
-    setHoverIdx(null);
+    setTraderHoverBar(null);
     window.clearTimeout(off.current);
     const maybePromise = onRefresh?.();
     const minWait = new Promise((resolve) => {
@@ -373,21 +387,11 @@ export function AssetPriceChart({
     else setPhase("idle");
   };
 
-  // Continuous pointer scrub along simple plot
   const onScrub = (e: React.PointerEvent) => {
     if (grab.current?.on || phase === "work") return;
     const r = e.currentTarget.getBoundingClientRect();
     const t = clamp((e.clientX - r.left) / (r.width || 1), 0, 1);
     setScrub(t * last);
-  };
-
-  // Trader crosshair scrub
-  const onTraderMove = (e: React.PointerEvent) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    const usableW = Math.max(1, r.width);
-    const t = clamp((e.clientX - r.left) / usableW, 0, 1);
-    const idx = Math.round(t * (traderData.candles.length - 1));
-    setHoverIdx(clamp(idx, 0, traderData.candles.length - 1));
   };
 
   const n = Math.max(3, Math.min(10, Math.round(dots)));
@@ -399,68 +403,24 @@ export function AssetPriceChart({
 
   const activeWinIndex = Math.max(
     0,
-    PERIOD_WINDOWS.findIndex((w) => w.days === days),
+    PERIOD_WINDOWS.findIndex((w) => w.days === days)
   );
   const activeSpanLabel =
     PERIOD_WINDOWS[activeWinIndex]?.span ?? `past ${days} days`;
   const isInspecting =
-    mode === "simple" ? scrub !== null : hoverIdx !== null;
-  const scrubDate = formatScrubDate(timestamps[Math.round(shown)]);
+    mode === "simple" ? scrub !== null : traderHoverBar !== null;
+  const scrubDate =
+    mode === "trader" && traderHoverBar
+      ? formatScrubDate(traderHoverBar.timestamp)
+      : formatScrubDate(timestamps[Math.round(shown)]);
 
-  const periodHigh = Math.max(...series);
-  const periodLow = Math.min(...series);
-  const activeCandle =
-    traderData.candles[hoverIdx ?? traderData.candles.length - 1] ??
-    traderData.candles[0];
-
-  // Trader SVG geometry (viewBox 0 0 720 260)
-  const svgW = 720;
-  const priceTop = 16;
-  const priceH = traderData.maxVol > 0 ? 176 : 226;
-  const volTop = 204;
-  const volH = 44;
-  const chartLeft = 8;
-  const chartRight = 640;
-  const chartW = chartRight - chartLeft;
-  const ySpan = traderData.maxHigh - traderData.minLow || 1;
-  const yOfPrice = (price: number) =>
-    priceTop + (1 - (price - traderData.minLow) / ySpan) * priceH;
-  const xOfIndex = (idx: number) =>
-    traderData.candles.length <= 1
-      ? chartLeft + chartW / 2
-      : chartLeft + (idx / (traderData.candles.length - 1)) * chartW;
-
-  const sma7Path = useMemo(() => {
-    let d = "";
-    traderData.candles.forEach((cItem, i) => {
-      if (cItem.sma7 === null) return;
-      const x = xOfIndex(i);
-      const y = yOfPrice(cItem.sma7);
-      d += `${d ? " L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
-    });
-    return d;
-  }, [traderData]);
-
-  const sma20Path = useMemo(() => {
-    let d = "";
-    traderData.candles.forEach((cItem, i) => {
-      if (cItem.sma20 === null) return;
-      const x = xOfIndex(i);
-      const y = yOfPrice(cItem.sma20);
-      d += `${d ? " L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
-    });
-    return d;
-  }, [traderData]);
-
-  const yTicks = [0, 0.25, 0.5, 0.75, 1].map((frac) => {
-    const val = traderData.maxHigh - frac * ySpan;
-    return { val, y: priceTop + frac * priceH };
-  });
-
-  const candleWidth = clamp(
-    (chartW / Math.max(10, traderData.candles.length)) * 0.58,
-    2.5,
-    12,
+  const periodHigh = Math.max(
+    ...traderData.bars.map((b) => b.high),
+    ...series
+  );
+  const periodLow = Math.min(
+    ...traderData.bars.map((b) => b.low),
+    ...series
   );
 
   return (
@@ -568,7 +528,7 @@ export function AssetPriceChart({
                   aria-selected={mode === "simple"}
                   onClick={() => {
                     setMode("simple");
-                    setHoverIdx(null);
+                    setTraderHoverBar(null);
                   }}
                   className={`rounded-full px-3 py-1 text-[12px] font-semibold transition-colors cursor-pointer border-0 ${
                     mode === "simple"
@@ -651,296 +611,17 @@ export function AssetPriceChart({
               </p>
             </>
           ) : (
-            /* Trader View: Candlesticks + SMA 7 / SMA 20 + Support/Resistance + Volume */
-            <div className="mt-4 mb-4 space-y-3">
-              {/* Indicator Toggles & Live OHLC Telemetry */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[var(--border-soft)] bg-[var(--surface-elevated)]/65 px-3.5 py-2.5 text-[11.5px] font-mono-num">
-                <div className="flex flex-wrap items-center gap-3">
-                  {activeCandle && (
-                    <>
-                      <span className="text-[var(--muted)]">
-                        O{" "}
-                        <strong className="text-[var(--ink)]">
-                          ${splitCryptoMoney(activeCandle.open).join("")}
-                        </strong>
-                      </span>
-                      <span className="text-[var(--muted)]">
-                        H{" "}
-                        <strong className="text-[var(--ink)]">
-                          ${splitCryptoMoney(activeCandle.high).join("")}
-                        </strong>
-                      </span>
-                      <span className="text-[var(--muted)]">
-                        L{" "}
-                        <strong className="text-[var(--ink)]">
-                          ${splitCryptoMoney(activeCandle.low).join("")}
-                        </strong>
-                      </span>
-                      <span className="text-[var(--muted)]">
-                        C{" "}
-                        <strong className="text-[var(--ink)]">
-                          ${splitCryptoMoney(activeCandle.close).join("")}
-                        </strong>
-                      </span>
-                      {activeCandle.volume > 0 && (
-                        <span className="text-[var(--muted)]">
-                          Vol{" "}
-                          <strong className="text-[var(--ink)]">
-                            {formatUsdCompact(activeCandle.volume)}
-                          </strong>
-                        </span>
-                      )}
-                    </>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setShowSma7((v) => !v)}
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold border cursor-pointer transition-opacity ${
-                      showSma7
-                        ? "border-amber-500/45 bg-amber-500/15 text-amber-600 dark:text-amber-300"
-                        : "border-[var(--border)] bg-transparent text-[var(--muted)] opacity-55"
-                    }`}
-                  >
-                    SMA 7
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowSma20((v) => !v)}
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold border cursor-pointer transition-opacity ${
-                      showSma20
-                        ? "border-sky-500/45 bg-sky-500/15 text-sky-600 dark:text-sky-300"
-                        : "border-[var(--border)] bg-transparent text-[var(--muted)] opacity-55"
-                    }`}
-                  >
-                    SMA 20
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowLevels((v) => !v)}
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold border cursor-pointer transition-opacity ${
-                      showLevels
-                        ? "border-[var(--ink)]/30 bg-[var(--surface)] text-[var(--ink)]"
-                        : "border-[var(--border)] bg-transparent text-[var(--muted)] opacity-55"
-                    }`}
-                  >
-                    S/R Levels
-                  </button>
-                </div>
-              </div>
-
-              {/* Trader SVG Canvas */}
-              <div
-                className="relative w-full h-[265px] sm:h-[295px] rounded-[16px] border border-[var(--border-soft)] bg-[var(--bg)]/60 overflow-hidden cursor-crosshair"
-                onPointerMove={onTraderMove}
-                onPointerDown={onTraderMove}
-                onPointerLeave={() => setHoverIdx(null)}
-              >
-                <svg
-                  viewBox={`0 0 ${svgW} 260`}
-                  preserveAspectRatio="none"
-                  className="w-full h-full block"
-                >
-                  {/* Horizontal Grid & Right Price Axis */}
-                  {yTicks.map((tick, i) => (
-                    <g key={i}>
-                      <line
-                        x1={chartLeft}
-                        x2={chartRight}
-                        y1={tick.y}
-                        y2={tick.y}
-                        stroke="var(--border-soft)"
-                        strokeDasharray="3 3"
-                        strokeWidth={1}
-                      />
-                      <text
-                        x={chartRight + 8}
-                        y={tick.y + 3.5}
-                        fill="var(--muted)"
-                        fontSize="10"
-                        fontFamily="var(--font-mono)"
-                      >
-                        {formatUsdCompact(tick.val)}
-                      </text>
-                    </g>
-                  ))}
-
-                  {/* Support & Resistance Lines */}
-                  {showLevels && (
-                    <>
-                      <line
-                        x1={chartLeft}
-                        x2={chartRight}
-                        y1={yOfPrice(periodHigh)}
-                        y2={yOfPrice(periodHigh)}
-                        stroke="var(--pos)"
-                        strokeOpacity={0.45}
-                        strokeDasharray="4 4"
-                        strokeWidth={1}
-                      />
-                      <line
-                        x1={chartLeft}
-                        x2={chartRight}
-                        y1={yOfPrice(periodLow)}
-                        y2={yOfPrice(periodLow)}
-                        stroke="var(--neg)"
-                        strokeOpacity={0.45}
-                        strokeDasharray="4 4"
-                        strokeWidth={1}
-                      />
-                    </>
-                  )}
-
-                  {/* Volume Histogram Bars */}
-                  {traderData.maxVol > 0 &&
-                    traderData.candles.map((cItem, idx) => {
-                      const x = xOfIndex(idx);
-                      const barH = Math.max(
-                        1,
-                        (cItem.volume / traderData.maxVol) * volH,
-                      );
-                      const isGreen = cItem.close >= cItem.open;
-                      return (
-                        <rect
-                          key={`vol-${idx}`}
-                          x={x - candleWidth / 2}
-                          y={volTop + volH - barH}
-                          width={candleWidth}
-                          height={barH}
-                          rx={1}
-                          fill={isGreen ? "var(--pos)" : "var(--neg)"}
-                          fillOpacity={hoverIdx === idx ? 0.65 : 0.25}
-                        />
-                      );
-                    })}
-
-                  {/* OHLC Candlesticks */}
-                  {traderData.candles.map((cItem, idx) => {
-                    const x = xOfIndex(idx);
-                    const yHigh = yOfPrice(cItem.high);
-                    const yLow = yOfPrice(cItem.low);
-                    const yOpen = yOfPrice(cItem.open);
-                    const yClose = yOfPrice(cItem.close);
-                    const isGreen = cItem.close >= cItem.open;
-                    const color = isGreen ? "var(--pos)" : "var(--neg)";
-                    const top = Math.min(yOpen, yClose);
-                    const bodyH = Math.max(1.8, Math.abs(yClose - yOpen));
-                    return (
-                      <g key={`c-${idx}`}>
-                        <line
-                          x1={x}
-                          x2={x}
-                          y1={yHigh}
-                          y2={yLow}
-                          stroke={color}
-                          strokeWidth={1.25}
-                          strokeOpacity={0.85}
-                        />
-                        <rect
-                          x={x - candleWidth / 2}
-                          y={top}
-                          width={candleWidth}
-                          height={bodyH}
-                          rx={1}
-                          fill={color}
-                          fillOpacity={hoverIdx === idx ? 1 : 0.85}
-                        />
-                      </g>
-                    );
-                  })}
-
-                  {/* Moving Average Overlays */}
-                  {showSma7 && sma7Path && (
-                    <path
-                      d={sma7Path}
-                      fill="none"
-                      stroke="#f59e0b"
-                      strokeWidth={1.7}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  )}
-                  {showSma20 && sma20Path && (
-                    <path
-                      d={sma20Path}
-                      fill="none"
-                      stroke="#38bdf8"
-                      strokeWidth={1.7}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  )}
-
-                  {/* Crosshair */}
-                  {hoverIdx !== null && activeCandle && (
-                    <>
-                      <line
-                        x1={xOfIndex(hoverIdx)}
-                        x2={xOfIndex(hoverIdx)}
-                        y1={priceTop}
-                        y2={traderData.maxVol > 0 ? volTop + volH : priceTop + priceH}
-                        stroke="var(--ink)"
-                        strokeOpacity={0.3}
-                        strokeDasharray="3 3"
-                        strokeWidth={1}
-                      />
-                      <line
-                        x1={chartLeft}
-                        x2={chartRight}
-                        y1={yOfPrice(activeCandle.close)}
-                        y2={yOfPrice(activeCandle.close)}
-                        stroke="var(--ink)"
-                        strokeOpacity={0.22}
-                        strokeDasharray="3 3"
-                        strokeWidth={1}
-                      />
-                    </>
-                  )}
-                </svg>
-              </div>
-
-              {/* Trader Metrics Strip */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[12px]">
-                <div className="rounded-[12px] border border-[var(--border-soft)] bg-[var(--surface-elevated)]/50 px-3 py-2">
-                  <span className="block text-[11px] text-[var(--muted)]">
-                    SMA 7
-                  </span>
-                  <span className="font-mono-num font-semibold text-amber-600 dark:text-amber-300">
-                    {activeCandle?.sma7
-                      ? `$${splitCryptoMoney(activeCandle.sma7).join("")}`
-                      : "N/A"}
-                  </span>
-                </div>
-                <div className="rounded-[12px] border border-[var(--border-soft)] bg-[var(--surface-elevated)]/50 px-3 py-2">
-                  <span className="block text-[11px] text-[var(--muted)]">
-                    SMA 20
-                  </span>
-                  <span className="font-mono-num font-semibold text-sky-600 dark:text-sky-300">
-                    {activeCandle?.sma20
-                      ? `$${splitCryptoMoney(activeCandle.sma20).join("")}`
-                      : "N/A"}
-                  </span>
-                </div>
-                <div className="rounded-[12px] border border-[var(--border-soft)] bg-[var(--surface-elevated)]/50 px-3 py-2">
-                  <span className="block text-[11px] text-[var(--muted)]">
-                    Max Drawdown
-                  </span>
-                  <span className="font-mono-num font-semibold text-[var(--neg)]">
-                    {traderData.maxDrawdown.toFixed(2)}%
-                  </span>
-                </div>
-                <div className="rounded-[12px] border border-[var(--border-soft)] bg-[var(--surface-elevated)]/50 px-3 py-2">
-                  <span className="block text-[11px] text-[var(--muted)]">
-                    Annualized Vol
-                  </span>
-                  <span className="font-mono-num font-semibold text-[var(--ink)]">
-                    {traderData.annVol.toFixed(1)}%
-                  </span>
-                </div>
-              </div>
-            </div>
+            /* Trader View: Official TradingView Lightweight Charts (Zoom, Pan, Crosshair, OHLCV, SMA/EMA, Vol, S/R) */
+            <TradingViewTraderChart
+              symbol={symbol}
+              bars={traderData.bars}
+              periodHigh={periodHigh}
+              periodLow={periodLow}
+              maxDrawdown={traderData.maxDrawdown}
+              annVol={traderData.annVol}
+              hasRealOhlcv={hasRealOhlcv}
+              onHoverBar={setTraderHoverBar}
+            />
           )}
 
           {/* Sliding Time Window Track */}
@@ -969,7 +650,7 @@ export function AssetPriceChart({
                     onClick={() => {
                       if (isOn) return;
                       setScrub(null);
-                      setHoverIdx(null);
+                      setTraderHoverBar(null);
                       onDaysChange(wdw.days);
                     }}
                   >
