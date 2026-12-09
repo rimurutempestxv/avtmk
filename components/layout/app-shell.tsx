@@ -801,12 +801,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="text-[12px] text-[var(--muted)] flex flex-wrap items-center justify-center gap-1.5">
               <span>© 2026 AVT · Built by</span>
               <a
-                href="https://x.com/rimrutempestx"
+                href="https://x.com/rimtempestsx"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-medium text-[var(--ink)] hover:underline inline-flex items-center gap-0.5"
               >
-                rimrutempestx
+                rimtempestsx
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </a>
             </span>

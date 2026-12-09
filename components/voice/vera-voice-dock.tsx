@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
-  AudioLines,
+  GripVertical,
   Loader2,
   Mic,
   MicOff,
@@ -114,6 +114,116 @@ export function VeraVoiceDock() {
   const transcriptEndRef = useRef<HTMLDivElement | null>(null);
   const messagesRef = useRef<VoiceMessage[]>(messages);
   messagesRef.current = messages;
+
+  // Movable floating launcher coordinates (persisted per browser)
+  const dockRef = useRef<HTMLDivElement | null>(null);
+  const dragStateRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+    moved: boolean;
+  } | null>(null);
+  const [dockPos, setDockPos] = useState<{ x: number; y: number } | null>(null);
+  const [isDraggingDock, setIsDraggingDock] = useState(false);
+
+  const clampDockPos = useCallback((x: number, y: number) => {
+    if (typeof window === "undefined") return { x, y };
+    const w = dockRef.current?.offsetWidth ?? 210;
+    const h = dockRef.current?.offsetHeight ?? 54;
+    const pad = 12;
+    return {
+      x: Math.max(pad, Math.min(window.innerWidth - w - pad, x)),
+      y: Math.max(pad, Math.min(window.innerHeight - h - pad, y)),
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const saved = window.localStorage.getItem("avt:vera-dock-pos:v1");
+      if (saved) {
+        const parsed = JSON.parse(saved) as { x?: number; y?: number };
+        if (
+          typeof parsed.x === "number" &&
+          typeof parsed.y === "number" &&
+          Number.isFinite(parsed.x) &&
+          Number.isFinite(parsed.y)
+        ) {
+          setDockPos(clampDockPos(parsed.x, parsed.y));
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    const onResize = () => {
+      setDockPos((prev) => (prev ? clampDockPos(prev.x, prev.y) : null));
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [clampDockPos]);
+
+  const handleDockPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0) return;
+    const el = dockRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    dragStateRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: rect.left,
+      originY: rect.top,
+      moved: false,
+    };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+
+  const handleDockPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const drag = dragStateRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(dx, dy) > 6) {
+      drag.moved = true;
+      setIsDraggingDock(true);
+    }
+    if (drag.moved) {
+      setDockPos(clampDockPos(drag.originX + dx, drag.originY + dy));
+    }
+  };
+
+  const handleDockPointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const drag = dragStateRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    dragStateRef.current = null;
+    e.currentTarget.releasePointerCapture?.(e.pointerId);
+
+    if (drag.moved) {
+      setIsDraggingDock(false);
+      const dx = e.clientX - drag.startX;
+      const dy = e.clientY - drag.startY;
+      const finalPos = clampDockPos(drag.originX + dx, drag.originY + dy);
+      setDockPos(finalPos);
+      try {
+        window.localStorage.setItem(
+          "avt:vera-dock-pos:v1",
+          JSON.stringify(finalPos)
+        );
+      } catch {
+        // Ignore storage errors
+      }
+    } else {
+      setOpen((prev) => !prev);
+    }
+  };
+
+  const handleDockPointerCancel = () => {
+    dragStateRef.current = null;
+    setIsDraggingDock(false);
+  };
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -407,49 +517,177 @@ export function VeraVoiceDock() {
     }
   };
 
+  // Compute smart studio panel anchor relative to the movable VERA button
+  const panelAnchorStyle: React.CSSProperties | undefined = (() => {
+    if (!dockPos || typeof window === "undefined" || window.innerWidth < 640) {
+      return undefined;
+    }
+    const panelW = 400;
+    const gap = 14;
+    const dockH = dockRef.current?.offsetHeight ?? 54;
+    const dockW = dockRef.current?.offsetWidth ?? 210;
+    const openBelow = dockPos.y < window.innerHeight * 0.42;
+    const left = Math.max(
+      16,
+      Math.min(
+        window.innerWidth - panelW - 16,
+        dockPos.x + dockW / 2 - panelW / 2
+      )
+    );
+    if (openBelow) {
+      return {
+        left,
+        top: Math.min(window.innerHeight - 260, dockPos.y + dockH + gap),
+        right: "auto",
+        bottom: "auto",
+      };
+    }
+    return {
+      left,
+      bottom: Math.max(16, window.innerHeight - dockPos.y + gap),
+      right: "auto",
+      top: "auto",
+    };
+  })();
+
+  const isLiveActive = isSpeaking || isListening;
+
   return (
     <>
-      {/* Floating Talk to VERA Launcher Pill */}
-      <div className="fixed bottom-5 right-5 z-40 flex items-center gap-2">
+      {/* Movable Floating VERA Orbital Voice Launcher */}
+      <div
+        ref={dockRef}
+        className="fixed z-40 flex items-center gap-2 select-none"
+        style={
+          dockPos
+            ? { left: dockPos.x, top: dockPos.y, touchAction: "none" }
+            : { right: 20, bottom: 20, touchAction: "none" }
+        }
+      >
         {isSpeaking && !open && (
           <button
             type="button"
             onClick={stopAudio}
             aria-label="Stop VERA speaking"
-            className="h-11 w-11 rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] shadow-xl inline-flex items-center justify-center hover:bg-[var(--surface-elevated)] cursor-pointer"
+            className="h-11 w-11 rounded-full border border-sky-400/35 bg-[#0c0d12]/95 text-white shadow-xl inline-flex items-center justify-center hover:bg-[#161822] cursor-pointer transition-colors"
           >
             <Square className="h-3.5 w-3.5 fill-current" />
           </button>
         )}
-        <button
-          type="button"
-          onClick={() => setOpen((prev) => !prev)}
-          aria-expanded={open}
-          aria-label={open ? "Close Talk to VERA" : "Open Talk to VERA voice assistant"}
-          className="btn-3d-primary h-12 pl-2.5 pr-4 shadow-2xl !gap-2.5"
+
+        <div
+          className="vera-orb-shell"
+          data-dragging={isDraggingDock ? "true" : undefined}
+          data-active={isLiveActive || open ? "true" : undefined}
         >
-          <Avatar
-            size="sm"
-            src="/brand/vera-logo.jpg"
-            alt="VERA"
-            className="bg-[#0a0a0c] ring-1 ring-white/20"
-            aria-hidden="true"
-          />
-          <span className="text-[13.5px] font-semibold">
-            {isSpeaking ? "VERA Speaking" : open ? "Close Voice" : "Talk to VERA"}
-          </span>
-          {isSpeaking ? (
-            <AudioLines className="h-4 w-4 motion-safe:animate-pulse" aria-hidden="true" />
-          ) : (
-            <Mic className="h-4 w-4 opacity-85" aria-hidden="true" />
-          )}
-        </button>
+          <button
+            type="button"
+            onPointerDown={handleDockPointerDown}
+            onPointerMove={handleDockPointerMove}
+            onPointerUp={handleDockPointerUp}
+            onPointerCancel={handleDockPointerCancel}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setOpen((prev) => !prev);
+              }
+            }}
+            aria-expanded={open}
+            aria-label={
+              open
+                ? "Close VERA voice studio (drag to move)"
+                : "Talk to VERA voice assistant (drag to move)"
+            }
+            title="Click to talk to VERA · Drag anywhere to move"
+            className={`vera-orb-inner group relative flex items-center gap-2.5 rounded-full pl-2 pr-3.5 py-1.5 text-white border-0 outline-none ${
+              isDraggingDock ? "cursor-grabbing" : "cursor-grab"
+            }`}
+          >
+            {/* VERA Resonance Mark Avatar with Live Halo */}
+            <span className="relative inline-flex shrink-0 items-center justify-center">
+              {(isLiveActive || open) && (
+                <span
+                  aria-hidden="true"
+                  className="avt-radar-ring pointer-events-none absolute -inset-1 rounded-full border border-sky-400/60"
+                />
+              )}
+              <Avatar
+                size="md"
+                src="/brand/vera-logo.jpg"
+                alt="VERA"
+                className="bg-[#0a0a0c] ring-1 ring-sky-400/45"
+                aria-hidden="true"
+              />
+              <span
+                aria-hidden="true"
+                className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[#0c0d12] ${
+                  isListening
+                    ? "bg-rose-400 motion-safe:animate-pulse"
+                    : isSpeaking
+                      ? "bg-sky-400 motion-safe:animate-pulse"
+                      : "bg-emerald-400"
+                }`}
+              />
+            </span>
+
+            {/* Label + Status Sub-line */}
+            <span className="flex flex-col items-start text-left leading-tight pr-0.5">
+              <span className="font-display text-[13px] font-semibold tracking-[-0.01em] text-white">
+                {isListening
+                  ? "Listening..."
+                  : isSpeaking
+                    ? "VERA Speaking"
+                    : open
+                      ? "Close VERA"
+                      : "Talk to VERA"}
+              </span>
+              <span className="text-[10px] font-medium text-sky-300/80">
+                {isDraggingDock
+                  ? "Drop anywhere"
+                  : isLiveActive
+                    ? `${voice} live voice`
+                    : "AI Voice · Drag"}
+              </span>
+            </span>
+
+            {/* Live Mini Soundwave Bars + Subtle Drag Grip */}
+            <span
+              className="flex items-center gap-0.5 h-4 pl-1"
+              aria-hidden="true"
+            >
+              {[0, 1, 2, 3].map((idx) => {
+                const liveH = isLiveActive
+                  ? Math.max(4, Math.min(16, Math.round((bars[idx * 3] ?? 24) / 6)))
+                  : 12;
+                return (
+                  <span
+                    key={idx}
+                    className={`w-[2.5px] rounded-full bg-gradient-to-t from-sky-400 to-indigo-300 ${
+                      isLiveActive ? "" : "vera-eq-idle"
+                    }`}
+                    style={{
+                      height: `${liveH}px`,
+                      animationDelay: `${idx * 170}ms`,
+                      transition: isLiveActive ? "height 75ms ease-out" : undefined,
+                    }}
+                  />
+                );
+              })}
+            </span>
+
+            <GripVertical
+              className="h-3.5 w-3.5 text-white/35 group-hover:text-white/75 transition-colors -mr-1"
+              aria-hidden="true"
+            />
+          </button>
+        </div>
       </div>
 
       {/* VERA Voice Studio Panel */}
       {open && (
         <section
           aria-label="VERA live voice conversation"
+          style={panelAnchorStyle}
           className="fixed bottom-20 right-4 left-4 sm:left-auto sm:right-5 sm:w-[400px] z-50 rounded-[24px] border border-[var(--border)] bg-[var(--surface)] shadow-2xl overflow-hidden flex flex-col max-h-[78vh]"
         >
           {/* Studio Header */}
