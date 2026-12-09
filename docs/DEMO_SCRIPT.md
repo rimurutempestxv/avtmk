@@ -1,10 +1,9 @@
-# Three-Minute Demo Script — Verity Markets (AVT)
+# Three-Minute Demo Script: AVT (Ask · Verify · Trust) & VERA
 
-Goal: Prove the core promise ("Know the market. Verify the signal.") in under 3 minutes without wasting the opening minute on a UI tour.
+**Goal:** Show live CoinMarketCap data, verifiable backend math, TradingView trade planning, and VERA's live talking voice + Autopilot in under 3 minutes on `https://avtmk.vercel.app`.
 
-1. **Ask (0:00–0:25):** Open AI Research and submit: *"Compare BTC and ETH over the last 30 days. Which performed better?"*
-2. **Retrieve (0:25–0:55):** Show live stage transitions (`PLANNING → RETRIEVING → NORMALIZING → CALCULATING → VALIDATING → COMPLETED`) resolving BTC (`cmcId: 1`) and ETH (`cmcId: 1027`) via CoinMarketCap.
-3. **Calculate (0:55–1:30):** Show the normalized performance comparison chart and the deterministic `decimal.js` return calculation inputs and formula.
-4. **Verify (1:30–2:05):** Open a `VERIFIED` finding in the Evidence Drawer and inspect its backend-generated `evidenceId`, CMC endpoint, source timestamp, and retrieval timestamp.
-5. **Explain (2:05–2:30):** Highlight Gemini's concise summary alongside explicit data-quality limitations and absence of unsupported speculation.
-6. **Extend (2:30–2:55):** Run `/compare BTC ETH` (or `/analyze BTC`) in Telegram to prove the exact same backend research engine powers both interfaces.
+1. **Market Orientation (0:00 to 0:30):** Open `https://avtmk.vercel.app`. Point out the live Top 20 coin bubbles, official CoinMarketCap Fear & Greed gauge, and tap Play on the **30-Second Daily Market Briefing** so judges hear VERA summarize today's live market aloud.
+2. **Ask, Verify & Export Proof (0:30 to 1:10):** Open `/research` and ask: *"Compare Bitcoin and Ethereum over the last 30 days. Which one did better?"* Highlight the live stage timeline, plain-English **Key Numbers at a Glance**, click **Check Source** to inspect the CoinMarketCap snapshot and timestamps, and click **Download PNG** on the **Shareable Proof Card**.
+3. **TradingView Charts, Trade Planning & Risk X-Ray (1:10 to 1:55):** Open a coin detail page (for example `/assets/32196?mode=trader`). Toggle from **Simple** elastic curve to **Trader** (TradingView OHLCV candles, SMA 7/20, Volume), drop an **Entry Dot**, draw a **Trendline**, and place a **Long** trade box while dragging Target and Stop handles to show live `R:R` recalculation. Scroll briefly to show the **5-Check Coin Safety & Risk X-Ray** and verified official smart contracts.
+4. **VERA Autonomous Guide & Voice Autopilot (1:55 to 2:40):** Open `/vera` to show the 8-sector live scorecards, official CMC Categories, and Attention Radar. Drag the **movable orbital VERA Voice pill**, click it, and say or type: *"Compare Bitcoin, Ethereum, and Solana over 90 days"* to demonstrate live spoken response plus real Autopilot navigation to `/compare`.
+5. **Private Per-Wallet Profile (2:40 to 3:00):** Open `/login` and `/profile` to highlight zero-gas EIP-4361 SIWE / Solana SIWS test-wallet login with strictly isolated search history, evidence, watchlists, alerts, and chart drawings.
