@@ -29,7 +29,11 @@ import {
   CompareButton,
   ResearchButton,
 } from "@/components/ui/avt-action-buttons";
-import { CoinMarketCapLogo } from "@/components/ui/brand-logos";
+import {
+  AvtLogo,
+  CoinMarketCapLogo,
+  VeraLogo,
+} from "@/components/ui/brand-logos";
 import {
   formatIsoShort,
   formatPct,
@@ -223,7 +227,12 @@ export default function OverviewPage() {
       {/* Centered Editorial Hero: AVT centered with Ask · Verify · Trust, animated vertical dots & crisp 3D buttons */}
       <section className="wrap relative pt-14 sm:pt-18 pb-12 text-center">
         <div className="mx-auto max-w-2xl space-y-5">
-          <div className="flex flex-col items-center justify-center gap-2">
+          <div className="flex flex-col items-center justify-center gap-2.5">
+            <AvtLogo
+              size={52}
+              rounded="rounded-[16px]"
+              className="shadow-lg"
+            />
             <SplitText
               text="AVT"
               tag="h1"
@@ -260,9 +269,9 @@ export default function OverviewPage() {
             </div>
             <Link
               href="/vera"
-              className="btn-3d-secondary relative z-10 px-6 py-3 text-[14px]"
+              className="btn-3d-secondary relative z-10 px-5 py-3 text-[14px]"
             >
-              <Radar className="h-4 w-4" aria-hidden="true" />
+              <VeraLogo size={20} rounded="rounded-full" />
               Meet VERA
             </Link>
           </div>
@@ -497,9 +506,13 @@ export default function OverviewPage() {
                       <Link
                         href="/research"
                         aria-label="Launch AVT AI Research Workbench"
-                        className="btn-3d-primary group/orb relative z-10 h-16 w-16 !p-0 ring-[10px] ring-[var(--surface-elevated)]"
+                        className="group/orb relative z-10 inline-flex items-center justify-center rounded-[20px] ring-[10px] ring-[var(--surface-elevated)] transition-transform duration-200 hover:scale-105"
                       >
-                        <ArrowUpRight className="h-6 w-6 transition-transform duration-200 group-hover/orb:translate-x-0.5 group-hover/orb:-translate-y-0.5" />
+                        <AvtLogo
+                          size={64}
+                          rounded="rounded-[20px]"
+                          className="shadow-xl"
+                        />
                       </Link>
                     </div>
 
@@ -692,9 +705,10 @@ export default function OverviewPage() {
                     <div className="flex items-center gap-2.5">
                       <Avatar
                         size="md"
-                        color="blue"
-                        initials="V"
+                        src="/brand/vera-logo.jpg"
+                        alt="VERA Market Watch"
                         aria-label="VERA Market Watch"
+                        className="bg-[#0a0a0c] ring-1 ring-sky-400/35"
                       />
                       <div>
                         <h2 className="font-display text-[16px] font-semibold text-[var(--ink)] m-0">

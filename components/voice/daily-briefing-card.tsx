@@ -203,7 +203,13 @@ export function DailyBriefingCard() {
                   className="avt-radar-ring pointer-events-none absolute -inset-1 rounded-full border border-blue-400/55"
                 />
               )}
-              <Avatar size="lg" color="blue" initials="V" aria-hidden="true" />
+              <Avatar
+                size="lg"
+                src="/brand/vera-logo.jpg"
+                alt="VERA"
+                className="bg-[#0a0a0c] ring-1 ring-sky-400/35"
+                aria-hidden="true"
+              />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">

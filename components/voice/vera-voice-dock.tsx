@@ -428,7 +428,13 @@ export function VeraVoiceDock() {
           aria-label={open ? "Close Talk to VERA" : "Open Talk to VERA voice assistant"}
           className="btn-3d-primary h-12 pl-2.5 pr-4 shadow-2xl !gap-2.5"
         >
-          <Avatar size="sm" color="blue" initials="V" aria-hidden="true" />
+          <Avatar
+            size="sm"
+            src="/brand/vera-logo.jpg"
+            alt="VERA"
+            className="bg-[#0a0a0c] ring-1 ring-white/20"
+            aria-hidden="true"
+          />
           <span className="text-[13.5px] font-semibold">
             {isSpeaking ? "VERA Speaking" : open ? "Close Voice" : "Talk to VERA"}
           </span>
@@ -456,7 +462,13 @@ export function VeraVoiceDock() {
                     className="avt-radar-ring pointer-events-none absolute -inset-1 rounded-full border border-blue-400/50"
                   />
                 )}
-                <Avatar size="md" color="blue" initials="V" aria-hidden="true" />
+                <Avatar
+                  size="md"
+                  src="/brand/vera-logo.jpg"
+                  alt="VERA"
+                  className="bg-[#0a0a0c] ring-1 ring-sky-400/35"
+                  aria-hidden="true"
+                />
               </div>
               <div className="min-w-0">
                 <p className="font-display text-[14.5px] font-semibold text-[var(--ink)] m-0 leading-tight">

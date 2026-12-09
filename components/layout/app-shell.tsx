@@ -33,9 +33,11 @@ import { ChartColumn } from "@/components/animate-ui/icons/chart-column";
 import { Compass } from "@/components/animate-ui/icons/compass";
 import { Link000 } from "@/src/components/ui/skiper-ui/skiper40";
 import {
+  AvtLogo,
   CoinMarketCapLogo,
   MetaMaskLogo,
   PhantomLogo,
+  VeraLogo,
 } from "@/components/ui/brand-logos";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { ResearchButton } from "@/components/ui/avt-action-buttons";
@@ -263,9 +265,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               className="flex items-center gap-2.5 min-w-0 group"
               aria-label="AVT Ask Verify Trust"
             >
-              <span className="h-9 w-9 rounded-[12px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105">
-                <VerityGlyph size={17} />
-              </span>
+              <AvtLogo
+                size={36}
+                rounded="rounded-[12px]"
+                className="transition-transform duration-150 group-hover:scale-105"
+              />
               <div className="min-w-0 leading-tight">
                 <div className="font-display text-[15px] font-bold tracking-[-0.02em] text-[var(--ink)]">
                   AVT
@@ -327,19 +331,31 @@ export function AppShell({ children }: { children: ReactNode }) {
                 )}
 
                 {/* Tactile Icon Tile */}
-                <span
-                  className={`h-8 w-8 rounded-[10px] inline-flex items-center justify-center shrink-0 transition-all duration-150 ${
-                    isCurrent
-                      ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] shadow-sm"
-                      : "bg-[var(--surface)] border border-[var(--border-soft)] text-[var(--muted-dark)] group-hover/nav:text-[var(--ink)] group-hover/nav:border-[var(--border)] group-hover/nav:scale-105"
-                  }`}
-                >
-                  {animated ? (
-                    <Icon size={16} aria-hidden="true" />
-                  ) : (
-                    <Icon className="h-[15px] w-[15px]" aria-hidden="true" />
-                  )}
-                </span>
+                {href === "/vera" ? (
+                  <VeraLogo
+                    size={32}
+                    rounded="rounded-[10px]"
+                    className={`transition-transform duration-150 ${
+                      isCurrent
+                        ? "ring-2 ring-sky-400/50"
+                        : "group-hover/nav:scale-105"
+                    }`}
+                  />
+                ) : (
+                  <span
+                    className={`h-8 w-8 rounded-[10px] inline-flex items-center justify-center shrink-0 transition-all duration-150 ${
+                      isCurrent
+                        ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-ink)] shadow-sm"
+                        : "bg-[var(--surface)] border border-[var(--border-soft)] text-[var(--muted-dark)] group-hover/nav:text-[var(--ink)] group-hover/nav:border-[var(--border)] group-hover/nav:scale-105"
+                    }`}
+                  >
+                    {animated ? (
+                      <Icon size={16} aria-hidden="true" />
+                    ) : (
+                      <Icon className="h-[15px] w-[15px]" aria-hidden="true" />
+                    )}
+                  </span>
+                )}
 
                 {/* Label + subtle step index when expanded */}
                 <span
@@ -480,12 +496,14 @@ export function AppShell({ children }: { children: ReactNode }) {
 
               <Link
                 href="/"
-                className="flex items-center gap-2 shrink-0"
+                className="flex items-center gap-2 shrink-0 group"
                 aria-label="AVT Ask Verify Trust"
               >
-                <span className="h-8 w-8 rounded-[10px] bg-[var(--surface-elevated)] border border-[var(--border)] text-[var(--ink)] inline-flex items-center justify-center">
-                  <VerityGlyph size={17} />
-                </span>
+                <AvtLogo
+                  size={34}
+                  rounded="rounded-[10px]"
+                  className="transition-transform duration-150 group-hover:scale-105"
+                />
               </Link>
 
               <nav
@@ -733,9 +751,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               href="/"
               className="inline-flex items-center gap-2 font-display font-semibold text-[var(--ink)]"
             >
-              <span className="h-6 w-6 rounded-[7px] bg-[var(--surface-elevated)] border border-[var(--border)] inline-flex items-center justify-center">
-                <VerityGlyph size={13} />
-              </span>
+              <AvtLogo size={24} rounded="rounded-[7px]" />
               <span>AVT</span>
               <span className="font-sans font-normal text-[var(--muted)]">
                 Ask · Verify · Trust

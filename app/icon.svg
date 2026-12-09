@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#0a0a0c"/>
+  <!-- AVT Precision Prism: Outer A frame with integrated V check core + emerald verification tip -->
+  <path
+    d="M32 10L11 49H25.2L22.2 43.4H19.4L32 20L36.2 27.8L39.8 22.1L32 10Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M44.3 30.4L40.8 36.1L44.6 43.4H41.8L38.8 49H53L44.3 30.4Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M24.2 33.2H29.4L32 38.2L37.4 28.6L40.6 34.4L32 49.4L24.2 33.2Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M37.4 28.6L41.4 21.8L44.7 27.9L40.6 34.4L37.4 28.6Z"
+    fill="#10B981"
+  />
+</svg>

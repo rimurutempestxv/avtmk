@@ -1,5 +1,59 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element */
+
+export function AvtLogo({
+  size = 32,
+  rounded = "rounded-[10px]",
+  className = "",
+}: {
+  size?: number;
+  rounded?: string;
+  className?: string;
+}) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden bg-[#0a0a0c] border border-[var(--border)] ${rounded} ${className}`}
+      style={{ width: size, height: size }}
+    >
+      <img
+        src="/brand/avt-logo.jpg"
+        alt="AVT logo"
+        width={size}
+        height={size}
+        decoding="async"
+        className="h-full w-full object-cover scale-[1.08]"
+      />
+    </span>
+  );
+}
+
+export function VeraLogo({
+  size = 32,
+  rounded = "rounded-full",
+  className = "",
+}: {
+  size?: number;
+  rounded?: string;
+  className?: string;
+}) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden bg-[#0a0a0c] border border-[var(--border)] ${rounded} ${className}`}
+      style={{ width: size, height: size }}
+    >
+      <img
+        src="/brand/vera-logo.jpg"
+        alt="VERA logo"
+        width={size}
+        height={size}
+        decoding="async"
+        className="h-full w-full object-cover scale-[1.08]"
+      />
+    </span>
+  );
+}
+
 export function EthereumLogo({ size = 18 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">

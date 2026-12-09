@@ -321,10 +321,10 @@ export default function VeraPage() {
               />
               <Avatar
                 size="lg"
-                color="blue"
-                initials="V"
+                src="/brand/vera-logo.jpg"
+                alt="VERA live crypto market guide"
                 aria-label="VERA live crypto market guide"
-                className="relative z-10"
+                className="relative z-10 bg-[#0a0a0c] ring-1 ring-sky-400/40"
               />
             </div>
             <ThinkingLoader

@@ -56,7 +56,7 @@ export function ShareProofCard({
     setTimeout(() => setCopied(false), 1800);
   };
 
-  const handleDownloadPng = () => {
+  const handleDownloadPng = async () => {
     const canvas = document.createElement("canvas");
     canvas.width = 1200;
     canvas.height = 675;
@@ -76,13 +76,37 @@ export function ShareProofCard({
     ctx.fill();
     ctx.stroke();
 
+    // Draw official AVT brand emblem in top-left header
+    try {
+      const logoImg = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = "/brand/avt-logo.jpg";
+      });
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(76, 68, 42, 42, 11);
+      ctx.clip();
+      ctx.drawImage(logoImg, 76, 68, 42, 42);
+      ctx.restore();
+      ctx.strokeStyle = "#2e2e34";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(76, 68, 42, 42, 11);
+      ctx.stroke();
+    } catch {
+      // Continue cleanly if logo image fails to load
+    }
+
     // Header badge: AVT · Ask · Verify · Trust
     ctx.fillStyle = "#ffffff";
     ctx.font = "700 24px system-ui, -apple-system, sans-serif";
-    ctx.fillText("AVT", 76, 98);
+    ctx.fillText("AVT", 132, 97);
     ctx.fillStyle = "#8a8a95";
     ctx.font = "500 18px system-ui, -apple-system, sans-serif";
-    ctx.fillText("Ask · Verify · Trust", 136, 98);
+    ctx.fillText("Ask · Verify · Trust", 192, 97);
 
     // Verified Live CMC Pill on top right
     ctx.fillStyle = "rgba(16, 185, 129, 0.14)";
