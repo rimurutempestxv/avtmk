@@ -279,9 +279,11 @@ export function createDrawingId(prefix: string): string {
 
 export function drawingsStorageKey(
   cmcId: number | undefined,
-  symbol: string
+  symbol: string,
+  ownerScope = "guest"
 ): string {
-  return `avt:trader-drawings:v1:${cmcId ?? symbol.toUpperCase()}`;
+  const safeOwner = ownerScope.trim().toLowerCase() || "guest";
+  return `avt:trader-drawings:v2:${safeOwner}:${cmcId ?? symbol.toUpperCase()}`;
 }
 
 function isValidAnchor(val: unknown): val is DrawingAnchor {

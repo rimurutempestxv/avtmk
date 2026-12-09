@@ -18,7 +18,8 @@ import {
 import SplitText from "@/components/SplitText";
 import { BadgeCheck } from "@/components/animate-ui/icons/badge-check";
 import { EvidenceDrawer } from "@/components/evidence/evidence-drawer";
-import { VerityGlyph } from "@/components/layout/app-shell";
+import type { SessionApiResponse } from "@/components/layout/app-shell";
+import { AvtLogo } from "@/components/ui/brand-logos";
 import {
   CompareButton,
   EvidenceButton,
@@ -54,11 +55,21 @@ export default function EvidencePage() {
     finding: ResearchFindingOutput;
   } | null>(null);
 
+  const sessionQuery = useQuery<SessionApiResponse>({
+    queryKey: ["auth-session"],
+    queryFn: async () => {
+      const res = await fetch("/api/auth/session");
+      return res.json();
+    },
+  });
+  const ownerScope =
+    sessionQuery.data?.data?.user?.walletAddress ?? "guest";
+
   const reportsQuery = useQuery<{
     success: boolean;
     data: { reports: ResearchReportResponse[] };
   }>({
-    queryKey: ["evidence-ledger-reports"],
+    queryKey: ["evidence-ledger-reports", ownerScope],
     queryFn: async () => {
       const res = await fetch("/api/research?limit=30");
       return res.json();
@@ -98,9 +109,7 @@ export default function EvidencePage() {
   return (
     <div>
       <header className="hero wrap">
-        <div className="avatar">
-          <VerityGlyph size={24} />
-        </div>
+        <AvtLogo size={44} rounded="rounded-[14px]" />
         <div className="mt-4">
           <SplitText
             text="Sources & Math Check"

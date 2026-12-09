@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createWalletNonce } from "@/src/modules/auth/service";
+import {
+  createWalletNonce,
+  resolveRequestDomainUri,
+} from "@/src/modules/auth/service";
 import { AppError, toErrorResponse } from "@/src/shared/errors";
 
 const nonceSchema = z.object({
   walletAddress: z.string().min(20).max(128),
   chain: z.enum(["EVM", "SOLANA"]),
+  chainId: z.number().int().positive().max(1_000_000_000).optional(),
 });
 
 export async function POST(request: Request) {
@@ -19,7 +23,12 @@ export async function POST(request: Request) {
       });
     }
 
-    const challenge = await createWalletNonce(parsed.data);
+    const { domain, uri } = resolveRequestDomainUri(request);
+    const challenge = await createWalletNonce({
+      ...parsed.data,
+      domain,
+      uri,
+    });
     return NextResponse.json({ success: true, data: challenge });
   } catch (err) {
     return toErrorResponse(err);

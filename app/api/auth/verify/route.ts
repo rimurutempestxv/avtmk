@@ -11,6 +11,7 @@ const verifySchema = z.object({
   chain: z.enum(["EVM", "SOLANA"]),
   nonce: z.string().min(8).max(128),
   signature: z.string().min(32).max(512),
+  signedMessage: z.string().min(10).max(4096).optional(),
 });
 
 export async function POST(request: Request) {

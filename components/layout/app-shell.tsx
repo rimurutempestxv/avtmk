@@ -24,6 +24,7 @@ import {
   Radar,
   Search,
   Sun,
+  User,
   Wallet,
   X,
 } from "lucide-react";
@@ -66,6 +67,9 @@ export interface SessionApiResponse {
       shortAddress: string;
       walletChain: "EVM" | "SOLANA";
       queryCount: number;
+      watchlistCount?: number;
+      alertCount?: number;
+      createdAt?: string | null;
     } | null;
     guest: {
       used: number;
@@ -207,14 +211,53 @@ export function AppShell({ children }: { children: ReactNode }) {
     mutationFn: async () => {
       await fetch("/api/auth/logout", { method: "POST" });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["auth-session"] });
-      queryClient.invalidateQueries({ queryKey: ["watchlist"] });
-      queryClient.invalidateQueries({ queryKey: ["alerts"] });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["auth-session"] }),
+        queryClient.invalidateQueries({ queryKey: ["research-history"] }),
+        queryClient.invalidateQueries({ queryKey: ["evidence-ledger-reports"] }),
+        queryClient.invalidateQueries({ queryKey: ["watchlist"] }),
+        queryClient.invalidateQueries({ queryKey: ["alerts"] }),
+      ]);
       setProfileOpen(false);
       router.refresh();
     },
   });
+
+  // If the user switches accounts inside MetaMask/EVM while signed in to a
+  // different address, end the stale session immediately so accounts never mix.
+  useEffect(() => {
+    const activeEvmAddress =
+      sessionQuery.data?.data?.user?.walletChain === "EVM"
+        ? sessionQuery.data.data.user.walletAddress.toLowerCase()
+        : null;
+    if (!activeEvmAddress || typeof window === "undefined") return;
+
+    const eth = (
+      window as unknown as {
+        ethereum?: {
+          on?: (event: string, cb: (accounts: string[]) => void) => void;
+          removeListener?: (
+            event: string,
+            cb: (accounts: string[]) => void
+          ) => void;
+        };
+      }
+    ).ethereum;
+    if (!eth?.on) return;
+
+    const handleAccountsChanged = (accounts: string[]) => {
+      const next = accounts[0]?.toLowerCase() ?? null;
+      if (!next || next !== activeEvmAddress) {
+        logoutMutation.mutate();
+      }
+    };
+
+    eth.on("accountsChanged", handleAccountsChanged);
+    return () => {
+      eth.removeListener?.("accountsChanged", handleAccountsChanged);
+    };
+  }, [sessionQuery.data?.data?.user?.walletAddress, sessionQuery.data?.data?.user?.walletChain]);
 
   const isDark = mounted ? resolvedTheme === "dark" : true;
   const toggleTheme = () => setTheme(isDark ? "light" : "dark");
@@ -403,7 +446,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           {sidebarOpen ? (
             <div className="rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-3 space-y-2">
               {authUser ? (
-                <div className="flex items-center gap-2.5">
+                <Link
+                  href="/profile"
+                  className="flex items-center gap-2.5 group"
+                >
                   <Avatar
                     size="sm"
                     color={avatarColor}
@@ -411,14 +457,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                     aria-label={`${authUser.walletChain} wallet avatar`}
                   />
                   <div className="min-w-0">
-                    <p className="font-mono-num text-[11.5px] font-medium text-[var(--ink)] truncate m-0">
+                    <p className="font-mono-num text-[11.5px] font-medium text-[var(--ink)] group-hover:underline truncate m-0">
                       {authUser.shortAddress}
                     </p>
                     <p className="text-[10.5px] text-[var(--muted)] m-0">
-                      {authUser.walletChain} · {authUser.queryCount} queries
+                      My Profile · {authUser.queryCount} searches
                     </p>
                   </div>
-                </div>
+                </Link>
               ) : (
                 <>
                   <div className="flex items-center justify-between text-[11.5px]">
@@ -690,11 +736,20 @@ export function AppShell({ children }: { children: ReactNode }) {
                         </div>
                         <div className="flex flex-col gap-1">
                           <Link
+                            href="/profile"
+                            onClick={() => setProfileOpen(false)}
+                            className="inline-flex items-center gap-2 rounded-[11px] px-3 py-2 text-[13px] font-medium text-[var(--ink)] hover:bg-[var(--surface-elevated)]"
+                          >
+                            <User className="h-4 w-4" />
+                            My Profile &amp; Searches
+                          </Link>
+                          <Link
                             href="/login"
+                            onClick={() => setProfileOpen(false)}
                             className="inline-flex items-center gap-2 rounded-[11px] px-3 py-2 text-[13px] font-medium text-[var(--ink)] hover:bg-[var(--surface-elevated)]"
                           >
                             <Wallet className="h-4 w-4" />
-                            Wallet details
+                            Switch / Manage Wallet
                           </Link>
                           <button
                             type="button"

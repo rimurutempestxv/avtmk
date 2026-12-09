@@ -13,10 +13,8 @@ import {
 import SplitText from "@/components/SplitText";
 import { NormalizedComparisonChart } from "@/components/charts/normalized-comparison-chart";
 import { EvidenceDrawer } from "@/components/evidence/evidence-drawer";
-import {
-  type SessionApiResponse,
-  VerityGlyph,
-} from "@/components/layout/app-shell";
+import type { SessionApiResponse } from "@/components/layout/app-shell";
+import { AvtLogo } from "@/components/ui/brand-logos";
 import {
   EvidenceButton,
   ResearchButton,
@@ -169,11 +167,14 @@ function ResearchWorkbench() {
     },
   });
 
+  const historyOwner =
+    sessionQuery.data?.data?.user?.walletAddress ?? "guest";
+
   const historyQuery = useQuery<{
     success: boolean;
     data: { reports: ResearchReportResponse[] };
   }>({
-    queryKey: ["research-history"],
+    queryKey: ["research-history", historyOwner],
     queryFn: async () => {
       const res = await fetch("/api/research?limit=10");
       return res.json();
@@ -239,15 +240,16 @@ function ResearchWorkbench() {
     <div>
       <header className="hero wrap">
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="avatar">
-            <VerityGlyph size={24} />
-          </div>
+          <AvtLogo size={42} rounded="rounded-[13px]" />
           {authUser ? (
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-[12px] font-mono-num font-medium text-emerald-700 dark:text-emerald-300">
-              <Wallet className="h-3.5 w-3.5" />
-              {authUser.walletChain}: {authUser.shortAddress} ·{" "}
-              {authUser.queryCount} accounted queries
-            </span>
+            <Link
+              href="/profile"
+              className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/15 px-3.5 py-1 text-[12px] font-mono-num font-medium text-emerald-700 dark:text-emerald-300 transition-colors"
+            >
+              <Lock className="h-3.5 w-3.5" />
+              Private to {authUser.shortAddress} · {authUser.queryCount} saved
+              searches
+            </Link>
           ) : (
             <Link
               href="/login"

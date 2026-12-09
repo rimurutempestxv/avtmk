@@ -13,6 +13,7 @@ export type WalletChainType = "EVM" | "SOLANA";
 export const FREE_GUEST_QUERY_LIMIT = 3;
 export const SESSION_COOKIE_NAME = "avt_session";
 export const GUEST_COOKIE_NAME = "avt_guest";
+export const GUEST_REPORTS_COOKIE_NAME = "avt_guest_reports";
 
 export interface SessionPayload {
   userId: string;
@@ -22,19 +23,39 @@ export interface SessionPayload {
   exp: number;
 }
 
+export interface SiwsSignInInput {
+  domain: string;
+  address: string;
+  statement: string;
+  uri: string;
+  version: "1";
+  chainId: "mainnet";
+  nonce: string;
+  issuedAt: string;
+  expirationTime: string;
+}
+
 interface MemoryNonce {
   nonce: string;
   walletAddress: string;
   chain: WalletChainType;
+  domain: string;
   message: string;
   expiresAt: number;
   consumedAt: number | null;
 }
 
+interface MemoryUserRecord {
+  id: string;
+  walletAddress: string;
+  walletChain: WalletChainType;
+  createdAt: string;
+}
+
 const globalForAuth = globalThis as unknown as {
   avtMemoryNonces?: Map<string, MemoryNonce>;
   avtMemoryGuests?: Map<string, number>;
-  avtMemoryUsers?: Map<string, { id: string; walletAddress: string; walletChain: WalletChainType }>;
+  avtMemoryUsers?: Map<string, MemoryUserRecord>;
 };
 
 const memoryNonces =
@@ -42,8 +63,7 @@ const memoryNonces =
 const memoryGuests =
   globalForAuth.avtMemoryGuests ?? new Map<string, number>();
 const memoryUsers =
-  globalForAuth.avtMemoryUsers ??
-  new Map<string, { id: string; walletAddress: string; walletChain: WalletChainType }>();
+  globalForAuth.avtMemoryUsers ?? new Map<string, MemoryUserRecord>();
 
 if (process.env.NODE_ENV !== "production") {
   globalForAuth.avtMemoryNonces = memoryNonces;
@@ -63,6 +83,31 @@ function getSigningSecret(): string {
     env.DATABASE_URL?.trim() ||
     "avt-dev-session-secret-change-in-prod"
   );
+}
+
+/**
+ * Convert a valid 0x Ethereum address into EIP-55 mixed-case checksum format.
+ * Required by EIP-4361 (SIWE) so wallets like MetaMask and Rabby recognize
+ * and trust the sign-in request without security warnings.
+ */
+export function toEip55Address(address: string): string {
+  const lower = address.trim().toLowerCase().replace(/^0x/, "");
+  if (!/^[a-f0-9]{40}$/.test(lower)) {
+    throw new AppError({
+      code: "VALIDATION_ERROR",
+      message: "Invalid EVM wallet address format.",
+    });
+  }
+  const hashHex = Buffer.from(
+    keccak_256(new TextEncoder().encode(lower))
+  ).toString("hex");
+  let checksum = "0x";
+  for (let i = 0; i < 40; i++) {
+    const ch = lower[i] ?? "0";
+    const nibble = parseInt(hashHex[i] ?? "0", 16);
+    checksum += nibble >= 8 ? ch.toUpperCase() : ch;
+  }
+  return checksum;
 }
 
 export function normalizeWalletAddress(
@@ -97,7 +142,48 @@ export function normalizeWalletAddress(
 
 export function shortenAddress(address: string): string {
   if (address.length <= 12) return address;
-  return `${address.slice(0, 6)}…${address.slice(-4)}`;
+  return `${address.slice(0, 6)}...${address.slice(-4)}`;
+}
+
+/**
+ * Extract the verified host domain and origin URI from an incoming request so
+ * EIP-4361 (SIWE) and SIWS messages match the exact browser origin.
+ */
+export function resolveRequestDomainUri(request: Request): {
+  domain: string;
+  uri: string;
+} {
+  try {
+    const originHeader = request.headers.get("origin");
+    if (originHeader) {
+      const parsedOrigin = new URL(originHeader);
+      return {
+        domain: parsedOrigin.host,
+        uri: parsedOrigin.origin,
+      };
+    }
+
+    const fwdHost = request.headers.get("x-forwarded-host");
+    const fwdProto = request.headers.get("x-forwarded-proto") || "https";
+    if (fwdHost) {
+      const cleanHost = fwdHost.split(",")[0]?.trim() || "avtmk.vercel.app";
+      return {
+        domain: cleanHost,
+        uri: `${fwdProto}://${cleanHost}`,
+      };
+    }
+
+    const reqUrl = new URL(request.url);
+    return {
+      domain: reqUrl.host,
+      uri: reqUrl.origin,
+    };
+  } catch {
+    return {
+      domain: "avtmk.vercel.app",
+      uri: "https://avtmk.vercel.app",
+    };
+  }
 }
 
 function signPayload(data: string): string {
@@ -107,7 +193,9 @@ function signPayload(data: string): string {
     .digest("base64url");
 }
 
-export function createSessionToken(payload: Omit<SessionPayload, "iat" | "exp">): string {
+export function createSessionToken(
+  payload: Omit<SessionPayload, "iat" | "exp">
+): string {
   const now = Math.floor(Date.now() / 1000);
   const full: SessionPayload = {
     ...payload,
@@ -119,7 +207,9 @@ export function createSessionToken(payload: Omit<SessionPayload, "iat" | "exp">)
   return `${encoded}.${sig}`;
 }
 
-export function verifySessionToken(token: string | undefined): SessionPayload | null {
+export function verifySessionToken(
+  token: string | undefined
+): SessionPayload | null {
   if (!token) return null;
   const parts = token.split(".");
   if (parts.length !== 2) return null;
@@ -151,7 +241,9 @@ export function verifySessionToken(token: string | undefined): SessionPayload | 
   }
 }
 
-export function parseCookies(cookieHeader: string | null): Record<string, string> {
+export function parseCookies(
+  cookieHeader: string | null
+): Record<string, string> {
   const out: Record<string, string> = {};
   if (!cookieHeader) return out;
   for (const part of cookieHeader.split(";")) {
@@ -159,7 +251,13 @@ export function parseCookies(cookieHeader: string | null): Record<string, string
     if (idx === -1) continue;
     const k = part.slice(0, idx).trim();
     const v = part.slice(idx + 1).trim();
-    if (k) out[k] = decodeURIComponent(v);
+    if (k) {
+      try {
+        out[k] = decodeURIComponent(v);
+      } catch {
+        out[k] = v;
+      }
+    }
   }
   return out;
 }
@@ -167,6 +265,25 @@ export function parseCookies(cookieHeader: string | null): Record<string, string
 export function getSessionFromRequest(request: Request): SessionPayload | null {
   const cookies = parseCookies(request.headers.get("cookie"));
   return verifySessionToken(cookies[SESSION_COOKIE_NAME]);
+}
+
+export function readGuestReportIds(request: Request): string[] {
+  const cookies = parseCookies(request.headers.get("cookie"));
+  const raw = cookies[GUEST_REPORTS_COOKIE_NAME];
+  if (!raw) return [];
+  return raw
+    .split(",")
+    .map((id) => id.trim())
+    .filter((id) => /^[a-zA-Z0-9_-]{6,64}$/.test(id))
+    .slice(0, 20);
+}
+
+export function appendGuestReportId(
+  existing: readonly string[],
+  reportId: string
+): string {
+  const deduped = [reportId, ...existing.filter((id) => id !== reportId)];
+  return deduped.slice(0, 20).join(",");
 }
 
 export function resolveGuestIdentity(request: Request): {
@@ -192,7 +309,6 @@ export function resolveGuestIdentity(request: Request): {
     .digest("hex")
     .slice(0, 32);
 
-  // Use IP hash for lookup if no cookie yet so incognito refresh can't trivially bypass
   const ipHash = crypto
     .createHash("sha256")
     .update(`avt-guest-ip:${ip}`)
@@ -200,7 +316,10 @@ export function resolveGuestIdentity(request: Request): {
     .slice(0, 32);
 
   return {
-    guestKey: ip !== "local" && ip !== "unknown" ? `ip:${ipHash}` : `cookie:${freshToken}`,
+    guestKey:
+      ip !== "local" && ip !== "unknown"
+        ? `ip:${ipHash}`
+        : `cookie:${freshToken}`,
     cookieValue: freshToken,
     isNewCookie: true,
   };
@@ -209,29 +328,92 @@ export function resolveGuestIdentity(request: Request): {
 export async function createWalletNonce(params: {
   walletAddress: string;
   chain: WalletChainType;
-}): Promise<{ nonce: string; message: string; expiresAt: string }> {
+  domain?: string;
+  uri?: string;
+  chainId?: number;
+}): Promise<{
+  nonce: string;
+  message: string;
+  expiresAt: string;
+  domain: string;
+  uri: string;
+  issuedAt: string;
+  siwsInput?: SiwsSignInInput;
+}> {
   const normalized = normalizeWalletAddress(params.walletAddress, params.chain);
   const nonce = crypto.randomBytes(16).toString("hex");
-  const issuedAt = new Date();
-  const expiresAt = new Date(issuedAt.getTime() + 10 * 60 * 1000);
+  const issuedAtDate = new Date();
+  const expiresAtDate = new Date(issuedAtDate.getTime() + 10 * 60 * 1000);
+  const issuedAt = issuedAtDate.toISOString();
+  const expiresAt = expiresAtDate.toISOString();
 
-  const message = [
-    "Sign in to AVT (Ask · Verify · Trust)",
-    "",
-    `Wallet: ${normalized}`,
-    `Chain: ${params.chain}`,
-    `Nonce: ${nonce}`,
-    `Issued At: ${issuedAt.toISOString()}`,
-    "",
-    "This signature only proves wallet ownership off-chain. No transaction or gas fee is required.",
-  ].join("\n");
+  const domain = (params.domain?.trim() || "avtmk.vercel.app").replace(
+    /^https?:\/\//i,
+    ""
+  );
+  const uri = params.uri?.trim() || `https://${domain}`;
+  const evmChainId =
+    params.chainId && Number.isInteger(params.chainId) && params.chainId > 0
+      ? params.chainId
+      : 1;
+
+  const statement =
+    "Sign in to AVT (Ask · Verify · Trust) to access your private profile, saved searches, watchlists, and price alerts. No transaction or gas fee is required.";
+
+  let message: string;
+  let siwsInput: SiwsSignInInput | undefined;
+
+  if (params.chain === "EVM") {
+    // Official EIP-4361 Sign-In with Ethereum (SIWE) message format
+    const checksumAddress = toEip55Address(normalized);
+    message = [
+      `${domain} wants you to sign in with your Ethereum account:`,
+      checksumAddress,
+      "",
+      statement,
+      "",
+      `URI: ${uri}`,
+      "Version: 1",
+      `Chain ID: ${evmChainId}`,
+      `Nonce: ${nonce}`,
+      `Issued At: ${issuedAt}`,
+      `Expiration Time: ${expiresAt}`,
+    ].join("\n");
+  } else {
+    // Official Sign-In With Solana (SIWS) message format + structured signIn payload
+    siwsInput = {
+      domain,
+      address: normalized,
+      statement,
+      uri,
+      version: "1",
+      chainId: "mainnet",
+      nonce,
+      issuedAt,
+      expirationTime: expiresAt,
+    };
+    message = [
+      `${domain} wants you to sign in with your Solana account:`,
+      normalized,
+      "",
+      statement,
+      "",
+      `URI: ${uri}`,
+      "Version: 1",
+      "Chain ID: mainnet",
+      `Nonce: ${nonce}`,
+      `Issued At: ${issuedAt}`,
+      `Expiration Time: ${expiresAt}`,
+    ].join("\n");
+  }
 
   memoryNonces.set(nonce, {
     nonce,
     walletAddress: normalized,
     chain: params.chain,
+    domain,
     message,
-    expiresAt: expiresAt.getTime(),
+    expiresAt: expiresAtDate.getTime(),
     consumedAt: null,
   });
 
@@ -242,7 +424,7 @@ export async function createWalletNonce(params: {
         walletAddress: normalized,
         chain: params.chain,
         message,
-        expiresAt,
+        expiresAt: expiresAtDate,
       },
     });
   }
@@ -250,12 +432,15 @@ export async function createWalletNonce(params: {
   return {
     nonce,
     message,
-    expiresAt: expiresAt.toISOString(),
+    expiresAt,
+    domain,
+    uri,
+    issuedAt,
+    ...(siwsInput ? { siwsInput } : {}),
   };
 }
 
 function decodeSolanaSignature(signature: string): Uint8Array {
-  // Support base58 (standard Phantom/Solflare) or base64 or hex
   try {
     const b58 = bs58.decode(signature);
     if (b58.length === 64) return b58;
@@ -314,7 +499,9 @@ export function verifyEvmPersonalSignature(params: {
       compactBytes,
       "compact"
     ).addRecoveryBit(recovery);
-    const uncompressedPubKey = parsedSig.recoverPublicKey(digest).toBytes(false);
+    const uncompressedPubKey = parsedSig
+      .recoverPublicKey(digest)
+      .toBytes(false);
     const addrHash = keccak_256(uncompressedPubKey.subarray(1));
     const recoveredAddress = `0x${Buffer.from(addrHash.subarray(12)).toString("hex").toLowerCase()}`;
 
@@ -329,11 +516,13 @@ export async function verifyWalletLogin(params: {
   chain: WalletChainType;
   nonce: string;
   signature: string;
+  signedMessage?: string;
 }): Promise<{
   token: string;
   user: {
     id: string;
     walletAddress: string;
+    shortAddress: string;
     walletChain: WalletChainType;
   };
 }> {
@@ -387,7 +576,25 @@ export async function verifyWalletLogin(params: {
     try {
       const pubkeyBytes = bs58.decode(normalized);
       const sigBytes = decodeSolanaSignature(params.signature);
-      const msgBytes = new TextEncoder().encode(storedMessage);
+
+      // When Phantom/Solflare native SIWS `provider.signIn` constructs its own
+      // standardized message string, verify it binds our exact nonce, address,
+      // and domain before verifying the Ed25519 signature.
+      let messageToVerify = storedMessage;
+      if (params.signedMessage && params.signedMessage.trim().length > 0) {
+        const expectedDomainLine = storedMessage.split("\n")[0] ?? "";
+        const expectedDomain = expectedDomainLine.split(" ")[0] ?? "";
+        const bindsNonce = params.signedMessage.includes(params.nonce);
+        const bindsAddress = params.signedMessage.includes(normalized);
+        const bindsDomain =
+          !expectedDomain || params.signedMessage.includes(expectedDomain);
+
+        if (bindsNonce && bindsAddress && bindsDomain) {
+          messageToVerify = params.signedMessage;
+        }
+      }
+
+      const msgBytes = new TextEncoder().encode(messageToVerify);
       valid = nacl.sign.detached.verify(msgBytes, sigBytes, pubkeyBytes);
     } catch {
       valid = false;
@@ -415,6 +622,7 @@ export async function verifyWalletLogin(params: {
   let user: {
     id: string;
     walletAddress: string;
+    shortAddress: string;
     walletChain: WalletChainType;
   };
 
@@ -429,22 +637,36 @@ export async function verifyWalletLogin(params: {
         walletChain: params.chain,
       },
     });
+    const addr = dbUser.walletAddress ?? normalized;
     user = {
       id: dbUser.id,
-      walletAddress: dbUser.walletAddress ?? normalized,
+      walletAddress: addr,
+      shortAddress: shortenAddress(addr),
       walletChain: (dbUser.walletChain ?? params.chain) as WalletChainType,
     };
   } else {
     const existing = memoryUsers.get(normalized);
     if (existing) {
-      user = existing;
-    } else {
       user = {
+        id: existing.id,
+        walletAddress: existing.walletAddress,
+        shortAddress: shortenAddress(existing.walletAddress),
+        walletChain: existing.walletChain,
+      };
+    } else {
+      const created: MemoryUserRecord = {
         id: `usr_${crypto.randomBytes(5).toString("hex")}`,
         walletAddress: normalized,
         walletChain: params.chain,
+        createdAt: new Date().toISOString(),
       };
-      memoryUsers.set(normalized, user);
+      memoryUsers.set(normalized, created);
+      user = {
+        id: created.id,
+        walletAddress: created.walletAddress,
+        shortAddress: shortenAddress(created.walletAddress),
+        walletChain: created.walletChain,
+      };
     }
   }
 
@@ -473,7 +695,9 @@ export async function getGuestQueryCount(guestKey: string): Promise<number> {
   }
 }
 
-export async function incrementGuestQueryCount(guestKey: string): Promise<number> {
+export async function incrementGuestQueryCount(
+  guestKey: string
+): Promise<number> {
   const memNext = (memoryGuests.get(guestKey) ?? 0) + 1;
   memoryGuests.set(guestKey, memNext);
 
@@ -501,5 +725,48 @@ export async function getUserQueryCount(userId: string): Promise<number> {
     return await prisma.researchJob.count({ where: { userId } });
   } catch {
     return 0;
+  }
+}
+
+export async function getUserProfileStats(userId: string): Promise<{
+  queryCount: number;
+  watchlistCount: number;
+  alertCount: number;
+  createdAt: string | null;
+}> {
+  if (!hasDatabase()) {
+    const found = Array.from(memoryUsers.values()).find((u) => u.id === userId);
+    return {
+      queryCount: 0,
+      watchlistCount: 0,
+      alertCount: 0,
+      createdAt: found?.createdAt ?? null,
+    };
+  }
+
+  try {
+    const [userRow, queryCount, watchlistCount, alertCount] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: userId },
+        select: { createdAt: true },
+      }),
+      prisma.researchJob.count({ where: { userId } }),
+      prisma.watchlistItem.count({ where: { watchlist: { userId } } }),
+      prisma.alert.count({ where: { userId, active: true } }),
+    ]);
+
+    return {
+      queryCount,
+      watchlistCount,
+      alertCount,
+      createdAt: userRow?.createdAt.toISOString() ?? null,
+    };
+  } catch {
+    return {
+      queryCount: 0,
+      watchlistCount: 0,
+      alertCount: 0,
+      createdAt: null,
+    };
   }
 }

@@ -13,16 +13,20 @@ import type {
 
 const globalForStore = globalThis as unknown as {
   verityMemoryReports?: Map<string, ResearchReportResponse>;
+  verityMemoryReportOwners?: Map<string, string | null>;
   verityIdempotencyIndex?: Map<string, string>;
 };
 
 const memoryReports =
   globalForStore.verityMemoryReports ?? new Map<string, ResearchReportResponse>();
+const memoryReportOwners =
+  globalForStore.verityMemoryReportOwners ?? new Map<string, string | null>();
 const idempotencyIndex =
   globalForStore.verityIdempotencyIndex ?? new Map<string, string>();
 
 if (process.env.NODE_ENV !== "production") {
   globalForStore.verityMemoryReports = memoryReports;
+  globalForStore.verityMemoryReportOwners = memoryReportOwners;
   globalForStore.verityIdempotencyIndex = idempotencyIndex;
 }
 
@@ -61,6 +65,7 @@ export async function persistResearchReport(params: {
   const { report, idempotencyKey, userId } = params;
 
   memoryReports.set(report.researchId, report);
+  memoryReportOwners.set(report.researchId, userId ?? null);
   if (idempotencyKey) {
     idempotencyIndex.set(idempotencyKey, report.researchId);
   }
@@ -157,7 +162,9 @@ export async function persistResearchReport(params: {
         }
 
         const validCalcIds = new Set(
-          report.calculations.map((c, idx) => c.id ?? `calc_${report.researchId}_${idx}`)
+          report.calculations.map(
+            (c, idx) => c.id ?? `calc_${report.researchId}_${idx}`
+          )
         );
         const validEvidenceIds = new Set(report.evidence.map((e) => e.id));
 
@@ -229,6 +236,8 @@ export async function getPersistedResearchReport(
 
     if (!job) return null;
 
+    memoryReportOwners.set(job.id, job.userId ?? null);
+
     const evidence: EvidenceRecordDTO[] = job.evidence.map((e) => ({
       id: e.id,
       researchJobId: e.researchJobId,
@@ -272,7 +281,9 @@ export async function getPersistedResearchReport(
       displayOrder: f.displayOrder,
     }));
 
-    const dataMode: DataMode = evidence.some((e) => e.dataMode === "DEMO_FIXTURE")
+    const dataMode: DataMode = evidence.some(
+      (e) => e.dataMode === "DEMO_FIXTURE"
+    )
       ? "DEMO_FIXTURE"
       : "LIVE";
 
@@ -313,39 +324,144 @@ export async function getPersistedResearchReport(
   }
 }
 
+/**
+ * Fetch a single research report ONLY if it belongs to the active wallet user
+ * or the active guest browser session. Prevents cross-wallet data leaks.
+ */
+export async function getScopedResearchReport(params: {
+  researchId: string;
+  userId?: string | null;
+  allowedReportIds?: readonly string[];
+}): Promise<ResearchReportResponse | null> {
+  const { researchId, userId, allowedReportIds } = params;
+
+  let ownerId: string | null | undefined = memoryReportOwners.get(researchId);
+
+  if (ownerId === undefined && hasDatabase()) {
+    try {
+      const row = await prisma.researchJob.findUnique({
+        where: { id: researchId },
+        select: { userId: true },
+      });
+      if (!row) return null;
+      ownerId = row.userId ?? null;
+      memoryReportOwners.set(researchId, ownerId);
+    } catch {
+      return null;
+    }
+  }
+
+  if (ownerId) {
+    // Report belongs to a specific connected wallet user
+    if (!userId || ownerId !== userId) {
+      return null;
+    }
+    return getPersistedResearchReport(researchId);
+  }
+
+  // Unowned (guest) report: only visible to the guest whose cookie lists this ID
+  if (!allowedReportIds || !allowedReportIds.includes(researchId)) {
+    return null;
+  }
+  return getPersistedResearchReport(researchId);
+}
+
+export interface ListReportsScope {
+  limit?: number;
+  /** Connected wallet user ID. When set, ONLY this wallet's reports are returned. */
+  userId?: string | null;
+  /** Guest browser session report IDs (from HttpOnly cookie). Used when userId is null. */
+  allowedReportIds?: readonly string[];
+}
+
 export async function listRecentResearchReports(
-  limit = 15
+  limitOrScope: number | ListReportsScope = 15
 ): Promise<ResearchReportResponse[]> {
-  const memList = Array.from(memoryReports.values()).sort(
-    (a, b) => Date.parse(b.generatedAt) - Date.parse(a.generatedAt)
+  // Backwards-compatible internal call with a plain number
+  if (typeof limitOrScope === "number") {
+    const limit = limitOrScope;
+    const memList = Array.from(memoryReports.values()).sort(
+      (a, b) => Date.parse(b.generatedAt) - Date.parse(a.generatedAt)
+    );
+    if (!hasDatabase()) return memList.slice(0, limit);
+    try {
+      const jobs = await prisma.researchJob.findMany({
+        orderBy: { createdAt: "desc" },
+        take: limit,
+        select: { id: true },
+      });
+      const reports = await Promise.all(
+        jobs.map((j) => getPersistedResearchReport(j.id))
+      );
+      const merged = new Map<string, ResearchReportResponse>();
+      for (const r of reports) if (r) merged.set(r.researchId, r);
+      for (const r of memList) if (!merged.has(r.researchId)) merged.set(r.researchId, r);
+      return Array.from(merged.values())
+        .sort((a, b) => Date.parse(b.generatedAt) - Date.parse(a.generatedAt))
+        .slice(0, limit);
+    } catch {
+      return memList.slice(0, limit);
+    }
+  }
+
+  const limit = Math.min(Math.max(limitOrScope.limit ?? 15, 1), 50);
+  const { userId, allowedReportIds } = limitOrScope;
+
+  // Connected wallet: strictly scoped to THIS wallet's userId
+  if (userId) {
+    const memList = Array.from(memoryReports.values())
+      .filter((r) => memoryReportOwners.get(r.researchId) === userId)
+      .sort((a, b) => Date.parse(b.generatedAt) - Date.parse(a.generatedAt));
+
+    if (!hasDatabase()) {
+      return memList.slice(0, limit);
+    }
+
+    try {
+      const jobs = await prisma.researchJob.findMany({
+        where: { userId },
+        orderBy: { createdAt: "desc" },
+        take: limit,
+        select: { id: true },
+      });
+
+      const reports = await Promise.all(
+        jobs.map((j) => getPersistedResearchReport(j.id))
+      );
+      const merged = new Map<string, ResearchReportResponse>();
+      for (const r of reports) {
+        if (r) merged.set(r.researchId, r);
+      }
+      for (const r of memList) {
+        if (!merged.has(r.researchId)) merged.set(r.researchId, r);
+      }
+
+      return Array.from(merged.values())
+        .sort((a, b) => Date.parse(b.generatedAt) - Date.parse(a.generatedAt))
+        .slice(0, limit);
+    } catch {
+      return memList.slice(0, limit);
+    }
+  }
+
+  // Guest session: ONLY return reports explicitly created in THIS browser session
+  const allowed = (allowedReportIds ?? []).slice(0, limit);
+  if (allowed.length === 0) {
+    return [];
+  }
+
+  const reports = await Promise.all(
+    allowed.map((id) =>
+      getScopedResearchReport({
+        researchId: id,
+        userId: null,
+        allowedReportIds: allowed,
+      })
+    )
   );
 
-  if (!hasDatabase()) {
-    return memList.slice(0, limit);
-  }
-
-  try {
-    const jobs = await prisma.researchJob.findMany({
-      orderBy: { createdAt: "desc" },
-      take: limit,
-      select: { id: true },
-    });
-
-    const reports = await Promise.all(
-      jobs.map((j) => getPersistedResearchReport(j.id))
-    );
-    const merged = new Map<string, ResearchReportResponse>();
-    for (const r of reports) {
-      if (r) merged.set(r.researchId, r);
-    }
-    for (const r of memList) {
-      if (!merged.has(r.researchId)) merged.set(r.researchId, r);
-    }
-
-    return Array.from(merged.values())
-      .sort((a, b) => Date.parse(b.generatedAt) - Date.parse(a.generatedAt))
-      .slice(0, limit);
-  } catch {
-    return memList.slice(0, limit);
-  }
+  return reports
+    .filter((r): r is ResearchReportResponse => r !== null)
+    .sort((a, b) => Date.parse(b.generatedAt) - Date.parse(a.generatedAt))
+    .slice(0, limit);
 }

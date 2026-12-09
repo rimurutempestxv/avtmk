@@ -2,6 +2,7 @@
 
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useTheme } from "next-themes";
 import {
   AreaSeries,
@@ -199,10 +200,24 @@ export function TradingViewTraderChart({
   const [expanded, setExpanded] = useState(false);
   const [hovered, setHovered] = useState<TraderOhlcvBar | null>(null);
 
+  // Scope saved drawings privately to the connected wallet (or guest)
+  const sessionQuery = useQuery<{
+    data?: { user?: { walletAddress?: string } | null };
+  }>({
+    queryKey: ["auth-session"],
+    queryFn: async () => {
+      const res = await fetch("/api/auth/session");
+      return res.json();
+    },
+    staleTime: 60_000,
+  });
+  const ownerScope =
+    sessionQuery.data?.data?.user?.walletAddress ?? "guest";
+
   // Interactive Drawing & Trade-Planning State
   const storageKey = useMemo(
-    () => drawingsStorageKey(cmcId, symbol),
-    [cmcId, symbol]
+    () => drawingsStorageKey(cmcId, symbol, ownerScope),
+    [cmcId, symbol, ownerScope]
   );
   const [activeTool, setActiveTool] = useState<DrawingTool>("cursor");
   const [activeColor, setActiveColor] = useState<string>("#38bdf8");

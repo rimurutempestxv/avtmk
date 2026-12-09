@@ -3,8 +3,9 @@ import {
   FREE_GUEST_QUERY_LIMIT,
   getGuestQueryCount,
   getSessionFromRequest,
-  getUserQueryCount,
+  getUserProfileStats,
   resolveGuestIdentity,
+  shortenAddress,
 } from "@/src/modules/auth/service";
 import { toErrorResponse } from "@/src/shared/errors";
 
@@ -12,7 +13,7 @@ export async function GET(request: Request) {
   try {
     const session = getSessionFromRequest(request);
     if (session) {
-      const queryCount = await getUserQueryCount(session.userId);
+      const stats = await getUserProfileStats(session.userId);
       return NextResponse.json({
         success: true,
         data: {
@@ -20,8 +21,12 @@ export async function GET(request: Request) {
           user: {
             id: session.userId,
             walletAddress: session.walletAddress,
+            shortAddress: shortenAddress(session.walletAddress),
             walletChain: session.walletChain,
-            queryCount,
+            queryCount: stats.queryCount,
+            watchlistCount: stats.watchlistCount,
+            alertCount: stats.alertCount,
+            createdAt: stats.createdAt,
           },
           guest: {
             used: 0,

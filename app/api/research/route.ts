@@ -3,9 +3,12 @@ import { z } from "zod";
 import {
   FREE_GUEST_QUERY_LIMIT,
   GUEST_COOKIE_NAME,
+  GUEST_REPORTS_COOKIE_NAME,
+  appendGuestReportId,
   getGuestQueryCount,
   getSessionFromRequest,
   incrementGuestQueryCount,
+  readGuestReportIds,
   resolveGuestIdentity,
 } from "@/src/modules/auth/service";
 import { runResearchJob } from "@/src/modules/research/orchestrator";
@@ -25,9 +28,26 @@ const createResearchSchema = z.object({
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const limit = Math.min(Math.max(Number(searchParams.get("limit") ?? 15), 1), 50);
-    const reports = await listRecentResearchReports(limit);
-    return NextResponse.json({ success: true, data: { reports } });
+    const limit = Math.min(
+      Math.max(Number(searchParams.get("limit") ?? 15), 1),
+      50
+    );
+    const session = getSessionFromRequest(request);
+    const reports = session
+      ? await listRecentResearchReports({ limit, userId: session.userId })
+      : await listRecentResearchReports({
+          limit,
+          userId: null,
+          allowedReportIds: readGuestReportIds(request),
+        });
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        reports,
+        scope: session ? "wallet" : "guest",
+      },
+    });
   } catch (err) {
     return toErrorResponse(err);
   }
@@ -72,14 +92,22 @@ export async function POST(request: Request) {
       }
     }
 
+    const rawIdempotency =
+      parsed.data.idempotencyKey ??
+      request.headers.get("x-idempotency-key") ??
+      undefined;
+    const ownerPrefix = session
+      ? session.userId
+      : guestIdentity?.cookieValue ?? "guest";
+    const scopedIdempotencyKey = rawIdempotency
+      ? `${ownerPrefix}:${rawIdempotency}`
+      : undefined;
+
     const report = await runResearchJob({
       question: parsed.data.question,
       assetCmcIds: parsed.data.assetCmcIds,
       periodDays: parsed.data.periodDays,
-      idempotencyKey:
-        parsed.data.idempotencyKey ??
-        request.headers.get("x-idempotency-key") ??
-        undefined,
+      idempotencyKey: scopedIdempotencyKey,
       userId: session?.userId ?? null,
     });
 
@@ -90,7 +118,9 @@ export async function POST(request: Request) {
     };
 
     if (!session && guestIdentity) {
-      const updatedCount = await incrementGuestQueryCount(guestIdentity.guestKey);
+      const updatedCount = await incrementGuestQueryCount(
+        guestIdentity.guestKey
+      );
       guestQuota = {
         used: updatedCount,
         limit: FREE_GUEST_QUERY_LIMIT,
@@ -110,14 +140,29 @@ export async function POST(request: Request) {
       { status: 201 }
     );
 
-    if (!session && guestIdentity?.isNewCookie) {
-      response.cookies.set(GUEST_COOKIE_NAME, guestIdentity.cookieValue, {
-        httpOnly: true,
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
-        path: "/",
-        maxAge: 30 * 24 * 60 * 60,
-      });
+    if (!session) {
+      if (guestIdentity?.isNewCookie) {
+        response.cookies.set(GUEST_COOKIE_NAME, guestIdentity.cookieValue, {
+          httpOnly: true,
+          sameSite: "lax",
+          secure: process.env.NODE_ENV === "production",
+          path: "/",
+          maxAge: 30 * 24 * 60 * 60,
+        });
+      }
+
+      const existingIds = readGuestReportIds(request);
+      response.cookies.set(
+        GUEST_REPORTS_COOKIE_NAME,
+        appendGuestReportId(existingIds, report.researchId),
+        {
+          httpOnly: true,
+          sameSite: "lax",
+          secure: process.env.NODE_ENV === "production",
+          path: "/",
+          maxAge: 30 * 24 * 60 * 60,
+        }
+      );
     }
 
     return response;

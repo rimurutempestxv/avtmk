@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { deletePriceAlert } from "@/src/modules/alerts/service";
-import { getSessionFromRequest } from "@/src/modules/auth/service";
+import {
+  getSessionFromRequest,
+  resolveGuestIdentity,
+} from "@/src/modules/auth/service";
 import { AppError, toErrorResponse } from "@/src/shared/errors";
 
 export async function DELETE(
@@ -9,16 +12,19 @@ export async function DELETE(
 ) {
   try {
     const session = getSessionFromRequest(request);
+    const ownerId = session
+      ? session.userId
+      : `guest_${resolveGuestIdentity(request).cookieValue}`;
     const { id } = await context.params;
     const deleted = await deletePriceAlert({
       alertId: id,
-      userId: session?.userId,
+      userId: ownerId,
     });
     if (!deleted) {
       throw new AppError({
         code: "ASSET_NOT_FOUND",
         statusCode: 404,
-        message: `Alert "${id}" was not found.`,
+        message: "Alert was not found in your account.",
       });
     }
     return NextResponse.json({ success: true, data: { deleted: true, id } });
