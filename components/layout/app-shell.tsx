@@ -591,7 +591,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       <p className="text-[11.5px] text-[var(--muted)] m-0 mt-0.5">
                         {authUser
                           ? `${authUser.walletChain} · ${authUser.shortAddress}`
-                          : "Sign in with EVM or Solana"}
+                          : "Use a test wallet only (EVM or Solana)"}
                       </p>
                     </div>
 

@@ -14,7 +14,6 @@ import {
   LogOut,
   ShieldCheck,
   User,
-  Wallet,
 } from "lucide-react";
 import type { SessionApiResponse } from "@/components/layout/app-shell";
 import {
@@ -28,10 +27,7 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
-  CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { ResearchButton } from "@/components/ui/avt-action-buttons";
 import { MagicCard } from "@/components/ui/magic-card";
@@ -419,74 +415,51 @@ export default function LoginPage() {
 
   return (
     <div className="wrap py-12 sm:py-16">
-      <div className="mx-auto max-w-md space-y-6">
-        <div className="text-center space-y-2.5">
+      <div className="mx-auto max-w-sm space-y-5">
+        <div className="text-center space-y-2">
           <div className="flex justify-center">
-            <AvtLogo size={48} rounded="rounded-[15px]" className="shadow-md" />
+            <AvtLogo size={46} rounded="rounded-[14px]" className="shadow-md" />
           </div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1 text-[12px] font-medium text-[var(--muted-dark)]">
-            <Wallet className="h-3.5 w-3.5 text-[var(--accent)]" />
-            Standard SIWE &amp; SIWS Sign In · Zero Gas
-          </div>
-          <h1 className="font-display text-[32px] sm:text-[36px] font-bold tracking-[-0.03em] text-[var(--ink)] m-0">
+          <h1 className="font-display text-[28px] font-bold tracking-[-0.03em] text-[var(--ink)] m-0">
             Sign in to AVT
           </h1>
-          <p className="text-[14.5px] text-[var(--muted)] m-0">
-            Every wallet gets its own private profile, private search history,
-            saved watchlists, price alerts, and chart drawings.
+          <p className="text-[13.5px] text-[var(--muted)] m-0">
+            Connect a wallet for your own private profile and searches.
           </p>
         </div>
 
         <Card className="w-full border-none p-0 shadow-none bg-transparent">
           <MagicCard gradientColor={gradientColor} className="p-0">
-            <CardHeader className="border-b border-[var(--border)] p-6">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <CardTitle>
-                    {authUser ? "Connected Wallet" : "Connect Web3 Wallet"}
-                  </CardTitle>
-                  <CardDescription className="mt-1">
-                    {authUser
-                      ? "Your profile, searches, watchlists, and alerts are private to this wallet."
-                      : "Verified off-chain sign-in for MetaMask, Rabby, Coinbase, Phantom, and Solflare."}
-                  </CardDescription>
-                </div>
-                <AvtLogo size={38} rounded="rounded-[12px]" />
-              </div>
-            </CardHeader>
-
-            <CardContent className="p-6 space-y-4">
+            <CardContent className="p-5 sm:p-6 space-y-3.5">
               {authUser ? (
-                <div className="space-y-4">
-                  <div className="rounded-[14px] border border-[var(--border)] bg-[var(--surface-muted)] p-4 space-y-2">
-                    <div className="flex items-center justify-between text-[12.5px]">
+                <div className="space-y-3.5">
+                  <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface-muted)] p-3.5 space-y-1.5 text-[12.5px]">
+                    <div className="flex items-center justify-between">
                       <span className="text-[var(--muted)]">Network</span>
                       <span className="font-mono-num font-semibold text-[var(--accent)]">
                         {authUser.walletChain}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between text-[12.5px] gap-3">
+                    <div className="flex items-center justify-between gap-3">
                       <span className="text-[var(--muted)] shrink-0">
-                        Address
+                        Wallet
                       </span>
                       <span className="font-mono-num text-[var(--ink)] truncate">
-                        {authUser.walletAddress}
+                        {authUser.shortAddress}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between text-[12.5px]">
-                      <span className="text-[var(--muted)]">
-                        Saved searches
-                      </span>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[var(--muted)]">Searches</span>
                       <span className="font-mono-num font-semibold text-[var(--ink)]">
                         {authUser.queryCount}
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex flex-col gap-2.5">
+                  <div className="flex flex-col gap-2">
                     <Link
                       href="/profile"
-                      className="btn-3d-primary w-full py-2.5 text-[14px]"
+                      className="btn-3d-primary w-full py-2.5 text-[13.5px]"
                     >
                       <User className="h-4 w-4" />
                       Open My Profile
@@ -496,7 +469,7 @@ export default function LoginPage() {
                       size="md"
                       className="w-full"
                     >
-                      Continue to AI Research
+                      Go to Research
                     </ResearchButton>
                     <Button
                       type="button"
@@ -506,123 +479,100 @@ export default function LoginPage() {
                       className="w-full"
                     >
                       <LogOut className="h-4 w-4" />
-                      Disconnect Wallet
+                      Disconnect
                     </Button>
                   </div>
                 </div>
               ) : (
                 <>
-                  {/* Guest Trial Meter */}
-                  <div className="rounded-[14px] border border-[var(--border)] bg-[var(--surface-muted)]/75 p-3.5 space-y-2">
-                    <div className="flex items-center justify-between text-[12.5px]">
-                      <span className="font-medium text-[var(--ink)]">
-                        Guest free trial allowance
-                      </span>
-                      <span className="font-mono-num font-semibold text-[var(--accent)]">
-                        {guest.remaining} / {guest.limit} remaining
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full rounded-full bg-[var(--border)] overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-[var(--accent)] transition-all"
-                        style={{
-                          width: `${Math.min(100, (guest.used / Math.max(1, guest.limit)) * 100)}%`,
-                        }}
-                      />
-                    </div>
-                    <p className="text-[12px] text-[var(--muted)] m-0">
-                      Guests get 3 free questions. Connect your wallet for your
-                      own private profile and unlimited saved searches.
-                    </p>
+                  {/* Clear Test-Wallet-Only Safety Notice */}
+                  <div className="rounded-[12px] border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 flex items-start gap-2 text-[12.5px] text-amber-700 dark:text-amber-300">
+                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                    <span>
+                      <strong>Test wallet only.</strong> Please use an empty or
+                      burner wallet for testing, not a main wallet with real
+                      funds.
+                    </span>
                   </div>
 
                   {/* EIP-6963 Detected EVM Wallet Picker when multiple extensions exist */}
                   {evmProviders.length > 1 && (
-                    <div className="space-y-1.5">
-                      <span className="text-[11.5px] font-medium text-[var(--muted)]">
-                        Detected EVM wallets (choose one):
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {evmProviders.map((item) => {
-                          const isSelected = selectedRdns === item.info.rdns;
-                          return (
-                            <button
-                              key={item.info.rdns}
-                              type="button"
-                              onClick={() => setSelectedRdns(item.info.rdns)}
-                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium cursor-pointer transition-colors ${
-                                isSelected
-                                  ? "border-[var(--ink)] bg-[var(--surface-elevated)] text-[var(--ink)]"
-                                  : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted-dark)] hover:text-[var(--ink)]"
-                              }`}
-                            >
-                              {item.info.icon && (
-                                /* eslint-disable-next-line @next/next/no-img-element */
-                                <img
-                                  src={item.info.icon}
-                                  alt=""
-                                  width={14}
-                                  height={14}
-                                  className="h-3.5 w-3.5 rounded-sm"
-                                />
-                              )}
-                              <span>{item.info.name}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {evmProviders.map((item) => {
+                        const isSelected = selectedRdns === item.info.rdns;
+                        return (
+                          <button
+                            key={item.info.rdns}
+                            type="button"
+                            onClick={() => setSelectedRdns(item.info.rdns)}
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium cursor-pointer transition-colors ${
+                              isSelected
+                                ? "border-[var(--ink)] bg-[var(--surface-elevated)] text-[var(--ink)]"
+                                : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted-dark)] hover:text-[var(--ink)]"
+                            }`}
+                          >
+                            {item.info.icon && (
+                              /* eslint-disable-next-line @next/next/no-img-element */
+                              <img
+                                src={item.info.icon}
+                                alt=""
+                                width={14}
+                                height={14}
+                                className="h-3.5 w-3.5 rounded-sm"
+                              />
+                            )}
+                            <span>{item.info.name}</span>
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
 
-                  {/* EVM Wallet 3D Button */}
+                  {/* EVM Wallet Button */}
                   <button
                     type="button"
                     onClick={() => void handleEvmLogin()}
                     disabled={connectingChain !== null}
-                    className="btn-3d-primary w-full justify-between px-5 py-3 text-[14px]"
+                    className="btn-3d-primary w-full justify-between px-4 py-3 text-[13.5px]"
                   >
-                    <span className="flex items-center gap-3">
-                      <span className="h-7 w-7 rounded-full bg-black/10 dark:bg-black/15 inline-flex items-center justify-center">
-                        <MetaMaskLogo size={18} />
-                      </span>
+                    <span className="flex items-center gap-2.5">
+                      <MetaMaskLogo size={18} />
                       <span>
                         {connectingChain === "EVM"
-                          ? "Signing with EVM..."
-                          : "Continue with EVM Wallet"}
+                          ? "Signing..."
+                          : "EVM Test Wallet"}
                       </span>
                     </span>
                     {connectingChain === "EVM" ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 text-[11px] opacity-80 font-mono-num">
-                        <EthereumLogo size={14} />
+                      <span className="inline-flex items-center gap-1 text-[11px] opacity-75 font-mono-num">
+                        <EthereumLogo size={13} />
                         MetaMask · Rabby
                       </span>
                     )}
                   </button>
 
-                  {/* Solana Wallet 3D Button */}
+                  {/* Solana Wallet Button */}
                   <button
                     type="button"
                     onClick={() => void handleSolanaLogin()}
                     disabled={connectingChain !== null}
-                    className="btn-3d-secondary w-full justify-between px-5 py-3 text-[14px]"
+                    className="btn-3d-secondary w-full justify-between px-4 py-3 text-[13.5px]"
                   >
-                    <span className="flex items-center gap-3">
-                      <span className="h-7 w-7 rounded-full inline-flex items-center justify-center">
-                        <PhantomLogo size={20} />
-                      </span>
+                    <span className="flex items-center gap-2.5">
+                      <PhantomLogo size={18} />
                       <span>
                         {connectingChain === "SOLANA"
-                          ? "Signing with Solana..."
-                          : "Continue with Solana Wallet"}
+                          ? "Signing..."
+                          : "Solana Test Wallet"}
                       </span>
                     </span>
                     {connectingChain === "SOLANA" ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 text-[11px] opacity-80 font-mono-num">
-                        <SolanaLogo size={14} />
+                      <span className="inline-flex items-center gap-1 text-[11px] opacity-75 font-mono-num">
+                        <SolanaLogo size={13} />
                         Phantom · Solflare
                       </span>
                     )}
@@ -631,7 +581,7 @@ export default function LoginPage() {
                   {statusMessage && (
                     <div
                       role="status"
-                      className="rounded-[12px] border border-emerald-500/30 bg-emerald-500/10 p-3 text-[13px] text-emerald-700 dark:text-emerald-300 flex items-center gap-2"
+                      className="rounded-[12px] border border-emerald-500/30 bg-emerald-500/10 p-2.5 text-[12.5px] text-emerald-700 dark:text-emerald-300 flex items-center gap-2"
                     >
                       <CheckCircle2 className="h-4 w-4 shrink-0" />
                       <span>{statusMessage}</span>
@@ -641,20 +591,20 @@ export default function LoginPage() {
                   {errorMessage && (
                     <div
                       role="alert"
-                      className="rounded-[12px] border border-rose-500/30 bg-rose-500/10 p-3 text-[13px] text-rose-700 dark:text-rose-300 space-y-2"
+                      className="rounded-[12px] border border-rose-500/30 bg-rose-500/10 p-2.5 text-[12.5px] text-rose-700 dark:text-rose-300 space-y-1.5"
                     >
                       <div className="flex items-start gap-2">
                         <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                         <span>{errorMessage}</span>
                       </div>
-                      <div className="flex flex-wrap gap-3 pl-6 text-[12px]">
+                      <div className="flex flex-wrap gap-3 pl-6 text-[11.5px]">
                         <a
                           href="https://metamask.io/download/"
                           target="_blank"
                           rel="noreferrer"
                           className="inline-flex items-center gap-1 underline"
                         >
-                          Install MetaMask <ExternalLink className="h-3 w-3" />
+                          MetaMask <ExternalLink className="h-3 w-3" />
                         </a>
                         <a
                           href="https://phantom.app/"
@@ -662,7 +612,7 @@ export default function LoginPage() {
                           rel="noreferrer"
                           className="inline-flex items-center gap-1 underline"
                         >
-                          Install Phantom <ExternalLink className="h-3 w-3" />
+                          Phantom <ExternalLink className="h-3 w-3" />
                         </a>
                       </div>
                     </div>
@@ -671,13 +621,16 @@ export default function LoginPage() {
               )}
             </CardContent>
 
-            <CardFooter className="border-t border-[var(--border)] p-5 flex items-start gap-2.5 text-[12px] text-[var(--muted)]">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--accent)] mt-0.5" />
-              <span>
-                Uses official EIP-4361 (SIWE) and Solana Sign-In (SIWS) domain
-                verification. Read-only off-chain signature: no transactions, no
-                token approvals, and zero gas fees.
+            <CardFooter className="border-t border-[var(--border)] px-5 py-3.5 flex items-center justify-between gap-2 text-[11.5px] text-[var(--muted)]">
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent)] shrink-0" />
+                Off-chain signature · Zero gas
               </span>
+              {!authUser && (
+                <span className="font-mono-num">
+                  Guest: {guest.remaining}/{guest.limit}
+                </span>
+              )}
             </CardFooter>
           </MagicCard>
         </Card>
