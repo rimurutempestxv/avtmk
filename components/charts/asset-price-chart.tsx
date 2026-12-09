@@ -614,6 +614,7 @@ export function AssetPriceChart({
             /* Trader View: Official TradingView Lightweight Charts (Zoom, Pan, Crosshair, OHLCV, SMA/EMA, Vol, S/R) */
             <TradingViewTraderChart
               symbol={symbol}
+              cmcId={cmcId}
               bars={traderData.bars}
               periodHigh={periodHigh}
               periodLow={periodLow}
