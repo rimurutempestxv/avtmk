@@ -29,9 +29,20 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://avtmk.vercel.app"),
   title: "AVT | Ask · Verify · Trust",
   description:
     "Understand crypto in plain English. Ask any question, check real live CoinMarketCap prices, and see every step clearly.",
+  applicationName: "AVT",
+  openGraph: {
+    title: "AVT | Ask · Verify · Trust",
+    description:
+      "Plain-English crypto research, live CoinMarketCap prices, TradingView charts, and VERA voice intelligence.",
+    url: "https://avtmk.vercel.app",
+    siteName: "AVT",
+    images: [{ url: "/brand/avt-logo.jpg", width: 1024, height: 1024, alt: "AVT logo" }],
+    type: "website",
+  },
 };
 
 export const viewport: Viewport = {

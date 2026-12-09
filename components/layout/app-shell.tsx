@@ -35,7 +35,6 @@ import { Compass } from "@/components/animate-ui/icons/compass";
 import { Link000 } from "@/src/components/ui/skiper-ui/skiper40";
 import {
   AvtLogo,
-  CoinMarketCapLogo,
   MetaMaskLogo,
   PhantomLogo,
   VeraLogo,
@@ -75,18 +74,6 @@ export interface SessionApiResponse {
       used: number;
       limit: number;
       remaining: number;
-    };
-  };
-}
-
-interface HealthResponse {
-  success: boolean;
-  data?: {
-    configured: {
-      database: boolean;
-      coinmarketcap: boolean;
-      gemini: boolean;
-      telegram: boolean;
     };
   };
 }
@@ -178,15 +165,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     setProfileOpen(false);
   }, [pathname]);
 
-  const healthQuery = useQuery<HealthResponse>({
-    queryKey: ["health"],
-    queryFn: async () => {
-      const res = await fetch("/api/health");
-      return res.json();
-    },
-    staleTime: 5 * 60 * 1000,
-  });
-
   const sessionQuery = useQuery<SessionApiResponse>({
     queryKey: ["auth-session"],
     queryFn: async () => {
@@ -265,7 +243,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const session = sessionQuery.data?.data;
   const authUser = session?.user ?? null;
   const guest = session?.guest ?? { used: 0, limit: 3, remaining: 3 };
-  const isLiveCmc = Boolean(healthQuery.data?.data?.configured?.coinmarketcap);
   const avatarColor =
     authUser?.walletChain === "EVM"
       ? "blue"
@@ -512,10 +489,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="wrap h-9 flex items-center justify-center gap-2.5 text-[12px] text-[var(--muted)]">
             <span className="font-semibold text-[var(--ink)]">AVT</span>
             <span>Ask · Verify · Trust</span>
-            <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono-num text-[10.5px] text-[var(--ink)]">
-              <CoinMarketCapLogo size={13} />
-              {isLiveCmc ? "LIVE CMC" : "DEMO"}
-            </span>
             <Link
               href="/research"
               aria-label="Open AVT Research"
@@ -613,7 +586,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <div className="rounded-[18px] border border-[var(--border)] bg-[var(--surface)] shadow-2xl p-3 space-y-1.5">
                     <div className="px-2 pb-2 border-b border-[var(--border-soft)]">
                       <p className="text-[12.5px] font-semibold text-[var(--ink)] m-0">
-                        {authUser ? "Wallet Connected" : "Connect Both Wallets"}
+                        {authUser ? "Wallet Connected" : "Wallet Sign In"}
                       </p>
                       <p className="text-[11.5px] text-[var(--muted)] m-0 mt-0.5">
                         {authUser
@@ -825,8 +798,17 @@ export function AppShell({ children }: { children: ReactNode }) {
               ))}
             </nav>
 
-            <span className="text-[12px] text-[var(--muted)]">
-              © 2026 AVT · Research only, not financial advice.
+            <span className="text-[12px] text-[var(--muted)] flex flex-wrap items-center justify-center gap-1.5">
+              <span>© 2026 AVT · Built by</span>
+              <a
+                href="https://x.com/rimrutempestx"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[var(--ink)] hover:underline inline-flex items-center gap-0.5"
+              >
+                rimrutempestx
+                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+              </a>
             </span>
           </div>
         </footer>

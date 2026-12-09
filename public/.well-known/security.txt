@@ -1,0 +1,7 @@
+Contact: https://github.com/rimurutempestxv/avtmk/issues
+Canonical: https://avtmk.vercel.app/.well-known/security.txt
+Preferred-Languages: en
+Policy: https://github.com/rimurutempestxv/avtmk
+# AVT (Ask, Verify, Trust) is an open-source crypto market intelligence app.
+# Wallet login uses standard EIP-4361 (SIWE) and Solana SIWS off-chain signatures only.
+# AVT never requests token approvals, transfers, or on-chain transactions.
