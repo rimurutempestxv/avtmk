@@ -10,7 +10,7 @@
 
 [![Live App](https://img.shields.io/badge/Live_App-avtmk.vercel.app-10B981?style=for-the-badge)](https://avtmk.vercel.app)
 [![Built By](https://img.shields.io/badge/Built_by-@rimtempestsx-0a0a0c?style=for-the-badge&logo=x)](https://x.com/rimtempestsx)
-[![Hackathon](https://img.shields.io/badge/CoinMarketCap_Hackathon-Round_2-38BDF8?style=for-the-badge)](https://avtmk.vercel.app)
+
 
 </div>
 
@@ -18,7 +18,7 @@
 
 ## What is AVT?
 
-**AVT (Ask · Verify · Trust)** is an autonomous, evidence-backed cryptocurrency intelligence platform and talking voice assistant (**VERA**) built for the **CoinMarketCap API Hackathon (Round 2)** under the **AI Agents and Automation** track.
+**AVT (Ask · Verify · Trust)** is an autonomous, evidence-backed cryptocurrency intelligence platform and talking voice assistant (**VERA**)
 
 Most crypto AI apps guess numbers or dump raw jargon on beginners. AVT takes a different path:
 
