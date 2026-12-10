@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
-import { fetchCmcAssetInfo } from "@/src/integrations/cmc/client";
+import {
+  fetchCmcAssetInfo,
+  fetchCmcFearAndGreed,
+} from "@/src/integrations/cmc/client";
 import { resolveAssetById } from "@/src/modules/assets/resolver";
 import { getAssetQuoteById } from "@/src/modules/market/service";
 import { AppError, toErrorResponse } from "@/src/shared/errors";
@@ -18,10 +21,11 @@ export async function GET(
       });
     }
 
-    const [assetRes, quoteRes, infoRes] = await Promise.all([
+    const [assetRes, quoteRes, infoRes, fgRes] = await Promise.all([
       resolveAssetById(cmcId),
       getAssetQuoteById(cmcId),
       fetchCmcAssetInfo(cmcId).catch(() => null),
+      fetchCmcFearAndGreed().catch(() => null),
     ]);
 
     return NextResponse.json({
@@ -30,6 +34,7 @@ export async function GET(
         asset: assetRes.asset,
         quote: quoteRes.quote,
         info: infoRes?.data ?? null,
+        fearAndGreed: fgRes?.data ?? null,
         meta: quoteRes.meta,
       },
     });

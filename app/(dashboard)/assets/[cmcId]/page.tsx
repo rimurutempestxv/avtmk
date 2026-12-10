@@ -13,9 +13,11 @@ import {
   ExternalLink,
   FileText,
   Globe,
+  Play,
   ShieldCheck,
 } from "lucide-react";
 import { CoinRiskXrayCard } from "@/components/assets/coin-risk-xray";
+import { CoinPracticeRealitySection } from "@/components/assets/practice-reality-section";
 import { AssetPriceChart } from "@/components/charts/asset-price-chart";
 import {
   CompareButton,
@@ -33,6 +35,7 @@ import type {
   AssetIdentity,
   AssetProfileInfo,
   AssetQuote,
+  FearAndGreedSnapshot,
   HistoricalQuotePoint,
 } from "@/src/shared/types";
 
@@ -45,6 +48,7 @@ function AssetDetailContent() {
   const [days, setDays] = useState(30);
   const [addedWatchlist, setAddedWatchlist] = useState(false);
   const [copiedAddr, setCopiedAddr] = useState<string | null>(null);
+  const [practiceOpenTick, setPracticeOpenTick] = useState(0);
 
   const detailQuery = useQuery<{
     success: boolean;
@@ -52,6 +56,7 @@ function AssetDetailContent() {
       asset: AssetIdentity;
       quote: AssetQuote;
       info?: AssetProfileInfo | null;
+      fearAndGreed?: FearAndGreedSnapshot | null;
     };
   }>({
     queryKey: ["asset-detail", cmcId],
@@ -78,6 +83,23 @@ function AssetDetailContent() {
       const json = await res.json();
       if (!res.ok || !json.success) {
         throw new Error(json.error?.message ?? "History lookup failed");
+      }
+      return json;
+    },
+  });
+
+  const history365Query = useQuery<{
+    success: boolean;
+    data: { points: HistoricalQuotePoint[] };
+  }>({
+    queryKey: ["asset-history-365", cmcId],
+    enabled: Number.isInteger(cmcId) && cmcId > 0,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const res = await fetch(`/api/assets/${cmcId}/history?days=365`);
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.error?.message ?? "1Y history lookup failed");
       }
       return json;
     },
@@ -140,6 +162,19 @@ function AssetDetailContent() {
             </p>
 
             <div className="actions">
+              <button
+                type="button"
+                onClick={() => {
+                  setPracticeOpenTick((n) => n + 1);
+                  document
+                    .getElementById("practice-simulator")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                className="btn-3d-primary px-5 py-2.5 text-[13.5px]"
+              >
+                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                Practice with $100 first
+              </button>
               <ResearchButton
                 href={`/research?q=${encodeURIComponent(`Analyze ${detail.asset.name} (${detail.asset.symbol}) over the last 30 days including returns and volume.`)}`}
                 size="md"
@@ -276,6 +311,19 @@ function AssetDetailContent() {
                 dataMode={detail.quote.dataMode}
               />
             )}
+
+            {/* Plain-English Risk-in-Dollars Brief + Interactive "$100 Practice First" Simulator */}
+            <CoinPracticeRealitySection
+              asset={detail.asset}
+              quote={detail.quote}
+              historyPoints={
+                history365Query.data?.data?.points ??
+                historyQuery.data?.data?.points ??
+                []
+              }
+              fearAndGreed={detail.fearAndGreed}
+              openTrigger={practiceOpenTick}
+            />
 
             {/* 5-Check Beginner Coin Safety & Risk X-Ray */}
             <CoinRiskXrayCard
